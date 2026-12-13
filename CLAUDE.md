@@ -11,16 +11,22 @@ Units come from `../measurements` (crate `gehtsoft-measurements`, path dependenc
 License: LGPL-2.1-or-later. Repo is private for now.
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **phases 0, 0b and 1 done** (workspace skeleton, C# probe tool, `TimeSpan` tick probe; JS
+Status: **phases 0, 0b, 1 and 2 done** (workspace skeleton, C# probe tool, `TimeSpan` tick probe; JS
 vertical slice: npm package for Node / bundlers / browsers with generated TS types; drag tables,
-ballistic coefficient, atmosphere) — see
+ballistic coefficient, atmosphere; the trajectory calculation and zeroing, 96 ported C# tests
+pass) — see
 `CLAUDE/PLAN0.md`.
 
 ## Layout
 
-- `crates/ballistic-calculator/` — the engine (pure Rust). `src/drag/` (`DragTableId`,
-  `DragTable`, generated `standard.rs`, `BallisticCoefficient`), `src/atmosphere.rs`,
-  `src/error.rs`, `src/time.rs` (.NET `TimeSpan` tick truncation used by the hot loop).
+- `crates/ballistic-calculator/` — the engine (pure Rust). `src/calculator.rs` (the trajectory
+  loop and zeroing — `TrajectoryCalculator.cs`), `src/data.rs` (ammunition, rifle, sight,
+  rifling, zeroing, wind), `src/shot.rs` (shot parameters, zero result, output row),
+  `src/drag/` (`DragTableId`, `DragTable`, generated `standard.rs`, `BallisticCoefficient`,
+  `drg.rs`), `src/atmosphere.rs`, `src/error.rs`, `src/time.rs` (.NET `TimeSpan` tick
+  truncation used by the hot loop). `tests/`: ported C# tests; `tests/common` = the C#
+  `TableLoader` + comparison helpers; reference data in `tests/data/reference/` (copied from the
+  C# test resources).
 - `crates/ballistic-calculator-wasm/` — the wasm-bindgen facade (the 0b slice: `convertDistance`).
   `build.rs` generates the measurement TS types; objects cross as `tsify::Ts<T>`.
 - `js/` — npm package: `build.sh` (WSL) → `dist/{node,esm,web}`, `package.json` exports, smoke

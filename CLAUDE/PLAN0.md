@@ -140,11 +140,44 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    - Ported: `AtmosphereTest` (not `SaveAndRestore`: JSON, phase 5), `BallisticCoefficientTest`
      (not `Serialize`: JSON), `DragTableTest.TestTable` for **all 9** tables (C#: 5). The
      `.drg` tests come with phase 2/5.
-2. **Calculator** (main milestone): data model (`Ammunition`, `Rifle`, `Sight`, `Rifling`,
+2. ✅ (2026-12-13, uncommitted) **Calculator** (main milestone): data model (`Ammunition`, `Rifle`, `Sight`, `Rifling`,
    `ZeroingParameters`, `Wind`, `ShotParameters`, `TrajectoryPoint`, `ZeroCalculatedParameters`),
    `BallisticMath`, `Calculate`, `CalculateZeroParameters`, both integrators. All reference
    tables green. (`DrgDragTable` reading is pulled in here as far as the `.drg` reference
    tests need it.)
+   Engine done 2026-12-13 (uncommitted): `src/data.rs` (`Ammunition` +
+   `ballistic_coefficient_value` = C# `GetBallisticCoefficient`, `AmmunitionLibraryEntry`,
+   `TwistDirection`, `Rifling`, `Sight`, `ZeroingParameters`, `Rifle`, `Wind`), `src/shot.rs`
+   (`ShotParameters` + `apply`, `ZeroCalculatedParameters`, `TrajectoryPoint`),
+   `src/calculator.rs` (the hot loop ported literally, both integrators, drag node cursor as an
+   index, `time::timespan_seconds` for `dt` and the row time), `src/drag/drg.rs`
+   (`DrgDragTable::new`/`parse`/`read`; `Save` → phase 5). API notes: C# optional arguments are
+   explicit (`atmosphere: Option<&Atmosphere>`, `wind: &[Wind]`, `drag_table:
+   Option<&DragTable>`, `shot`/`accuracy` `Option`), `calculate` returns only the filled rows
+   (`Vec`), errors are `Error` variants (`CustomDragTableRequired` for a missing GC table,
+   `UnusableBallisticCoefficient`, `TrajectoryCannotBeCalculated`, `ZeroRangeCannotBeReached`,
+   `InvalidArgument`, `InvalidDrgFile`). Added beyond C#: a non-positive/non-finite step or a
+   negative maximum distance is `InvalidArgument` (C# fails on the row array size). The C#
+   reference resources are copied to `tests/data/reference/`; `tests/common` ports
+   `TableLoader`. `TrajectoryCalculatorTest` ported (`tests/trajectory.rs`): 12/12 pass with the
+   original tolerances on the first run.
+   Pulled forward from phase 5 (small, and needed by the aero-jump / B1 / Exbal / Warner tests):
+   `DrgDragTableFactory.Build` + `BcAtMach` → `DrgDragTable::from_bc_curve(entry, base_table,
+   &[BcAtMach])` (`src/drag/bc_curve.rs`; takes the entry by value — the stamped GC form-factor
+   ammunition is in the returned table, where C# mutated the caller's entry).
+   ✅ Phase 2 tests (2026-12-13): **96 tests, all pass, none ignored**, C# data and tolerances
+   unchanged. Ported files: `TrajectoryCalculatorTest`, `ZeroParametersTest`,
+   `SightAdjustmentTest`, `CoriolisTest`, `B1DragTest` (incl. aerodynamic jump),
+   `StandardDragTableReferenceTest` (RA4/GI/G5/G6; worst RA4 drop 0.102 MOA vs tolerance 0.15 —
+   the C# comment says "well under 0.1", not re-measured in C#), `ThreadSafetyTest`
+   (`std::thread::scope`), `ExbalReportTest`, `WarnerReportTest` (partly), `AmmunitionTest`,
+   `DrgDragTableTest`, `DrgDragTableFactoryTest`, the `.drg` parts of `DragTableTest`.
+   **Still to port** (they need later phases): `WarnerReportTest.RadarTable_*`,
+   `MultiBcAndRadarTables_DifferOnlyByAirDensity`, `BothPaths_AgreeOnTheWholeTrajectory`
+   (`RadarDragTableFactory`, phase 3); `WarnerReportTest.MultiBcTable_SurvivesTheDrgRoundTrip`,
+   `DrgDragTableTest.SaveToFile_ThenOpenFromFile_RoundTrips`, `DrgDragTableFactoryTest.Save_RoundTrips`,
+   `Build_SaveOpen_ProducesTheSameTrajectory`, the save half of `RealDrgFile_SaveRoundTrips`
+   (`DrgDragTable.Save`, phase 5). Not portable: the C# `null`-argument tests.
 3. **Tools**: `BallisticCoefficientConverter`, `BarrelTwist`, `MovingTargetLead`,
    `PointBlankRange`, `RadarDragTableFactory`, `HitProbability`.
 4. **wasm + npm + TypeScript**: full facade on top of the 0b slice, smoke tests, the reference tests under

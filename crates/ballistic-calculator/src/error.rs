@@ -21,4 +21,29 @@ pub enum Error {
     /// The points of a custom drag table are unusable.
     #[error("invalid drag table: {0}")]
     InvalidDragTable(&'static str),
+
+    /// A `.drg` file cannot be read (C# `ArgumentException` / `FormatException` from
+    /// `DrgDragTable.Open`).
+    #[error("invalid drg file: {0}")]
+    InvalidDrgFile(String),
+
+    /// An argument is unusable (C# `ArgumentException`), e.g. a form factor without the bullet
+    /// diameter, or a non-positive output step.
+    #[error("invalid argument: {0}")]
+    InvalidArgument(&'static str),
+
+    /// The ballistic coefficient is not a positive finite number (C#
+    /// `ArgumentOutOfRangeException` from `Calculate`).
+    #[error("the ballistic coefficient must be a positive finite number")]
+    UnusableBallisticCoefficient,
+
+    /// The parameters cannot be integrated: a step does not move the projectile downrange, or
+    /// its velocity is no longer finite (C# `TrajectoryCannotBeCalculatedException`).
+    #[error("{0}")]
+    TrajectoryCannotBeCalculated(&'static str),
+
+    /// The rifle cannot be zeroed at the zero distance (C#
+    /// `ZeroRangeCantBeReachedException`).
+    #[error("{0}")]
+    ZeroRangeCannotBeReached(&'static str),
 }

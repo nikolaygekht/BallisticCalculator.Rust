@@ -1,0 +1,249 @@
+//! The input data model (C# `Data/`): ammunition, rifle, sight, rifling, zeroing, wind.
+
+use gehtsoft_measurements::{Angle, Distance, DistanceUnit, Velocity, Weight, WeightUnit};
+
+use crate::Error;
+use crate::atmosphere::Atmosphere;
+use crate::drag::{BallisticCoefficient, BallisticCoefficientValueType};
+
+/// The projectile (C# `Ammunition`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Ammunition {
+    /// The bullet weight.
+    pub weight: Weight,
+    /// The ballistic coefficient.
+    pub ballistic_coefficient: BallisticCoefficient,
+    /// The muzzle velocity. Its unit is the unit the trajectory is integrated in.
+    pub muzzle_velocity: Velocity,
+    /// The bullet diameter; needed (with the length and the rifling) for spin drift, the
+    /// gyroscopic stability and the aerodynamic jump, and by a form-factor BC.
+    pub bullet_diameter: Option<Distance>,
+    /// The bullet length; needed (with the diameter and the rifling) for spin drift, the
+    /// gyroscopic stability and the aerodynamic jump.
+    pub bullet_length: Option<Distance>,
+}
+
+impl Ammunition {
+    /// Ammunition without the bullet dimensions.
+    pub fn new(
+        weight: Weight,
+        ballistic_coefficient: BallisticCoefficient,
+        muzzle_velocity: Velocity,
+    ) -> Self {
+        Ammunition {
+            weight,
+            ballistic_coefficient,
+            muzzle_velocity,
+            bullet_diameter: None,
+            bullet_length: None,
+        }
+    }
+
+    /// Ammunition with the bullet diameter and length.
+    pub fn with_dimensions(
+        weight: Weight,
+        ballistic_coefficient: BallisticCoefficient,
+        muzzle_velocity: Velocity,
+        bullet_diameter: Distance,
+        bullet_length: Distance,
+    ) -> Self {
+        Ammunition {
+            bullet_diameter: Some(bullet_diameter),
+            bullet_length: Some(bullet_length),
+            ..Ammunition::new(weight, ballistic_coefficient, muzzle_velocity)
+        }
+    }
+
+    /// The ballistic coefficient as a number (C# `GetBallisticCoefficient`): the value itself,
+    /// or for a form factor `weight_gr / 7000 / diameter_in² / form_factor`, which needs a
+    /// positive diameter, weight and form factor.
+    pub fn ballistic_coefficient_value(&self) -> Result<f64, Error> {
+        let bc = &self.ballistic_coefficient;
+        if bc.value_type == BallisticCoefficientValueType::Coefficient {
+            return Ok(bc.value);
+        }
+        let diameter = match self.bullet_diameter {
+            Some(d) if d.value() > 0.0 => d,
+            _ => {
+                return Err(Error::InvalidArgument(
+                    "if a form factor is used, the bullet diameter must be set",
+                ));
+            }
+        };
+        if bc.value <= 0.0 {
+            return Err(Error::InvalidArgument(
+                "the form factor must be greater than 0",
+            ));
+        }
+        if self.weight.value() <= 0.0 {
+            return Err(Error::InvalidArgument(
+                "if a form factor is used, the bullet weight must be set",
+            ));
+        }
+        Ok(self.weight.value_in(WeightUnit::Grain)
+            / 7000.0
+            / diameter.value_in(DistanceUnit::Inch).powf(2.0)
+            / bc.value)
+    }
+}
+
+/// An entry of an ammunition library: ammunition plus descriptive data
+/// (C# `AmmunitionLibraryEntry`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct AmmunitionLibraryEntry {
+    /// The ammunition.
+    pub ammunition: Ammunition,
+    /// The name.
+    pub name: String,
+    /// Where the data comes from.
+    pub source: Option<String>,
+    /// The caliber.
+    pub caliber: Option<String>,
+    /// The ammunition type.
+    pub ammunition_type: Option<String>,
+    /// The barrel length the data was measured with.
+    pub barrel_length: Option<Distance>,
+}
+
+/// The direction of the rifling twist (C# `TwistDirection`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum TwistDirection {
+    /// Left twist: the bullet drifts to the left.
+    Left,
+    /// Right twist: the bullet drifts to the right.
+    Right,
+}
+
+/// The rifling of the barrel (C# `Rifling`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Rifling {
+    /// The distance per one full turn (e.g. 1:10″ is 10 inches).
+    pub rifling_step: Distance,
+    /// The twist direction.
+    pub direction: TwistDirection,
+}
+
+impl Rifling {
+    /// Creates the rifling.
+    pub fn new(rifling_step: Distance, direction: TwistDirection) -> Self {
+        Rifling {
+            rifling_step,
+            direction,
+        }
+    }
+}
+
+/// The sight (C# `Sight`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Sight {
+    /// The height of the sight's line above the bore axis.
+    pub sight_height: Distance,
+    /// The vertical click value.
+    pub vertical_click: Option<Angle>,
+    /// The horizontal click value.
+    pub horizontal_click: Option<Angle>,
+}
+
+impl Sight {
+    /// A sight of the given height, without click values.
+    pub fn new(sight_height: Distance) -> Self {
+        Sight {
+            sight_height,
+            vertical_click: None,
+            horizontal_click: None,
+        }
+    }
+}
+
+/// How the rifle is zeroed (C# `ZeroingParameters`).
+#[derive(Clone, Debug)]
+pub struct ZeroingParameters {
+    /// The zero distance.
+    pub distance: Distance,
+    /// The ammunition the rifle was zeroed with, when it differs from the shot's.
+    pub ammunition: Option<Ammunition>,
+    /// The atmosphere the rifle was zeroed in, when it differs from the shot's.
+    pub atmosphere: Option<Atmosphere>,
+    /// The vertical offset of the zero impact from the aim point (+ up).
+    pub vertical_offset: Option<Distance>,
+    /// The horizontal offset of the zero impact from the aim point (+ left, − right, like the
+    /// windage).
+    pub horizontal_offset: Option<Distance>,
+}
+
+impl ZeroingParameters {
+    /// Zeroing at `distance`, with the shot's ammunition and atmosphere and no offsets.
+    pub fn new(distance: Distance) -> Self {
+        ZeroingParameters {
+            distance,
+            ammunition: None,
+            atmosphere: None,
+            vertical_offset: None,
+            horizontal_offset: None,
+        }
+    }
+}
+
+/// The rifle (C# `Rifle`).
+#[derive(Clone, Debug)]
+pub struct Rifle {
+    /// The sight.
+    pub sight: Sight,
+    /// The zeroing.
+    pub zero: ZeroingParameters,
+    /// The rifling; needed for spin drift, the gyroscopic stability and the aerodynamic jump.
+    pub rifling: Option<Rifling>,
+}
+
+impl Rifle {
+    /// A rifle without the rifling data.
+    pub fn new(sight: Sight, zero: ZeroingParameters) -> Self {
+        Rifle {
+            sight,
+            zero,
+            rifling: None,
+        }
+    }
+
+    /// A rifle with the rifling data.
+    pub fn with_rifling(sight: Sight, zero: ZeroingParameters, rifling: Rifling) -> Self {
+        Rifle {
+            rifling: Some(rifling),
+            ..Rifle::new(sight, zero)
+        }
+    }
+}
+
+/// The wind (C# `Wind`).
+///
+/// Direction: 0° blows toward the target (tailwind), 90° from the right, 180° toward the
+/// shooter, 270° (−90°) from the left. Several winds apply one after another, each up to its
+/// [`maximum_range`](Self::maximum_range); they must be sorted by it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Wind {
+    /// The wind speed.
+    pub velocity: Velocity,
+    /// The direction the wind blows from (see the type documentation).
+    pub direction: Angle,
+    /// The range up to which this wind applies; `None` for the rest of the trajectory.
+    pub maximum_range: Option<Distance>,
+}
+
+impl Wind {
+    /// A wind for the whole trajectory.
+    pub fn new(velocity: Velocity, direction: Angle) -> Self {
+        Wind {
+            velocity,
+            direction,
+            maximum_range: None,
+        }
+    }
+
+    /// A wind up to `maximum_range`.
+    pub fn up_to(velocity: Velocity, direction: Angle, maximum_range: Distance) -> Self {
+        Wind {
+            maximum_range: Some(maximum_range),
+            ..Wind::new(velocity, direction)
+        }
+    }
+}

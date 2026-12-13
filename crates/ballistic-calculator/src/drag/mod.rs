@@ -2,6 +2,8 @@
 //! `DragTableNode.cs`, `DragTableDataPoint.cs`, `DragTableId.cs`).
 
 mod ballistic_coefficient;
+mod bc_curve;
+mod drg;
 mod standard;
 
 use std::fmt;
@@ -9,6 +11,8 @@ use std::str::FromStr;
 use std::sync::LazyLock;
 
 pub use ballistic_coefficient::{BallisticCoefficient, BallisticCoefficientValueType};
+pub use bc_curve::BcAtMach;
+pub use drg::DrgDragTable;
 
 use crate::Error;
 
