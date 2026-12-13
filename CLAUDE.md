@@ -11,10 +11,11 @@ Units come from `../measurements` (crate `gehtsoft-measurements`, path dependenc
 License: LGPL-2.1-or-later. Repo is private for now.
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **phases 0, 0b, 1, 2 and 3 done** (workspace skeleton, C# probe tool, `TimeSpan` tick probe; JS
+Status: **phases 0, 0b, 1, 2, 3 and 4 done** (workspace skeleton, C# probe tool, `TimeSpan` tick probe; JS
 vertical slice: npm package for Node / bundlers / browsers with generated TS types; drag tables,
-ballistic coefficient, atmosphere; the trajectory calculation and zeroing; the tools — 151 tests
-pass) — see
+ballistic coefficient, atmosphere; the trajectory calculation and zeroing; the tools; the full
+JS/TS facade with the reference tables run through the npm package — 170 Rust tests, 25 Node
+tests pass) — see
 `CLAUDE/PLAN0.md`.
 
 ## Layout
@@ -28,10 +29,17 @@ pass) — see
   truncation used by the hot loop). `tests/`: ported C# tests; `tests/common` = the C#
   `TableLoader` + comparison helpers; reference data in `tests/data/reference/` (copied from the
   C# test resources).
-- `crates/ballistic-calculator-wasm/` — the wasm-bindgen facade (the 0b slice: `convertDistance`).
-  `build.rs` generates the measurement TS types; objects cross as `tsify::Ts<T>`.
+- `crates/ballistic-calculator-wasm/` — the wasm-bindgen facade (API: `js/README.md`).
+  `src/input.rs` (input structs → engine types, measurement parsing with the property path in
+  the error), `output.rs` (engine → result structs), `trajectory.rs` (`calculateZero`,
+  `calculateTrajectory`), `tools.rs` (the tools, `readDrg`), `measurement.rs`
+  (`convertMeasurement`, `measurementValue`), `error.rs` (`FacadeError` → JS `Error` with a
+  `code`), `types.d.ts` (hand-written TS types: `DragTableName`, `BallisticCoefficientString`,
+  `MeasurementString`, `UnitName`). Pure Rust layer (testable natively) + a thin
+  `#[wasm_bindgen]` shell; `build.rs` generates the measurement TS types; objects cross as
+  `tsify::Ts<T>`.
 - `js/` — npm package: `build.sh` (WSL) → `dist/{node,esm,web}`, `package.json` exports, smoke
-  tests; see its README.
+  tests, the reference tables under wasm (`test/node/reference.test.mjs`); see its README.
 - `tools/golden/` — C# probes of .NET behaviour, dumps into `tests/data/golden/`; see its
   README.
 - `tests/data/golden/` — committed probe dumps (doubles as hex bits).

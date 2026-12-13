@@ -14,6 +14,7 @@ dependencies = [
 name = "ballistic-calculator-wasm"
 version = "0.1.0"
 dependencies = [
+ "ballistic-calculator",
  "gehtsoft-measurements",
  "js-sys",
  "serde",

@@ -85,8 +85,47 @@ tests/data/                        the C# test resources (36 .txt reference tabl
   `"."` (node and esm) is the same file content; `./web` adds `init`.
 - Smoke tests: Node (`node --test`), TypeScript (`tsc` with `@ts-expect-error` negatives),
   browser (static page), bundler (minimal Vite project) — all pass (0b).
-- `HitProbability` without a seed needs OS randomness: on wasm32 that means `getrandom` with its
-  JS/web backend enabled — verify it builds for all three targets.
+- `HitProbability` without a seed: **settled in phase 3** — no `getrandom`; the engine takes
+  `seed: Option<u64>`, and the facade passes a seed made from JS `Math.random()` when the caller
+  gives none (std has no entropy on wasm32-unknown-unknown).
+
+### Phase 4 facade API (Claude's design, 2026-12-13)
+
+All functions take one object and return a plain object/array (`Ts<T>` in Rust). JS field names
+are **camelCase** (the JS API only; file formats are decided in phase 5). Every measurement is a
+string typed with the generated template-literal types (`DistanceString`, `AngleString`, …);
+every unit name parameter uses the generated `…UnitName` types. Optional fields may be omitted
+(`undefined`); `null` is accepted where serde accepts it.
+
+- Inputs mirror the engine structs: `AmmunitionInput { weight, ballisticCoefficient: string
+  ("0.325G7", "F1GC"), muzzleVelocity, bulletDiameter?, bulletLength? }`, `AtmosphereInput
+  { altitude, pressure, temperature, humidity (0…1), pressureAtSeaLevel? }` (omitted atmosphere =
+  the engine default), `RifleInput { sight: { sightHeight, verticalClick?, horizontalClick? },
+  zero: { distance, ammunition?, atmosphere?, verticalOffset?, horizontalOffset? }, rifling?:
+  { riflingStep, direction: "left" | "right" } }`, `WindInput { velocity, direction,
+  maximumRange? }`, `ShotInput { step, maximumDistance, zeroDropAdjustment?,
+  zeroWindageAdjustment?, shotDropAdjustment?, shotWindageAdjustment?, cantAngle?, shotAngle?,
+  barrelAzimuth?, latitude? }`, `DragTableInput { points: { mach, dragCoefficient }[] }` (a custom
+  GC table), `CalculatorOptions { integrator?: "euler" | "midpointRK2", maximumCalculationStepSize?,
+  outputUnits?: { distance?, drop?, windage?, velocity?, energy?, angle?, weight?, time? } }`.
+- `calculateZero({ ammunition, rifle, atmosphere?, shot?, wind?, dragTable?, accuracy?, options? })
+  → { zeroDropAdjustment, zeroWindageAdjustment? }`.
+- `calculateTrajectory({ ammunition, rifle, atmosphere?, shot, wind?, dragTable?, options? }) →
+  TrajectoryPoint[]` (all fields of the Rust `TrajectoryPoint`, measurements as strings in
+  `outputUnits` or the engine's units: m, the muzzle velocity's unit, J, rad, lb, s).
+- Tools: `convertBallisticCoefficient`, `barrelTwistStability`, `recommendedTwist`,
+  `recommendTwist`, `movingTargetLead`, `pointBlankRange` (input: the `TrajectoryPoint[]` from
+  `calculateTrajectory`), `hitProbability` (seed from `Math.random()` when omitted),
+  `radarDragTable`; `readDrg(text) → { name, source, ammunition, points }`.
+- Measurement helpers: `convertMeasurement(value, unit) → string` and `measurementValue(value,
+  unit) → number`, trying the unit kinds in a fixed order (unit names repeat across kinds, e.g.
+  `N`, `oz`).
+- Errors: `Error` with `code` — `INVALID_INPUT`, `INVALID_MEASUREMENT`, `UNKNOWN_UNIT`, and one
+  code per engine `Error` variant (`CUSTOM_DRAG_TABLE_REQUIRED`, `TRAJECTORY_CANNOT_BE_CALCULATED`,
+  `ZERO_RANGE_CANNOT_BE_REACHED`, `NO_SOLUTION`, `INVALID_ARGUMENT`, …).
+- Reference tests under wasm: `js/test/node/reference.test.mjs` runs the C# reference tables
+  (`tests/data/reference/`) through the **npm package** in Node — a JS port of the `TableLoader`
+  and the `TrajectoryCalculatorTest` comparisons with the same tolerances.
 
 ## Verification
 
@@ -198,8 +237,34 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    test depended on a specific `System.Random` sequence) + the three Warner tests that needed
    the radar factory. **151 tests in the crate, all pass, none ignored.** Still skipped: the C#
    `null`-argument tests; the `.drg` save/reopen halves (phase 5, listed under phase 2).
-4. **wasm + npm + TypeScript**: full facade on top of the 0b slice, smoke tests, the reference tests under
-   wasm.
+4. ✅ (2026-12-13, uncommitted; browser and Vite pages checked in Chrome: PASS, identical rows) **wasm + npm + TypeScript**: full facade on top of the 0b slice, smoke tests, the reference tests under
+   wasm. Done: the API of "Phase 4 facade API" (`convertDistance` of 0b removed), see
+   `js/README.md`. Choices where the design was open: `wind` is an array (`WindInput[]`);
+   `calculateZero`'s `shot` is a `ZeroShotInput` (every `ShotInput` property optional, only
+   `shotAngle`/`barrelAzimuth`/`latitude` used); an omitted `shot.zeroDropAdjustment` is 0 (no
+   auto-zero, engine semantics); `outputUnits` groups: distance → `distance`/`distanceFlat`,
+   drop → `drop`/`dropFlat`/the two elevations (and the vertical impacts of `hitProbability`),
+   windage → `windage` (horizontal impacts), angle → the adjustments; the tools answer in the
+   engine's units; `convertBallisticCoefficient` takes exactly one of
+   `referenceVelocity`/`referenceMach`; `movingTargetLead` returns `{ lead, leadAngle }` from a
+   time of flight and a range; `pointBlankRange` reads only `distance`/`drop` of the rows;
+   `hitProbability` nests the error budget under `parameters` (seed: a safe-integer `number`);
+   `readDrg`/`radarDragTable` return `DrgDragTable { name, source?, ammunition, points }`,
+   usable directly as `ammunition` and `dragTable`; `convertMeasurement`/`measurementValue`
+   take the first kind (fixed order) that reads the value **and** has the unit, else
+   `UNKNOWN_UNIT` (value read by some kind) or `INVALID_MEASUREMENT`. Error codes: one per
+   engine variant (`INVALID_BALLISTIC_COEFFICIENT`, `UNKNOWN_DRAG_TABLE`,
+   `CUSTOM_DRAG_TABLE_REQUIRED`, `INVALID_DRAG_TABLE`, `INVALID_DRG_FILE`, `INVALID_ARGUMENT`,
+   `UNUSABLE_BALLISTIC_COEFFICIENT`, `TRAJECTORY_CANNOT_BE_CALCULATED`,
+   `ZERO_RANGE_CANNOT_BE_REACHED`, `NO_SOLUTION`) + `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+   `UNKNOWN_UNIT`, `INTERNAL` (a result that cannot be serialized: a bug), and the fallbacks `ERROR` / `INVALID_FORMAT` for future non-exhaustive variants. Non-string arguments of `convertMeasurement`/`measurementValue`/`readDrg` are `INVALID_INPUT` (they are `JsValue` parameters: with `&str` the glue threw a bare `TypeError`, and `readDrg(123)` read out of bounds). Tests: 19 facade unit tests (native); Node 25 (smoke +
+   all 16 reference tables with the original tolerances — pass); `tsc` with 7
+   `@ts-expect-error` negatives; `vite build`. The wasm trajectories of the 15 reference runs
+   were compared with native as full-precision text: **bit-identical** (430 rows).
+   Known gap: `readDrg` returns the points, and `dragTable` rebuilds through
+   `DragTable::custom` (strictly ascending Mach), while `DrgDragTable::parse` (C# `Open`) skips
+   that check — a `.drg` with non-ascending points reads but is rejected as `dragTable`
+   (`INVALID_DRAG_TABLE`); the reference files are fine.
 5. **Files**: `.drg` read/write (`DrgDragTable`, `DrgDragTableFactory`), `.ammo` legacy +
    BXml reader (`quick-xml`), `AmmunitionLibraryEntry`, caliber/ammo-type dictionaries, JSON
    (serde) for the data model; exposed through the wasm facade too.

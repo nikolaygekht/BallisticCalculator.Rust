@@ -13,7 +13,7 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-# ballistic-calculator (workspace dependency) is added with phase 1
+ballistic-calculator.workspace = true
 gehtsoft-measurements.workspace = true
 wasm-bindgen.workspace = true
 js-sys.workspace = true
