@@ -11,7 +11,21 @@ Units come from `../measurements` (crate `gehtsoft-measurements`, path dependenc
 License: LGPL-2.1-or-later. Repo is private for now.
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **planning** — see `CLAUDE/PLAN0.md`. No code yet.
+Status: **phase 0 done** (workspace skeleton, C# probe tool, `TimeSpan` tick probe) — see
+`CLAUDE/PLAN0.md`.
+
+## Layout
+
+- `crates/ballistic-calculator/` — the engine (pure Rust). `src/time.rs`: .NET `TimeSpan` tick
+  truncation used by the hot loop.
+- `crates/ballistic-calculator-wasm/` — the wasm-bindgen facade (stub so far).
+- `tools/golden/` — C# probes of .NET behaviour, dumps into `tests/data/golden/`; see its
+  README.
+- `tests/data/golden/` — committed probe dumps (doubles as hex bits).
+
+Checks (from `BallisticCalculator/`, in WSL, see `../CLAUDE.md`): `cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+`cargo check --workspace --target wasm32-unknown-unknown`.
 
 ## Where to look in the C# source
 

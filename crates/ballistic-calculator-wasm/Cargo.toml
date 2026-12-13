@@ -1,0 +1,20 @@
+[package]
+name = "ballistic-calculator-wasm"
+description = "WebAssembly / JavaScript facade of ballistic-calculator"
+readme = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# ballistic-calculator (workspace dependency) is added with phase 0b
+wasm-bindgen.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- C# golden-data generator for the Rust port; see README.md. net8.0 is the runtime the C#
+       library targets (and whose results the Rust port must match); net10.0 is there only to
+       see whether newer runtimes behave differently. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- the newest installed patch of the target runtime, never a newer major version -->
+    <RollForward>LatestPatch</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../BallisticCalculator.Net/BallisticCalculator/BallisticCalculator.csproj" />
+  </ItemGroup>
+</Project>

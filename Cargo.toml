@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+members = ["crates/ballistic-calculator", "crates/ballistic-calculator-wasm"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "LGPL-2.1-or-later"
+repository = "https://github.com/nikolaygekht/BallisticCalculator.Rust"
+publish = false
+
+[workspace.dependencies]
+wasm-bindgen = "0.2"
+# added when first used (cargo warns about unused workspace dependencies):
+#   gehtsoft-measurements = { path = "../measurements" }   (phase 0b/1; a path dependency while
+#                                                           both repositories are private)
+#   ballistic-calculator = { path = "crates/ballistic-calculator" }   (phase 0b)
+#   thiserror = "2"                                         (phase 1)
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
