@@ -11,12 +11,15 @@ repository = "https://github.com/nikolaygekht/BallisticCalculator.Rust"
 publish = false
 
 [workspace.dependencies]
+# a path dependency while both repositories are private; see ../CLAUDE.md
+gehtsoft-measurements = { path = "../measurements" }
 wasm-bindgen = "0.2"
+js-sys = "0.3"
+serde = { version = "1", features = ["derive"] }
+tsify = { version = "0.5", default-features = false, features = ["js"] }
+thiserror = "2"
 # added when first used (cargo warns about unused workspace dependencies):
-#   gehtsoft-measurements = { path = "../measurements" }   (phase 0b/1; a path dependency while
-#                                                           both repositories are private)
-#   ballistic-calculator = { path = "crates/ballistic-calculator" }   (phase 0b)
-#   thiserror = "2"                                         (phase 1)
+#   ballistic-calculator = { path = "crates/ballistic-calculator" }   (phase 1, wasm crate)
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

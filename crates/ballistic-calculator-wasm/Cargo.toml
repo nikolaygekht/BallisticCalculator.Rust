@@ -13,8 +13,16 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-# ballistic-calculator (workspace dependency) is added with phase 0b
+# ballistic-calculator (workspace dependency) is added with phase 1
+gehtsoft-measurements.workspace = true
 wasm-bindgen.workspace = true
+js-sys.workspace = true
+serde.workspace = true
+tsify.workspace = true
+
+[build-dependencies]
+# build.rs writes the TypeScript types of the measurement strings from the unit tables
+gehtsoft-measurements.workspace = true
 
 [lints]
 workspace = true

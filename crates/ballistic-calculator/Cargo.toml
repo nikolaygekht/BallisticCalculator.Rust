@@ -10,7 +10,8 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-# gehtsoft-measurements and thiserror (workspace dependencies) are added with phase 1
+gehtsoft-measurements.workspace = true
+thiserror.workspace = true
 
 
 [lints]

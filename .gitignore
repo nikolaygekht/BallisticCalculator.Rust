@@ -4,3 +4,6 @@ node_modules/
 bin/
 obj/
 *.swp
+# npm package build output (js/build.sh) and the Vite smoke test's build
+js/dist/
+js/test/vite/dist/

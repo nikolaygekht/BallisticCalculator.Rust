@@ -1,0 +1,15 @@
+{
+  "name": "ballistic-calculator-vite-smoke-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "preview": "vite preview --port 8766 --strictPort"
+  },
+  "dependencies": {
+    "ballistic-calculator": "file:../.."
+  },
+  "devDependencies": {
+    "vite": "^7"
+  }
+}
