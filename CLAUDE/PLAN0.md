@@ -178,8 +178,26 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    `DrgDragTableTest.SaveToFile_ThenOpenFromFile_RoundTrips`, `DrgDragTableFactoryTest.Save_RoundTrips`,
    `Build_SaveOpen_ProducesTheSameTrajectory`, the save half of `RealDrgFile_SaveRoundTrips`
    (`DrgDragTable.Save`, phase 5). Not portable: the C# `null`-argument tests.
-3. **Tools**: `BallisticCoefficientConverter`, `BarrelTwist`, `MovingTargetLead`,
+3. ✅ (2026-12-13, uncommitted) **Tools**: `BallisticCoefficientConverter`, `BarrelTwist`, `MovingTargetLead`,
    `PointBlankRange`, `RadarDragTableFactory`, `HitProbability`.
+   Done in `src/tools/` (module per C# class, free functions, result structs with public
+   fields): `ballistic_coefficient_converter::{convert, convert_at_velocity}`,
+   `barrel_twist::{stability, recommended_twist, recommend, recommend_with}` +
+   `TwistRecommendation`, `moving_target_lead::{lead, lead_at_point, lead_angle,
+   lead_angle_at_point}` (time of flight as `Time`; a caller-supplied time is not tick-truncated),
+   `point_blank_range::analyze` + `PointBlankAim`/`PointBlankRangeResult`,
+   `radar_drag_table_factory::create` + `RadarReading` (builds via `DragTable::custom`, i.e. with
+   the ascending-Mach check C# skips there), `hit_probability::estimate` +
+   `HitProbabilityParameters`/`HitProbabilityResult`/`ShotImpact`. **RNG** (decided: own RNG, no
+   `System.Random` parity): private xoshiro256** seeded by SplitMix64, no dependency;
+   `seed: Option<u64>`, `None` seeds from `RandomState` (OS randomness on native; on
+   wasm32-unknown-unknown std has no entropy, so the phase 4 facade passes a seed from JS
+   `Math.random()`); C#'s Box-Muller `Gaussian` ported literally. New error variant
+   `Error::NoSolution` (C# `InvalidOperationException` of `PointBlankRange`: the corridor is never
+   entered/left). Tests: all six C# tool test files ported (data and tolerances unchanged; no C#
+   test depended on a specific `System.Random` sequence) + the three Warner tests that needed
+   the radar factory. **151 tests in the crate, all pass, none ignored.** Still skipped: the C#
+   `null`-argument tests; the `.drg` save/reopen halves (phase 5, listed under phase 2).
 4. **wasm + npm + TypeScript**: full facade on top of the 0b slice, smoke tests, the reference tests under
    wasm.
 5. **Files**: `.drg` read/write (`DrgDragTable`, `DrgDragTableFactory`), `.ammo` legacy +

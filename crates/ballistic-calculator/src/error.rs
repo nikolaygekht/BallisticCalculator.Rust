@@ -46,4 +46,9 @@ pub enum Error {
     /// `ZeroRangeCantBeReachedException`).
     #[error("{0}")]
     ZeroRangeCannotBeReached(&'static str),
+
+    /// The input is valid but has no answer, e.g. a trajectory that never enters or never leaves
+    /// the point-blank corridor (C# `InvalidOperationException`).
+    #[error("{0}")]
+    NoSolution(&'static str),
 }

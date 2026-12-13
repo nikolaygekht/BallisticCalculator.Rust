@@ -45,6 +45,7 @@ pub mod drag;
 mod error;
 mod shot;
 pub mod time;
+pub mod tools;
 
 pub use atmosphere::{Atmosphere, STANDARD_DENSITY};
 pub use calculator::{IntegrationMethod, MAXIMUM_DROP, MINIMUM_VELOCITY, TrajectoryCalculator};

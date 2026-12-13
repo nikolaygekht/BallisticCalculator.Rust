@@ -2,17 +2,14 @@
 //! custom-drag-curve paths against real published Doppler-radar reports (Warner Tool Company
 //! .338 Flatline 285 gr and 6.5 mm Flatline 123 gr, `tests/data/reference/warner_*.txt`).
 //!
-//! Not ported yet (they need features of later phases):
-//!
-//! - `RadarTable_ReproducesReportVelocityTable` — `RadarDragTableFactory` (`Tools`, phase 3);
-//! - `MultiBcAndRadarTables_DifferOnlyByAirDensity`, `BothPaths_AgreeOnTheWholeTrajectory` —
-//!   `RadarDragTableFactory` (`Tools`, phase 3);
-//! - `MultiBcTable_SurvivesTheDrgRoundTrip` — `DrgDragTable.Save` (phase 5).
+//! Not ported yet: `MultiBcTable_SurvivesTheDrgRoundTrip` — it needs `DrgDragTable.Save`
+//! (phase 5).
 //!
 //! `the_reports_load` is not a C# test: it checks the loader against both resources.
 
 mod common;
 
+use ballistic_calculator::tools::radar_drag_table_factory::{self, RadarReading};
 use ballistic_calculator::*;
 use common::*;
 use gehtsoft_measurements::*;
@@ -46,8 +43,6 @@ struct WarnerVelocityRow {
 
 /// A transcribed Warner Tool Company drag report (`warner_*.txt`): bullet header, the
 /// multi-BC/CD summary table and the velocity table.
-///
-/// The C# `RadarReadings()` (`RadarReading`) is left out until the `Tools` namespace is ported.
 #[derive(Clone, Debug)]
 struct WarnerReport {
     name: String,
@@ -77,6 +72,14 @@ impl WarnerReport {
         self.drag
             .iter()
             .map(|row| BcAtMach::new(row.mach, row.bc(self.base_table)))
+            .collect()
+    }
+
+    /// The report's velocity table as radar readings.
+    fn radar_readings(&self) -> Vec<RadarReading> {
+        self.velocity
+            .iter()
+            .map(|row| RadarReading::new(row.distance, row.velocity))
             .collect()
     }
 
@@ -165,6 +168,14 @@ fn measured_atmosphere() -> Atmosphere {
     )
 }
 
+/// The air density of an atmosphere relative to the engine's standard density.
+fn density_factor(atmosphere: &Atmosphere) -> f64 {
+    atmosphere
+        .density()
+        .value_in(DensityUnit::KilogramPerCubicMeter)
+        / STANDARD_DENSITY.value_in(DensityUnit::KilogramPerCubicMeter)
+}
+
 fn run(ammo: &Ammunition, atmosphere: &Atmosphere, table: &DragTable) -> Vec<TrajectoryPoint> {
     let rifle = rifle();
     let calculator = TrajectoryCalculator::default();
@@ -218,6 +229,55 @@ fn multi_bc_table(report: &WarnerReport, base_table: Option<DragTableId>) -> Drg
 /// The drag coefficient of a table at a Mach number (C# `table.Find(mach).CalculateDrag(mach)`).
 fn drag_at(table: &DrgDragTable, mach: f64) -> f64 {
     table.table.nodes()[table.table.find(mach)].calculate_drag(mach)
+}
+
+/// The report's velocity table inverted into a drag curve (at sea level, as the C# tests do).
+fn radar_table(report: &WarnerReport) -> DrgDragTable {
+    radar_drag_table_factory::create(
+        &report.radar_readings(),
+        report.weight,
+        report.diameter,
+        Some(&sea_level()),
+        Some(&report.name),
+        None,
+        None,
+    )
+    .unwrap()
+}
+
+/// The velocity table, inverted back into a drag curve, reproduces the velocity table -
+/// including the report's own time of flight, which the inversion never sees.
+#[test]
+fn radar_table_reproduces_report_velocity_table() {
+    for resource in REPORTS {
+        let report = WarnerReport::from_resource(resource);
+        let table = radar_table(&report);
+
+        // the factory hands back the ammunition to use: GC with a form factor of one
+        assert_eq!(
+            table.ammunition.ammunition.ballistic_coefficient.value_type,
+            BallisticCoefficientValueType::FormFactor
+        );
+
+        let trajectory = run(&table.ammunition.ammunition, &sea_level(), &table.table);
+
+        for row in &report.velocity {
+            let point = at(&trajectory, row.distance);
+            let expected = row.velocity.value_in(VelocityUnit::FeetPerSecond);
+            approx(
+                point.velocity.value_in(VelocityUnit::FeetPerSecond),
+                expected,
+                expected * 0.0005,
+                &format!("{resource}: velocity@{}", row.distance),
+            );
+            approx(
+                point.time.value_in(TimeUnit::Second),
+                row.time,
+                0.005,
+                &format!("{resource}: time@{}", row.distance),
+            );
+        }
+    }
 }
 
 /// The multi-BC column, synthesized into a drag table, reproduces the report's own CD column
@@ -300,6 +360,91 @@ fn multi_bc_trajectory_reproduces_report_velocities_at_the_measured_density_alti
             error > 0.10,
             "{resource}: at sea level the sea-level-referenced drag curve loses 10 %+ of the measured velocity, got {error}"
         );
+    }
+}
+
+/// Why the two tables of one report disagree: the drag curve recovered from the velocity table
+/// is a constant ~0.78 of the curve synthesized from the CD/BC column, at every Mach number. A
+/// constant, Mach-independent factor is an air density ratio and nothing else - the CD/BC
+/// columns are sea-level referenced, the velocity table was shot at altitude.
+///
+/// The shapes agreeing to a few percent is the actual cross-validation of the two factories
+/// against each other on real data.
+#[test]
+fn multi_bc_and_radar_tables_differ_only_by_air_density() {
+    for resource in REPORTS {
+        let report = WarnerReport::from_resource(resource);
+        let radar = radar_table(&report);
+        let multi_bc = multi_bc_table(&report, None);
+
+        let ratios: Vec<f64> = radar
+            .table
+            .nodes()
+            .iter()
+            .map(|node| {
+                let mach = node.mach();
+                let synthesized = drag_at(&multi_bc, mach);
+                node.drag_coefficient() / synthesized
+            })
+            .collect();
+
+        // C# Enumerable.Average: the sum, then one division
+        let mean = ratios.iter().sum::<f64>() / ratios.len() as f64;
+        assert!(
+            (0.76..=0.80).contains(&mean),
+            "{resource}: the velocity table was measured at ~0.78 of the standard air density, got {mean}"
+        );
+        let max = ratios.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let min = ratios.iter().copied().fold(f64::INFINITY, f64::min);
+        let spread = (max - min) / mean;
+        assert!(
+            spread < 0.04,
+            "{resource}: the factor must be Mach-independent - the two curves have the same shape, got {spread}"
+        );
+
+        // ... and it is the density of the atmosphere the other tests run in. Not exactly: the
+        // ratio above puts both curves on a sea-level Mach axis, while the real measurement had
+        // a warmer, faster speed of sound, which shifts the sampled Cd by another ~1.5 %.
+        approx(
+            density_factor(&measured_atmosphere()),
+            mean,
+            0.02,
+            &format!("{resource}: the measured atmosphere carries that density"),
+        );
+    }
+}
+
+/// Both paths of one report, driven end to end, land on the same trajectory once each is given
+/// the air density it belongs to: the curve inverted from the velocity table at sea level, and
+/// the curve synthesized from the CD column at the measured density altitude. This is the round
+/// trip the report's two tables are supposed to describe.
+#[test]
+fn both_paths_agree_on_the_whole_trajectory() {
+    for resource in REPORTS {
+        let report = WarnerReport::from_resource(resource);
+
+        let radar = radar_table(&report);
+        let from_velocities = run(&radar.ammunition.ammunition, &sea_level(), &radar.table);
+        let multi_bc = multi_bc_table(&report, None);
+        let from_multi_bc = run(
+            &multi_bc.ammunition.ammunition,
+            &measured_atmosphere(),
+            &multi_bc.table,
+        );
+
+        for row in &report.velocity {
+            let expected = at(&from_velocities, row.distance)
+                .velocity
+                .value_in(VelocityUnit::FeetPerSecond);
+            approx(
+                at(&from_multi_bc, row.distance)
+                    .velocity
+                    .value_in(VelocityUnit::FeetPerSecond),
+                expected,
+                expected * 0.005,
+                &format!("{resource}: velocity@{}", row.distance),
+            );
+        }
     }
 }
 
