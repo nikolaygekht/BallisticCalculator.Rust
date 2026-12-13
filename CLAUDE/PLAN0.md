@@ -1,7 +1,7 @@
 # PLAN0 — port BallisticCalculator to Rust + WebAssembly
 
 Written 2026-12-12. Baseline: C# **1.1.13 @ `18d59fc`** (`../../BallisticCalculator.Net`).
-Depends on `../measurements` (see its `CLAUDE/PLAN0.md`; its phases 1–4 come first).
+Depends on `../measurements` (see its `CLAUDE/PLAN0.md`; its phases 1–3 come first).
 The "Decisions" table and the phase order were confirmed by the user; the design sections are
 Claude's proposal, not yet reviewed in detail — raise deviations rather than treat them as settled.
 
@@ -9,7 +9,7 @@ Claude's proposal, not yet reviewed in detail — raise deviations rather than t
 
 | Topic | Decision |
 |---|---|
-| Repository | Separate repo `Rust/BallisticCalculator`; LGPL-2.1-or-later; private until published |
+| Repository | Separate repo `BallisticCalculator.Rust/BallisticCalculator`; LGPL-2.1-or-later; private until published |
 | Targets | Native Rust library **and** WebAssembly callable from JS |
 | JS consumers | **All three**: bundlers (Vite/webpack), plain browser (`<script type="module">`), Node |
 | TypeScript | Full `.d.ts` for the JS API, generated (not hand-written) |
