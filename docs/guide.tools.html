@@ -1,0 +1,72 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Analysis tools</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Analysis tools</h1>
+<h2>Brief</h2>
+<p>Ballistic coefficient conversion, barrel twist, moving target lead, point-blank range, hit probability.</p>
+<h2>Details</h2><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="22%"><p>Tool</p></td>
+    <td class="thdr" width="48%"><p>What it gives</p></td>
+    <td class="thdr" width="30%"><p>Functions</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Coefficient conversion</p></td>
+    <td class="tmain"><p>A ballistic coefficient on another drag table at a reference velocity or Mach.</p></td>
+    <td class="tmain"><p><code class="ctag">convertBallisticCoefficient</code>, <code class="ctag">bc_convert_ballistic_coefficient</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Barrel twist</p></td>
+    <td class="tmain"><p>The Miller stability factor of a bullet in a barrel; the twist for a stability; the slowest, optimal and fastest twists (stability 1.5, 2.0, 3.0 by default, Litz/Berger practice).</p></td>
+    <td class="tmain"><p><code class="ctag">barrelTwistStability</code>, <code class="ctag">recommendedTwist</code>, <code class="ctag">recommendTwist</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Moving target lead</p></td>
+    <td class="tmain"><p>The aim-off for a target moving at a speed and direction: the distance it covers during the time of flight, and the matching angle at the range.</p></td>
+    <td class="tmain"><p><code class="ctag">movingTargetLead</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Point-blank range</p></td>
+    <td class="tmain"><p>Where a trajectory stays inside a vital zone: the range from and to, the danger space, the highest point, where it crosses the line of sight.</p></td>
+    <td class="tmain"><p><code class="ctag">pointBlankRange</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Hit probability</p></td>
+    <td class="tmain"><p>The chance to hit a target at the shot's maximum distance, by Monte Carlo over the shooter's errors: muzzle velocity spread, range and wind estimates, the shooter's group.</p></td>
+    <td class="tmain"><p><code class="ctag">hitProbability</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Radar drag table</p></td>
+    <td class="tmain"><p>A custom drag table from velocities measured at several distances.</p></td>
+    <td class="tmain"><p><code class="ctag">radarDragTable</code></p></td>
+  </tr>
+</table><p>The C functions have the same names in snake_case with the <code class="ctag">bc_</code> prefix; the Rust functions are
+in the modules of <code class="ctag">ballistic_calculator::tools</code> (<a href="rust.tools.html">Rust tools</a>).</p>
+<p>The tools sample, for a .308 Win 175 gr load (0.243 G7, 2600 ft/s):</p><pre class="example" id="example5"><code class="text">0.243 G7 at 2600 ft/s = 0.483 G1
+stability in a 1:10 in barrel: 2.40
+recommended: 1:12.6 in (SG 1.5) to 1:8.9 in (SG 3.0), optimal 1:11.0 in (SG 2.0)
+400 yd, flight 0.538 s, 5 mph at 90°: lead 47.3 in = 11.30 MOA
+point-blank range (zero 200 yd, 8 in zone): from 0 yd to 250 yd
+hit probability, 12 in target at 600 yd, 10 mph crosswind: 15.7 %</code></pre><p><b>Hit probability and the seed.</b> Without a seed every run differs; with <code class="ctag">parameters.seed</code> a
+run is reproducible (in this library: the random generator is not that of the C# library, so
+the numbers differ from the C# ones within the statistical spread).</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

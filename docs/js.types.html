@@ -1,0 +1,55 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Types</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Types</h1>
+<h2>Brief</h2>
+<p>The objects the functions take and return, as the TypeScript declarations of the package declare them.</p>
+<h2>Details</h2><p>Every input and result is a plain object (JSON in the <a href="c.html">C API</a>). Property names are camelCase;
+every measurement is a string such as <code class="ctag">&quot;100yd&quot;</code> (see <a href="js.stringtypes.html">String and union types</a> and
+<a href="guide.units.html">Measurements and units</a>). Optional properties may be omitted or <code class="ctag">null</code>; extra properties
+are ignored.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Groups</b></td>
+  </tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="js.types.calculation.html">Trajectory calculation</a></p>
+    <p>The inputs and results of calculateZero and calculateTrajectory.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="js.types.tools.html">Tools</a></p>
+    <p>The inputs and results of the analysis tools.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="js.types.files.html">Files and dictionaries</a></p>
+    <p>The objects of the ammunition and drag table files and of the dictionaries.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="js.types.reticles.html">Reticles</a></p>
+    <p>The reticle model and the options of drawReticleSvg.</p>
+  </td>
+</tr></table>
+<p>
+  <center><a href="js.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

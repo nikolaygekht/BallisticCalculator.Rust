@@ -1,0 +1,134 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>BallisticCoefficient</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>BallisticCoefficient</b></code></h1>
+<h2>Brief</h2>
+<p>A ballistic coefficient: a value, the drag table it refers to, and what the value means.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::BallisticCoefficient</code> (<code class="ctag">Copy</code>). The text form is the value followed by the
+table name, with a leading <code class="ctag">F</code> for a form factor: <code class="ctag">&quot;0.325G7&quot;</code>, <code class="ctag">&quot;F1GC&quot;</code>, <code class="ctag">&quot;0.132RA4&quot;</code>. It
+implements <code class="ctag">FromStr</code> and <code class="ctag">Display</code> (the full-precision text, so it reads back exactly); JSON is
+the text form. Two coefficients are equal when the table and the value type are and the values
+are closer than 1e-7.</p>
+<p>The value type, <code class="ctag">BallisticCoefficientValueType</code> (JSON <code class="ctag">&quot;coefficient&quot;</code>, <code class="ctag">&quot;formFactor&quot;</code>):</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="25%"><p>Variant</p></td>
+    <td class="thdr" width="75%"><p>Meaning</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Coefficient</code></p></td>
+    <td class="tmain"><p>The usual BC: the bullet's sectional density relative to the reference bullet of the table.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">FormFactor</code></p></td>
+    <td class="tmain"><p>The form factor: how the bullet behaves relative to the reference bullet. The bullet weight and diameter must be known to use it.</p></td>
+  </tr>
+</table><div id="open14" style="display:none">
+  <p>Parsing and writing&nbsp;<a href="javascript: showdiv('close14'); hidediv('open14');" onclick="javascript: showdiv('close14'); hidediv('open14');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close14" style="display:inline">
+  <p>Parsing and writing&nbsp;<a href="javascript: showdiv('open14'); hidediv('close14');" onclick="javascript: showdiv('open14'); hidediv('close14');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example14"><code class="rust">let bc: BallisticCoefficient = &quot;0.325G7&quot;.parse()?;
+assert_eq!(bc, BallisticCoefficient::new(0.325, DragTableId::G7));
+assert_eq!(bc.to_string(), &quot;0.325G7&quot;);
+let custom = BallisticCoefficient::form_factor(1.0, DragTableId::GC);
+assert_eq!(custom.to_string(), &quot;F1GC&quot;);</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.BallisticCoefficient.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A coefficient (the usual BC).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.BallisticCoefficient.form_factor.html">form_factor</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A form factor.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.BallisticCoefficient.with_type.html">with_type</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A value of the given type.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.BallisticCoefficient.parse.html">parse</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Parses the text form: an optional F, a number, and the table name.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.BallisticCoefficient.value.html">value</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The value.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.BallisticCoefficient.table.html">table</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The drag table the value refers to.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.BallisticCoefficient.value_type.html">value_type</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>What the value means.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.BallisticCoefficient.format_number.html">format_number</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The text form with the value formatted with a number of decimals: &quot;0.766GS&quot;.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.drag.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

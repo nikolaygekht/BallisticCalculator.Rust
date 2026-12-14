@@ -1,0 +1,80 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>AmmunitionInput</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>interface <b>AmmunitionInput</b></code></h1>
+<h2>Brief</h2>
+<p>The projectile (engine Ammunition)</p>
+<h2>Details</h2><p>The projectile (engine <code class="ctag">Ammunition</code>). Also the form <code class="ctag">readDrg</code> and <code class="ctag">radarDragTable</code> return it in, so their result can be passed back as is.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Properties</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.AmmunitionInput.weight.html">weight</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The bullet weight, e.g. &quot;168gr&quot;</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.AmmunitionInput.ballisticCoefficient.html">ballisticCoefficient</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The ballistic coefficient: a coefficient and the drag table, e.g. &quot;0.325G7&quot;, or a form factor (prefix F), e.g. &quot;F1GC&quot; (a form factor needs bulletDiameter)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.AmmunitionInput.muzzleVelocity.html">muzzleVelocity</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The muzzle velocity, e.g. &quot;2600ft/s&quot;</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.AmmunitionInput.bulletDiameter.html">bulletDiameter</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The bullet diameter; with bulletLength and the rifle's rifling it enables spin drift, the gyroscopic stability and the aerodynamic jump</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.AmmunitionInput.bulletLength.html">bulletLength</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The bullet length (see bulletDiameter)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.AmmunitionInput.customTableFileName.html">customTableFileName</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The file name of the custom drag table the ammunition is used with, as ammunition files store it (readAmmunition / writeAmmunition)</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="js.types.calculation.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

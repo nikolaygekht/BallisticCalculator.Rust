@@ -1,0 +1,783 @@
+@group
+    @key=c
+    @title=C API
+    @ingroup=main
+    @brief=The C library: one function per JavaScript function, JSON in and JSON out.
+    @sortarticles=no
+    @sortclasses=no
+
+    The crate `ballistic-calculator-ffi` builds the calculator as a C library: a shared library
+    (`libballistic_calculator_ffi.so`) and a static one (`libballistic_calculator_ffi.a`),
+    declared by the header `ballistic_calculator.h`. It serves C and C++ directly, and any
+    language with a C interface (C# P/Invoke, Python ctypes, ...).
+
+    The C API has one function per function of the [link=js]JavaScript API[/link], and its
+    inputs and results are the **same JSON**: an input is the JavaScript argument object written
+    as JSON, a result is the JavaScript result written as JSON. The shapes are documented once,
+    in [link=js.types]the JavaScript types[/link]; the file functions take and return the text
+    of the file.
+
+    * [link=c.build]Building and linking[/link]: the library, the header, gcc.
+    * [link=c.convention]The calling convention[/link]: strings, the status, the output, memory, threads.
+    * [clink=c.functions]ballistic_calculator.h[/clink]: the 25 functions.
+    * [clink=c.BcStatus]BcStatus[/clink]: the status codes.
+    * The samples: `examples/c/` of the repository, see [link=guide.samples]Samples[/link].
+
+    The library is built and tested on Linux (x86-64, gcc). A Windows build (`.dll`, `.lib`)
+    is planned after the first release.
+@end
+
+@article
+    @key=c.build
+    @title=Building and linking
+    @ingroup=c
+    @brief=How to build the C library and link a program with it.
+
+    The library is built from the repository with Cargo (Rust 1.100 or newer):
+
+    ```bash
+    cargo build -p ballistic-calculator-ffi --release
+    # target/release/libballistic_calculator_ffi.so  (shared)
+    # target/release/libballistic_calculator_ffi.a   (static)
+    ```
+
+    Build it with `-p ballistic-calculator-ffi`, not as part of the whole workspace: a workspace
+    build also turns on the JavaScript side of the facade crate it is built on, and the library
+    would then carry an unused WebAssembly runtime and export its symbols.
+
+    The header is `crates/ballistic-calculator-ffi/include/ballistic_calculator.h`. It is
+    plain C (C99 or newer) and compiles as C++ as well (`extern "C"`).
+
+    Linking with the shared library (the program finds the library through its `rpath`):
+
+    ```bash
+    gcc app.c -I crates/ballistic-calculator-ffi/include \
+        -L target/release -lballistic_calculator_ffi -Wl,-rpath,target/release -lm
+    ```
+
+    Linking with the static library (the system libraries are those that
+    `cargo rustc -p ballistic-calculator-ffi --release --lib --crate-type staticlib -- --print native-static-libs`
+    lists for the target):
+
+    ```bash
+    gcc app.c -I crates/ballistic-calculator-ffi/include \
+        target/release/libballistic_calculator_ffi.a -lgcc_s -lutil -lrt -lpthread -lm -ldl -lc
+    ```
+
+    The library exports only the 25 `bc_` functions.
+
+    The C API exchanges JSON text, so a program needs some JSON library to build its inputs and
+    read the results. The samples use [eurl=https://github.com/DaveGamble/cJSON]cJSON[/eurl]
+    (a copy is in `examples/c/third_party/cjson/`); any other works as well.
+@end
+
+@article
+    @key=c.convention
+    @title=The calling convention
+    @ingroup=c
+    @brief=Strings, the status, the output string, memory and threads.
+
+    Every function follows the same rules.
+
+    * **Text.** Every text that crosses the API is a NUL-terminated UTF-8 string: JSON, the text
+      of a file, a measurement such as `"100yd"`, a unit name.
+    * **The status.** A function returns a [clink=c.BcStatus]BcStatus[/clink]:
+      `BC_STATUS_OK` (0) or an error code. The codes are those of the JavaScript errors
+      (`BC_STATUS_INVALID_MEASUREMENT` is the `"INVALID_MEASUREMENT"` of JavaScript);
+      [clink=c.functions.bc_status_code]bc_status_code[/clink] gives the code as text.
+    * **The output.** The last parameter, `char **output`, receives a string allocated by the
+      library: the result (JSON, or the text of a file) on success, the error message on an
+      error. The message names the property that is wrong, for example
+      `rifle.zero.distance: ...`. Free the string with
+      [clink=c.functions.bc_free_string]bc_free_string[/clink] in both cases (it accepts
+      `NULL`). `*output` is `NULL` when there is nothing to return:
+      [clink=c.functions.bc_measurement_value]bc_measurement_value[/clink] returns its number
+      through a `double *` and leaves `*output` empty on success.
+    * **Bad arguments.** A `NULL` or non-UTF-8 argument, or JSON that is not the expected object,
+      is `BC_STATUS_INVALID_INPUT`. A `NULL` `output` is `BC_STATUS_INVALID_INPUT` too, and
+      nothing is written.
+    * **No crashes.** A panic inside the library is caught and returned as
+      `BC_STATUS_INTERNAL` with the message `panic: ...`; nothing unwinds into the caller. (The
+      Rust runtime still prints the panic to stderr.)
+    * **No state.** The functions keep no state between calls: any function may be called from
+      any thread at any time.
+    * **Static strings.** [clink=c.functions.bc_version]bc_version[/clink] and
+      [clink=c.functions.bc_status_code]bc_status_code[/clink] return static strings: do not free
+      them.
+
+    @example
+        @title=Calling a function
+        @highlight=c
+        @show=yes
+        !#include "ballistic_calculator.h"
+        !
+        !char *output = NULL;
+        !BcStatus status = bc_calculate_zero(
+        !    "{\"ammunition\":{\"weight\":\"168gr\",\"ballisticCoefficient\":\"0.223G7\","
+        !    "\"muzzleVelocity\":\"2700ft/s\"},"
+        !    "\"rifle\":{\"sight\":{\"sightHeight\":\"1.5in\"},\"zero\":{\"distance\":\"100yd\"}}}",
+        !    &amp;output);
+        !if (status == BC_STATUS_OK)
+        !    printf("%s\n", output);         /* {"zeroDropAdjustment":"...rad"} */
+        !else
+        !    fprintf(stderr, "%s: %s\n", bc_status_code(status), output);
+        !bc_free_string(output);             /* the result or the message: always */
+    @end
+
+    **Numbers in JSON.** The results print every number exactly (the shortest text that reads
+    back as the same value), and the library reads numbers exactly. A JSON library may not keep
+    them exact when it reads and prints them again: cJSON, for example, prints a number with 15
+    digits when that reads back within a relative tolerance, so a number can come back one bit
+    off. Where it matters (the points of a drag table passed from one call to the next), pass the
+    library's JSON text on as it is; the cJSON sample does that with `cJSON_AddRawToObject`.
+@end
+
+@class
+    @name=ballistic_calculator.h
+    @key=c.functions
+    @ingroup=c
+    @brief=The functions of the C library.
+    @type=functions
+    @sort=no
+
+    Every function returns a [clink=c.BcStatus]BcStatus[/clink] and writes its result or its
+    error message to the last parameter; see [link=c.convention]the calling convention[/link].
+    The JSON of the inputs and the results is that of the [link=js.functions]JavaScript
+    function[/link] with the same name, documented in [link=js.types]the JavaScript types[/link].
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_version
+        @key=bc_version
+        @brief=The version of the library, for example "0.1.0".
+        @declaration
+            @language=cpp
+            @return=const char *
+            @name=bc_version
+            @params=void
+        @end
+        @return
+            A static string: do not free it.
+        @end
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_status_code
+        @key=bc_status_code
+        @brief=The code of a status as text: "OK", "INVALID_INPUT", ...
+        @declaration
+            @language=cpp
+            @return=const char *
+            @name=bc_status_code
+            @params=int32_t status
+        @end
+        @param
+            @name=status
+            A [clink=c.BcStatus]BcStatus[/clink] value (any integer is accepted).
+        @end
+        @return
+            A static string (do not free it): the code of the JavaScript errors, `"OK"` for 0,
+            `"UNKNOWN_STATUS"` for a number that is not a status.
+        @end
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_free_string
+        @key=bc_free_string
+        @brief=Frees a string the library returned through an output parameter.
+        @declaration
+            @language=cpp
+            @return=void
+            @name=bc_free_string
+            @params=char *text
+        @end
+        @param
+            @name=text
+            A string from an `output` parameter of this library that is not freed yet, or
+            `NULL` (ignored).
+        @end
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_calculate_zero
+        @key=bc_calculate_zero
+        @brief=Calculates the barrel adjustments that zero the rifle at rifle.zero.distance.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_calculate_zero
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.ZeroInput]ZeroInput[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            On success a [clink=js.ZeroResult]ZeroResult[/clink] JSON object: put its
+            `zeroDropAdjustment` and `zeroWindageAdjustment` into the `shot` of
+            [clink=c.functions.bc_calculate_trajectory]bc_calculate_trajectory[/clink].
+        @end
+        JavaScript: [clink=js.functions.calculateZero]calculateZero[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_calculate_trajectory
+        @key=bc_calculate_trajectory
+        @brief=Calculates a trajectory.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_calculate_trajectory
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.TrajectoryInput]TrajectoryInput[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            On success a JSON array of [clink=js.TrajectoryPoint]TrajectoryPoint[/clink]
+            objects, one per `shot.step` from the muzzle to `shot.maximumDistance`.
+        @end
+        JavaScript: [clink=js.functions.calculateTrajectory]calculateTrajectory[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_convert_ballistic_coefficient
+        @key=bc_convert_ballistic_coefficient
+        @brief=Converts a ballistic coefficient to another standard drag table.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_convert_ballistic_coefficient
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.ConvertBallisticCoefficientInput]ConvertBallisticCoefficientInput[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            A [clink=js.BallisticCoefficientResult]BallisticCoefficientResult[/clink] JSON object.
+        @end
+        JavaScript: [clink=js.functions.convertBallisticCoefficient]convertBallisticCoefficient[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_barrel_twist_stability
+        @key=bc_barrel_twist_stability
+        @brief=The gyroscopic (Miller) stability factor of the bullet in a barrel with a given twist.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_barrel_twist_stability
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.BarrelTwistStabilityInput]BarrelTwistStabilityInput[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            A [clink=js.BarrelTwistStabilityResult]BarrelTwistStabilityResult[/clink] JSON object.
+        @end
+        JavaScript: [clink=js.functions.barrelTwistStability]barrelTwistStability[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_recommended_twist
+        @key=bc_recommended_twist
+        @brief=The barrel twist needed to reach a stability factor.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_recommended_twist
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.RecommendedTwistInput]RecommendedTwistInput[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            A [clink=js.RecommendedTwistResult]RecommendedTwistResult[/clink] JSON object.
+        @end
+        JavaScript: [clink=js.functions.recommendedTwist]recommendedTwist[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_recommend_twist
+        @key=bc_recommend_twist
+        @brief=The slowest, optimal and fastest barrel twists for the bullet.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_recommend_twist
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.RecommendTwistInput]RecommendTwistInput[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            A [clink=js.TwistRecommendation]TwistRecommendation[/clink] JSON object.
+        @end
+        JavaScript: [clink=js.functions.recommendTwist]recommendTwist[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_moving_target_lead
+        @key=bc_moving_target_lead
+        @brief=The aim-off lead for a moving target.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_moving_target_lead
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.MovingTargetLeadInput]MovingTargetLeadInput[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            A [clink=js.MovingTargetLeadResult]MovingTargetLeadResult[/clink] JSON object.
+        @end
+        JavaScript: [clink=js.functions.movingTargetLead]movingTargetLead[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_point_blank_range
+        @key=bc_point_blank_range
+        @brief=The maximum point-blank range and the danger space of a trajectory.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_point_blank_range
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.PointBlankRangeInput]PointBlankRangeInput[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            A [clink=js.PointBlankRangeResult]PointBlankRangeResult[/clink] JSON object.
+        @end
+        JavaScript: [clink=js.functions.pointBlankRange]pointBlankRange[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_hit_probability
+        @key=bc_hit_probability
+        @brief=The hit probability against a target, by Monte Carlo over the shooter's errors.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_hit_probability
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.HitProbabilityInput]HitProbabilityInput[/clink] JSON object. Without
+            `parameters.seed` the run is seeded from the operating system's randomness; with a
+            seed it is reproducible.
+        @end
+        @param
+            @name=output
+            A [clink=js.HitProbabilityResult]HitProbabilityResult[/clink] JSON object.
+        @end
+        JavaScript: [clink=js.functions.hitProbability]hitProbability[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_radar_drag_table
+        @key=bc_radar_drag_table
+        @brief=A custom drag table from downrange velocity measurements (Doppler radar).
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_radar_drag_table
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.RadarDragTableInput]RadarDragTableInput[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            A [clink=js.DrgDragTable]DrgDragTable[/clink] JSON object: pass it as the
+            `dragTable` of a calculation, or save it with
+            [clink=c.functions.bc_write_drg]bc_write_drg[/clink].
+        @end
+        JavaScript: [clink=js.functions.radarDragTable]radarDragTable[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_read_drg
+        @key=bc_read_drg
+        @brief=Reads a custom drag table file (.drg).
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_read_drg
+            @params=const char *text, char **output
+        @end
+        @param
+            @name=text
+            The text of the file.
+        @end
+        @param
+            @name=output
+            A [clink=js.DrgDragTable]DrgDragTable[/clink] JSON object.
+        @end
+        JavaScript: [clink=js.functions.readDrg]readDrg[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_write_drg
+        @key=bc_write_drg
+        @brief=Writes a custom drag table as a .drg file.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_write_drg
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.DrgDragTable]DrgDragTable[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            The text of the file.
+        @end
+        JavaScript: [clink=js.functions.writeDrg]writeDrg[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_read_ammunition
+        @key=bc_read_ammunition
+        @brief=Reads an ammunition file: .ammox or the legacy .ammo.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_read_ammunition
+            @params=const char *text, char **output
+        @end
+        @param
+            @name=text
+            The text of the file.
+        @end
+        @param
+            @name=output
+            An [clink=js.AmmunitionLibraryEntry]AmmunitionLibraryEntry[/clink] JSON object.
+        @end
+        JavaScript: [clink=js.functions.readAmmunition]readAmmunition[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_write_ammunition
+        @key=bc_write_ammunition
+        @brief=Writes an ammunition library entry as an .ammox file.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_write_ammunition
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            An [clink=js.AmmunitionLibraryEntry]AmmunitionLibraryEntry[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            The text of the file; save it as UTF-8.
+        @end
+        JavaScript: [clink=js.functions.writeAmmunition]writeAmmunition[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_ammunition_calibers
+        @key=bc_ammunition_calibers
+        @brief=The standard ammunition calibers.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_ammunition_calibers
+            @params=char **output
+        @end
+        @param
+            @name=output
+            A JSON array of [clink=js.AmmunitionCaliber]AmmunitionCaliber[/clink] objects.
+        @end
+        JavaScript: [clink=js.functions.ammunitionCalibers]ammunitionCalibers[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_ammunition_types
+        @key=bc_ammunition_types
+        @brief=The standard ammunition (bullet) types.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_ammunition_types
+            @params=char **output
+        @end
+        @param
+            @name=output
+            A JSON array of [clink=js.AmmunitionType]AmmunitionType[/clink] objects.
+        @end
+        JavaScript: [clink=js.functions.ammunitionTypes]ammunitionTypes[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_read_reticle
+        @key=bc_read_reticle
+        @brief=Reads a reticle file (.reticle).
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_read_reticle
+            @params=const char *text, char **output
+        @end
+        @param
+            @name=text
+            The text of the file.
+        @end
+        @param
+            @name=output
+            A [clink=js.ReticleDefinition]ReticleDefinition[/clink] JSON object.
+        @end
+        JavaScript: [clink=js.functions.readReticle]readReticle[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_write_reticle
+        @key=bc_write_reticle
+        @brief=Writes a reticle as a .reticle file.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_write_reticle
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.ReticleDefinition]ReticleDefinition[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            The text of the file; save it as UTF-8.
+        @end
+        JavaScript: [clink=js.functions.writeReticle]writeReticle[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_mil_dot_reticle
+        @key=bc_mil_dot_reticle
+        @brief=The Mil-Dot reticle.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_mil_dot_reticle
+            @params=char **output
+        @end
+        @param
+            @name=output
+            A [clink=js.ReticleDefinition]ReticleDefinition[/clink] JSON object.
+        @end
+        JavaScript: [clink=js.functions.milDotReticle]milDotReticle[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_draw_reticle_svg
+        @key=bc_draw_reticle_svg
+        @brief=Draws a reticle as an SVG document, with BDC labels and targets.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_draw_reticle_svg
+            @params=const char *reticle, const char *options, char **output
+        @end
+        @param
+            @name=reticle
+            A [clink=js.ReticleDefinition]ReticleDefinition[/clink] JSON object.
+        @end
+        @param
+            @name=options
+            A [clink=js.DrawReticleSvgOptions]DrawReticleSvgOptions[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            The SVG document.
+        @end
+        JavaScript: [clink=js.functions.drawReticleSvg]drawReticleSvg[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_convert_measurement
+        @key=bc_convert_measurement
+        @brief=Converts a measurement to another unit of its kind.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_convert_measurement
+            @params=const char *value, const char *unit, char **output
+        @end
+        @param
+            @name=value
+            A measurement, for example `"100yd"`.
+        @end
+        @param
+            @name=unit
+            A unit of the same kind, for example `"m"`.
+        @end
+        @param
+            @name=output
+            The converted measurement in full precision: `"91.44m"`.
+        @end
+        JavaScript: [clink=js.functions.convertMeasurement]convertMeasurement[/clink]. See
+        [link=guide.units]Measurements and units[/link].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_measurement_value
+        @key=bc_measurement_value
+        @brief=The number of a measurement in a unit of its kind.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_measurement_value
+            @params=const char *value, const char *unit, double *result, char **output
+        @end
+        @param
+            @name=value
+            A measurement, for example `"100yd"`.
+        @end
+        @param
+            @name=unit
+            A unit of the same kind, for example `"m"`.
+        @end
+        @param
+            @name=result
+            Receives the number on success (`91.44`); unchanged on an error. `NULL` is
+            `BC_STATUS_INVALID_INPUT`.
+        @end
+        @param
+            @name=output
+            `NULL` on success; the error message on an error.
+        @end
+        JavaScript: [clink=js.functions.measurementValue]measurementValue[/clink].
+    @end
+@end
+
+@class
+    @name=BcStatus
+    @key=c.BcStatus
+    @ingroup=c
+    @brief=The result of a C function: 0 or an error code.
+    @type=enum
+    @sort=no
+
+    `typedef int32_t BcStatus;` with the `BC_STATUS_` constants. The numbers are stable: new
+    codes may be added, existing ones never change. The codes are those of the JavaScript errors;
+    see [link=guide.errors]Errors[/link] for when each one occurs.
+
+    |!20%,Constant|5%,Value|20%,Code (JavaScript)|55%,Meaning| >
+    |`BC_STATUS_OK`|0|-|Success.|
+    |`BC_STATUS_INVALID_INPUT`|1|`INVALID_INPUT`|An argument is not of the declared shape: `NULL`, not UTF-8, not valid JSON, a missing property, a wrong type, a bad enumeration value.|
+    |`BC_STATUS_INVALID_MEASUREMENT`|2|`INVALID_MEASUREMENT`|A measurement string cannot be read as a measurement of the required kind.|
+    |`BC_STATUS_UNKNOWN_UNIT`|3|`UNKNOWN_UNIT`|A unit name is not a unit of the required kind.|
+    |`BC_STATUS_INVALID_FORMAT`|4|`INVALID_FORMAT`|A format specification is not valid.|
+    |`BC_STATUS_INVALID_BALLISTIC_COEFFICIENT`|5|`INVALID_BALLISTIC_COEFFICIENT`|A ballistic coefficient text such as `0.325G7` cannot be read.|
+    |`BC_STATUS_UNKNOWN_DRAG_TABLE`|6|`UNKNOWN_DRAG_TABLE`|The drag table name is unknown.|
+    |`BC_STATUS_CUSTOM_DRAG_TABLE_REQUIRED`|7|`CUSTOM_DRAG_TABLE_REQUIRED`|A `GC` coefficient without a `dragTable`.|
+    |`BC_STATUS_INVALID_DRAG_TABLE`|8|`INVALID_DRAG_TABLE`|A drag table with fewer than 2 points or Mach numbers not strictly ascending.|
+    |`BC_STATUS_INVALID_DRG_FILE`|9|`INVALID_DRG_FILE`|The text of a `.drg` file cannot be read.|
+    |`BC_STATUS_INVALID_ARGUMENT`|10|`INVALID_ARGUMENT`|An unusable argument: a form factor without the bullet diameter, a zero step, a non-positive target size, ...|
+    |`BC_STATUS_UNUSABLE_BALLISTIC_COEFFICIENT`|11|`UNUSABLE_BALLISTIC_COEFFICIENT`|The ballistic coefficient is not a positive finite number.|
+    |`BC_STATUS_TRAJECTORY_CANNOT_BE_CALCULATED`|12|`TRAJECTORY_CANNOT_BE_CALCULATED`|The calculation cannot go on: a step does not move the bullet downrange, or the velocity is no longer finite.|
+    |`BC_STATUS_ZERO_RANGE_CANNOT_BE_REACHED`|13|`ZERO_RANGE_CANNOT_BE_REACHED`|The rifle cannot be zeroed at the zero distance.|
+    |`BC_STATUS_NO_SOLUTION`|14|`NO_SOLUTION`|The input is valid but has no answer: the trajectory never enters or never leaves the point-blank corridor.|
+    |`BC_STATUS_INVALID_XML`|15|`INVALID_XML`|An ammunition or reticle file that is not well-formed XML or not of the expected kind.|
+    |`BC_STATUS_INVALID_DATA`|16|`INVALID_DATA`|An invalid line of a data list (the built-in dictionaries never fail).|
+    |`BC_STATUS_ERROR`|98|`ERROR`|Another error (a code of a later version of the engine).|
+    |`BC_STATUS_INTERNAL`|99|`INTERNAL`|A bug in the library; a caught panic is reported as this code.|
+@end

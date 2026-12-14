@@ -1,0 +1,83 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>C API</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>C API</h1>
+<h2>Brief</h2>
+<p>The C library: one function per JavaScript function, JSON in and JSON out.</p>
+<h2>Details</h2><p>The crate <code class="ctag">ballistic-calculator-ffi</code> builds the calculator as a C library: a shared library
+(<code class="ctag">libballistic_calculator_ffi.so</code>) and a static one (<code class="ctag">libballistic_calculator_ffi.a</code>),
+declared by the header <code class="ctag">ballistic_calculator.h</code>. It serves C and C++ directly, and any
+language with a C interface (C# P/Invoke, Python ctypes, ...).</p>
+<p>The C API has one function per function of the <a href="js.html">JavaScript API</a>, and its
+inputs and results are the <b>same JSON</b>: an input is the JavaScript argument object written
+as JSON, a result is the JavaScript result written as JSON. The shapes are documented once,
+in <a href="js.types.html">the JavaScript types</a>; the file functions take and return the text
+of the file.</p><ul class="main">
+  <li><p><a href="c.build.html">Building and linking</a>: the library, the header, gcc.</p></li>
+  <li><p><a href="c.convention.html">The calling convention</a>: strings, the status, the output, memory, threads.</p></li>
+  <li><p><a href="c.functions.html"><code>ballistic_calculator.h</code></a>: the 25 functions.</p></li>
+  <li><p><a href="c.BcStatus.html"><code>BcStatus</code></a>: the status codes.</p></li>
+  <li><p>The samples: <code class="ctag">examples/c/</code> of the repository, see <a href="guide.samples.html">Samples</a>.</p></li>
+</ul><p>The library is built and tested on Linux (x86-64, gcc). A Windows build (<code class="ctag">.dll</code>, <code class="ctag">.lib</code>)
+is planned after the first release.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Articles</b></td>
+  </tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="c.build.html">Building and linking</a></p>
+    <p>How to build the C library and link a program with it.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="c.convention.html">The calling convention</a></p>
+    <p>Strings, the status, the output string, memory and threads.</p>
+  </td>
+</tr></table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Enumerations</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="c.BcStatus.html">BcStatus</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The result of a C function: 0 or an error code.</p>
+    </td>
+  </tr>
+</table>
+<p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="c.functions.html">ballistic_calculator.h</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The functions of the C library.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="main.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

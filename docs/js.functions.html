@@ -1,0 +1,249 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>@nikolaygekht/ballistic-calculator</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>functions <b>@nikolaygekht/ballistic-calculator</b></code></h1>
+<h2>Brief</h2>
+<p>The functions of the npm package.</p>
+<h2>Details</h2><p>The package exports these functions (the <code class="ctag">/web</code> build also exports <code class="ctag">init</code>, which loads the
+<code class="ctag">.wasm</code> file; see <a href="js.install.html">Installing and loading</a>). Each function throws a
+JavaScript <code class="ctag">Error</code> with a <code class="ctag">code</code> property when the input is wrong
+(<a href="guide.errors.html">Errors</a>). The <a href="c.html">C API</a> has the same functions with
+the same objects as JSON.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="35%"><p>Area</p></td>
+    <td class="thdr" width="65%"><p>Functions</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Calculation</p></td>
+    <td class="tmain"><p><a href="js.functions.calculateZero.html"><code>calculateZero</code></a>, <a href="js.functions.calculateTrajectory.html"><code>calculateTrajectory</code></a></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Tools</p></td>
+    <td class="tmain"><p><a href="js.functions.convertBallisticCoefficient.html"><code>convertBallisticCoefficient</code></a>, <a href="js.functions.barrelTwistStability.html"><code>barrelTwistStability</code></a>, <a href="js.functions.recommendedTwist.html"><code>recommendedTwist</code></a>, <a href="js.functions.recommendTwist.html"><code>recommendTwist</code></a>, <a href="js.functions.movingTargetLead.html"><code>movingTargetLead</code></a>, <a href="js.functions.pointBlankRange.html"><code>pointBlankRange</code></a>, <a href="js.functions.hitProbability.html"><code>hitProbability</code></a>, <a href="js.functions.radarDragTable.html"><code>radarDragTable</code></a></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Files and dictionaries</p></td>
+    <td class="tmain"><p><a href="js.functions.readDrg.html"><code>readDrg</code></a>, <a href="js.functions.writeDrg.html"><code>writeDrg</code></a>, <a href="js.functions.readAmmunition.html"><code>readAmmunition</code></a>, <a href="js.functions.writeAmmunition.html"><code>writeAmmunition</code></a>, <a href="js.functions.ammunitionCalibers.html"><code>ammunitionCalibers</code></a>, <a href="js.functions.ammunitionTypes.html"><code>ammunitionTypes</code></a></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Reticles</p></td>
+    <td class="tmain"><p><a href="js.functions.readReticle.html"><code>readReticle</code></a>, <a href="js.functions.writeReticle.html"><code>writeReticle</code></a>, <a href="js.functions.milDotReticle.html"><code>milDotReticle</code></a>, <a href="js.functions.drawReticleSvg.html"><code>drawReticleSvg</code></a></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Measurements</p></td>
+    <td class="tmain"><p><a href="js.functions.convertMeasurement.html"><code>convertMeasurement</code></a>, <a href="js.functions.measurementValue.html"><code>measurementValue</code></a></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>The package</p></td>
+    <td class="tmain"><p><a href="js.functions.version.html"><code>version</code></a></p></td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.calculateZero.html">calculateZero</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Calculates the barrel adjustments that zero the rifle at rifle.zero.distance.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.calculateTrajectory.html">calculateTrajectory</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Calculates a trajectory.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.convertBallisticCoefficient.html">convertBallisticCoefficient</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Converts a ballistic coefficient to another standard drag table.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.barrelTwistStability.html">barrelTwistStability</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The gyroscopic (Miller) stability factor of the bullet in a barrel with a given twist.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.recommendedTwist.html">recommendedTwist</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The barrel twist needed to reach a gyroscopic stability factor.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.recommendTwist.html">recommendTwist</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The slowest, optimal and fastest barrel twists for the bullet.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.movingTargetLead.html">movingTargetLead</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The aim-off lead for a moving target.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.pointBlankRange.html">pointBlankRange</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The maximum point-blank range and the danger space of a trajectory.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.hitProbability.html">hitProbability</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The hit probability against a target, by Monte Carlo over the shooter's errors.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.radarDragTable.html">radarDragTable</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A custom drag table from downrange velocity measurements (Doppler radar).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.readDrg.html">readDrg</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads the text of a custom drag table file (.drg).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.writeDrg.html">writeDrg</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Writes a drag table as the text of a .drg file.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.readAmmunition.html">readAmmunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads the text of an ammunition file: .ammox or the legacy .ammo.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.writeAmmunition.html">writeAmmunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Writes an ammunition library entry as the text of an .ammox file.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.ammunitionCalibers.html">ammunitionCalibers</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The standard ammunition calibers.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.ammunitionTypes.html">ammunitionTypes</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The standard ammunition (bullet) types.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.readReticle.html">readReticle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads the text of a reticle file (.reticle).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.writeReticle.html">writeReticle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Writes a reticle as the text of a .reticle file.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.milDotReticle.html">milDotReticle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The Mil-Dot reticle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.drawReticleSvg.html">drawReticleSvg</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Draws a reticle as an SVG document, with bullet drop compensator labels and targets.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.convertMeasurement.html">convertMeasurement</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Converts a measurement to another unit of its kind.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.measurementValue.html">measurementValue</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The number of a measurement in a unit of its kind.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.functions.version.html">version</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The version of the package.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="js.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

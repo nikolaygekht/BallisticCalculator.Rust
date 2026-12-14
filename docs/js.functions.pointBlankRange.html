@@ -1,0 +1,56 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>pointBlankRange</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>Function <b>pointBlankRange</b></code></h1><h2>Brief</h2>
+<p>The maximum point-blank range and the danger space of a trajectory.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>TypeScript</td>
+  </tr>
+  <tr>
+    <td><code>export function <b>pointBlankRange</b>(input: <a href="js.PointBlankRangeInput.html">PointBlankRangeInput</a>): <a href="js.PointBlankRangeResult.html">PointBlankRangeResult</a></code></td>
+  </tr>
+</table></td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Parameters</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>input</code></td>
+    <td class="tmain" width="69%"><p>A trajectory (the rows of <a href="js.functions.calculateTrajectory.html"><code>calculateTrajectory</code></a>
+as they are; only <code class="ctag">distance</code> and <code class="ctag">drop</code> are read), the size of the vital zone and
+the aim.</p></td>
+  </tr>
+</table><p><b>Returns</b></p><p>Where the bullet stays within the zone, the highest point of the path, and the
+distances where it crosses the line of sight.</p><h2>Details</h2><p>The result has the resolution of the trajectory: use a small step (5 yd, for example).</p>
+<p>Throws an <code class="ctag">Error</code> with a <code class="ctag">code</code>: <code class="ctag">INVALID_INPUT</code>, <code class="ctag">INVALID_MEASUREMENT</code>,
+<code class="ctag">INVALID_ARGUMENT</code> (a non-positive zone), <code class="ctag">NO_SOLUTION</code> (the path never enters or never
+leaves the corridor: extend the trajectory or change the zone).</p>
+<p>C: <a href="c.functions.bc_point_blank_range.html"><code>bc_point_blank_range</code></a>.</p><p>
+  <center><a href="js.functions.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('js.functions');</script></body></html>

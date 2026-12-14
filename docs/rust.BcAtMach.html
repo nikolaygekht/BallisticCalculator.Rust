@@ -1,0 +1,62 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>BcAtMach</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>BcAtMach</b></code></h1>
+<h2>Brief</h2>
+<p>One knot of a BC-vs-Mach profile: the ballistic coefficient at a Mach number.</p>
+<h2>Details</h2><p>The input of <a href="rust.DrgDragTable.from_bc_curve.html"><code>DrgDragTable::from_bc_curve</code></a>. The
+knots may be given in any order; they are sorted by Mach.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.BcAtMach.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Creates a knot.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.BcAtMach.mach.html">mach</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The Mach number.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.BcAtMach.bc.html">bc</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The ballistic coefficient (relative to the base table) at that Mach number.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.drag.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

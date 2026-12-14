@@ -1,0 +1,116 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Ballistic Calculator</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Ballistic Calculator</h1><p>A 3DOF (point-mass) exterior ballistics calculator for <b>Rust</b>, <b>JavaScript / TypeScript</b>
+(WebAssembly, in Node, bundlers and plain browsers) and <b>C</b>. It calculates trajectories of
+bullets and other projectiles: zeroing, drop and windage with multi-zone wind, spin drift,
+aerodynamic jump and Coriolis, standard and custom drag tables, and analysis tools (point-blank
+range, moving target lead, barrel twist, hit probability). It reads and writes the files of the
+C# application (ammunition, drag tables, reticles) and draws reticles as SVG.</p>
+<p>The engine is a Rust port of the C# library
+<a href="https://github.com/gehtsoft-usa/BallisticCalculator1" target="_blank">BallisticCalculator</a> 1.1.13,
+ported literally (the same formulas in the same order). It is checked by the original C# tests
+with their original data and tolerances, which compare it with JBM, Hornady 4DOF and Ballistic
+Explorer; see <a href="howwecalculate.html">How We Calculate</a>.</p>
+<p></p>
+<h1>One engine, three APIs</h1><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="20%"><p>API</p></td>
+    <td class="thdr" width="40%"><p>What it is</p></td>
+    <td class="thdr" width="40%"><p>Start here</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Rust</p></td>
+    <td class="tmain"><p>The crate <code class="ctag">ballistic-calculator</code>: typed measurements, the engine itself.</p></td>
+    <td class="tmain"><p><a href="rust.html">Rust API</a></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>JavaScript / TypeScript</p></td>
+    <td class="tmain"><p>The npm package <code class="ctag">@nikolaygekht/ballistic-calculator</code>: the engine compiled to WebAssembly; plain objects, measurements as strings such as <code class="ctag">&quot;100yd&quot;</code>, full TypeScript types.</p></td>
+    <td class="tmain"><p><a href="js.html">JavaScript and TypeScript API</a></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>C</p></td>
+    <td class="tmain"><p>The library <code class="ctag">ballistic-calculator-ffi</code> with the header <code class="ctag">ballistic_calculator.h</code>: one function per JavaScript function, the same objects as JSON.</p></td>
+    <td class="tmain"><p><a href="c.html">C API</a></p></td>
+  </tr>
+</table><p>The three give the same results: the samples of the repository print the same text and write
+the same files in all three languages.</p>
+<p></p>
+<h1>Where to go next</h1><ul class="main">
+  <li><p><a href="guide.start.html">Getting started</a>: a first trajectory in each language.</p></li>
+  <li><p><a href="guide.html">Guide</a>: the concepts, the conventions, the files, the tools.</p></li>
+  <li><p><a href="guide.samples.html">Samples</a>: six programs in each language and a calculator page for the browser.</p></li>
+  <li><p><a href="howwecalculate.html">How We Calculate</a>: the mathematics, formula by formula, with the
+animated video series <a href="https://www.youtube.com/playlist?list=PLT6PFXXzutKY" target="_blank">How Ballistic Calculator 2 Works</a>.</p></li>
+</ul><p></p>
+<h1>Status</h1>
+<p>Version 0.1.0. The first release covers JavaScript and Linux (the Rust crate and the C library
+for Linux); the Windows C library comes later. The source is at
+<a href="https://github.com/nikolaygekht/BallisticCalculator.Rust" target="_blank">github.com/nikolaygekht/BallisticCalculator.Rust</a>,
+the units library at
+<a href="https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust" target="_blank">github.com/nikolaygekht/Gehtsoft.Measurements.Rust</a>.</p>
+<p>Please read the <a href="risknotice.html">risk notice</a>: a calculator is a model, not a guarantee.</p>
+<p>The library is distributed under the <a href="license.html">LGPL 2.1</a>.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Articles</b></td>
+  </tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="license.html">License Information</a></p>
+    <p>The library is distributed under the LGPL 2.1 or later.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="risknotice.html">Risk Notice</a></p>
+    <p>The calculation is an approximation of a complex physical process.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="no_warranties.html">No Warranty Notice</a></p>
+    <p>The code is provided as is, without warranty of any kind.</p>
+  </td>
+</tr></table>
+<p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Groups</b></td>
+  </tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.html">Guide</a></p>
+    <p>How to use the calculator: the concepts, the conventions, the files, the tools.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="rust.html">Rust API</a></p>
+    <p>The Rust crate ballistic-calculator: the engine with its typed API.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="js.html">JavaScript and TypeScript API</a></p>
+    <p>The npm package: the calculator compiled to WebAssembly, for Node, bundlers and browsers.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="c.html">C API</a></p>
+    <p>The C library: one function per JavaScript function, JSON in and JSON out.</p>
+  </td>
+</tr></table><script language="javascript" type="text/javascript">syncList();</script></body></html>

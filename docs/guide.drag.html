@@ -1,0 +1,67 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Drag tables and ballistic coefficients</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Drag tables and ballistic coefficients</h1>
+<h2>Brief</h2>
+<p>Standard drag tables, ballistic coefficients, custom and radar-measured drag curves.</p>
+<h2>Details</h2><p>The drag of a bullet is described by a <b>drag table</b>, the drag coefficient as a function of
+the Mach number, and a <b>ballistic coefficient</b> that scales the table to the bullet. See
+<a href="howwecalculate.bc.html">The ballistic coefficient</a> for the mathematics.</p>
+<p></p>
+<h1>Standard tables</h1>
+<p><code class="ctag">G1</code>, <code class="ctag">G2</code>, <code class="ctag">G5</code>, <code class="ctag">G6</code>, <code class="ctag">G7</code>, <code class="ctag">G8</code>, <code class="ctag">GI</code> (Ingalls), <code class="ctag">GS</code> (sphere) and <code class="ctag">RA4</code> (rimfire and air
+rifle). G1 is the traditional table, G7 fits modern boat-tail long-range bullets much better
+over a wide velocity range.</p>
+<p></p>
+<h1>The ballistic coefficient</h1>
+<p>The text form is the value followed by the table: <code class="ctag">&quot;0.223G7&quot;</code>, <code class="ctag">&quot;0.475G1&quot;</code>, <code class="ctag">&quot;0.132RA4&quot;</code>. A
+leading <code class="ctag">F</code> makes it a <b>form factor</b> instead (<code class="ctag">&quot;F1.05G7&quot;</code>, <code class="ctag">&quot;F1GC&quot;</code>): how the bullet
+behaves relative to the reference bullet of the table; the calculation then needs the
+bullet weight and diameter. In Rust it is a
+<a href="rust.BallisticCoefficient.html"><code>BallisticCoefficient</code></a>, which parses and prints this text.</p>
+<p>A coefficient on one table converts to another at a reference velocity or Mach number:
+0.243 G7 is 0.483 G1 at 2600 ft/s and 0.464 G1 at Mach 1.5 (the tools sample). Because
+the two curves have different shapes, the converted coefficient is only right near the
+reference velocity. See <code class="ctag">convertBallisticCoefficient</code>
+(<a href="js.functions.convertBallisticCoefficient.html"><code>JS</code></a>,
+<a href="c.functions.bc_convert_ballistic_coefficient.html"><code>C</code></a>,
+<a href="rust.tools.ballistic_coefficient_converter.html"><code>Rust</code></a>).</p>
+<p></p>
+<h1>Custom drag tables (GC)</h1>
+<p>A coefficient on the table <code class="ctag">GC</code> refers to a custom drag table passed with the calculation
+(<code class="ctag">dragTable</code>, the Rust <code class="ctag">drag_table</code> argument): a list of <code class="ctag">{ mach, dragCoefficient }</code> points,
+at least two, in strictly ascending Mach order. Usually the coefficient is the form factor
+<code class="ctag">&quot;F1GC&quot;</code>: the table is the bullet itself. Without a table the calculation fails with
+<code class="ctag">CUSTOM_DRAG_TABLE_REQUIRED</code>.</p>
+<p></p>
+<h1>.drg files and radar data</h1>
+<p>A <code class="ctag">.drg</code> file holds a custom table measured for one bullet (by Doppler radar or computed by a
+program such as McCoy's), together with the bullet's weight, diameter and length. Reading
+one gives the table and an ammunition entry with the coefficient <code class="ctag">&quot;F1GC&quot;</code>; the file has no
+muzzle velocity, so set the real one (the reader puts a 500 m/s placeholder).</p>
+<p>The drag table sample reads the radar-measured table of the Sierra 168 gr MatchKing and
+compares it with Sierra's published G7 coefficient of 0.218 at 2650 ft/s: at 1000 yd the
+drops are 455.9 in and 453.8 in.</p>
+<p>A custom table can also be computed from <b>radar velocity readings</b>, the velocity measured
+at several distances: <code class="ctag">radarDragTable</code> fits the drag coefficient between them and returns a
+table ready to be passed as <code class="ctag">dragTable</code> or written as <code class="ctag">.drg</code>.</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

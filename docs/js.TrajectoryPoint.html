@@ -1,0 +1,152 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>TrajectoryPoint</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>interface <b>TrajectoryPoint</b></code></h1>
+<h2>Brief</h2>
+<p>One row of a calculated trajectory (engine TrajectoryPoint)</p>
+<h2>Details</h2><p>One row of a calculated trajectory (engine <code class="ctag">TrajectoryPoint</code>). The measurements are in <code class="ctag">options.outputUnits</code>, or else in the engine's units (meters, the muzzle velocity's unit, joules, radians, pounds, seconds).</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Properties</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.time.html">time</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The time of flight (truncated to whole 100 ns ticks, like a .NET TimeSpan)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.distance.html">distance</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The distance along the line of sight</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.distanceFlat.html">distanceFlat</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The horizontal distance</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.velocity.html">velocity</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The velocity</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.mach.html">mach</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The velocity as a Mach number</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.drop.html">drop</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The drop relative to the line of sight (−sight height at the muzzle)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.dropFlat.html">dropFlat</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The drop relative to the muzzle (vertical)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.windage.html">windage</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The windage (left +, right −), including spin drift and Coriolis when they apply</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.energy.html">energy</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The kinetic energy</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.lineOfSightElevation.html">lineOfSightElevation</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The height of the line of sight above the muzzle</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.lineOfDepartureElevation.html">lineOfDepartureElevation</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The height of the bore line (the trajectory without gravity) relative to the sight</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.dropAdjustment.html">dropAdjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The angular drop correction: atan(drop / distance)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.windageAdjustment.html">windageAdjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The angular windage correction: atan(windage / distance)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.optimalGameWeight.html">optimalGameWeight</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The optimal game weight</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.TrajectoryPoint.gyroscopicStability.html">gyroscopicStability</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The Miller gyroscopic stability at this point; absent without the rifling and the bullet dimensions</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="js.types.calculation.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

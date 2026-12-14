@@ -1,0 +1,1677 @@
+@group
+    @key=rust.reticle
+    @title=Reticles
+    @ingroup=rust
+    @brief=The reticle model, the Mil-Dot reticle, and drawing reticles as SVG.
+    @sortclasses=no
+
+    The module `ballistic_calculator::reticle`: `reticle::data` is the model
+    ([clink=rust.ReticleDefinition]ReticleDefinition[/clink] and its elements), `reticle::draw` draws a
+    reticle with its bullet drop compensator (BDC) labels and targets on a canvas
+    ([clink=rust.ReticleDrawController]ReticleDrawController[/clink]), and
+    [clink=rust.SvgCanvas]SvgCanvas[/clink] renders it as an SVG document. `.reticle` files:
+    [clink=rust.xml]xml[/clink]. See [link=guide.reticles]Reticles[/link]; the Rust sample is
+    `crates/ballistic-calculator/examples/reticle.rs`.
+
+    All the coordinates of a reticle are angles relative to its zero point: X grows to the right,
+    Y grows upwards.
+@end
+
+@class
+    @name=reticle
+    @key=rust.reticle.functions
+    @ingroup=rust.reticle
+    @brief=The free functions and constants of the reticle modules.
+    @type=functions
+    @sort=no
+
+    `ballistic_calculator::reticle` and `ballistic_calculator::reticle::draw`.
+
+    @member
+        @type=function
+        @name=mil_dot_reticle
+        @key=mil_dot_reticle
+        @scope=class
+        @visibility=public
+        @brief=The Mil-Dot reticle: 12 by 12 mrad, dots every mrad, BDC points below and above the center.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=mil_dot_reticle
+            @params=
+            @return=ReticleDefinition
+        @end
+
+        The zero in the center, an outer circle of 6 mrad, thin crosshairs to plus or minus 5 mrad with thick posts to 6 mrad, dots every mrad from -4 to +4 on both axes. BDC points are at every dot of the vertical axis below **and above** the center (-1 to -4 mrad, then +1 to +4 mrad), each labelled 1 mrad to the right, 0.3 mrad high. The points above the center are a deliberate fix of the C# library 1.1.13, which has only the lower four.
+    @end
+
+    @member
+        @type=function
+        @name=bullet_drop_compensator_labels
+        @key=bullet_drop_compensator_labels
+        @scope=class
+        @visibility=public
+        @brief=The BDC labels of a reticle for a trajectory, as draw_bullet_drop_compensator draws them.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=bullet_drop_compensator_labels
+            @params=reticle: &amp;ReticleDefinition, trajectory: &amp;[TrajectoryPoint], zero: Distance, close_bdc: bool, units: DistanceUnit, color: &amp;str
+            @return=Vec<ReticleText>
+        @end
+
+        With `close_bdc == false` (a far BDC) the rows at and past `zero` are considered, with `true` (a near BDC) the rows before it. Every BDC point whose height lies between the `drop_adjustment` of two consecutive rows gets a label: the distance of the later row in `units`, rounded half to even, placed `text_offset` to the right of the point. Use a trajectory step of 25 yd or less. Unlike the C# library, a near BDC labels points (C# never labels anything there); a pair never starts at the muzzle row.
+    @end
+
+    @member
+        @type=field
+        @name=DEFAULT_VIEW_BOX_WIDTH
+        @key=DEFAULT_VIEW_BOX_WIDTH
+        @scope=class
+        @visibility=public
+        @brief=The default width of the SVG view box, in drawing coordinates.
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=DEFAULT_VIEW_BOX_WIDTH
+            @return=i32
+            @suffix== 10000
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleDefinition
+    @key=rust.ReticleDefinition
+    @ingroup=rust.reticle
+    @brief=A reticle: graphic elements in a 2D space measured in angles.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::reticle::data::ReticleDefinition`. The reticle has a size (the field of
+    view it covers) and a zero point (the point the scope is zeroed to, not necessarily the center).
+    JSON (camelCase): `{"name":...,"size":{"x":...,"y":...},"zero":{...},"elements":[...],"bulletDropCompensator":[...]}`.
+
+    @example
+        @title=A reticle in code
+        @highlight=rust
+        @show=yes
+        !use ballistic_calculator::reticle::data::*;
+        !let moa = |x, y| ReticlePosition::from_values(x, y, AngularUnit::MOA);
+        !let mut reticle = ReticleDefinition::new("Cross", moa(40.0, 40.0));
+        !reticle.zero = Some(moa(20.0, 20.0));
+        !let mut line = ReticleLine::new(moa(-20.0, 0.0), moa(20.0, 0.0));
+        !line.line_width = Some(AngularUnit::MOA.new(0.1));
+        !reticle.elements.push(ReticleElement::Line(line));
+        !reticle.bullet_drop_compensator.push(ReticleBulletDropCompensatorPoint::new(
+        !    moa(0.0, -2.0), AngularUnit::MOA.new(2.0), AngularUnit::MOA.new(1.2)));
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=An empty reticle: no zero point (the center), no elements, no BDC points.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=name: impl Into<String>, size: ReticlePosition
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=sort_bullet_drop_compensator
+        @key=sort_bullet_drop_compensator
+        @scope=instance
+        @visibility=public
+        @brief=Sorts the BDC points from the highest to the lowest.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=sort_bullet_drop_compensator
+            @params=&amp;mut self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The name of the reticle.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=name
+            @return=String
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=size
+        @key=size
+        @scope=instance
+        @visibility=public
+        @brief=The size of the reticle: the width (x) and the height (y).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=size
+            @return=[clink=rust.ReticlePosition]ReticlePosition[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=zero
+        @key=zero
+        @scope=instance
+        @visibility=public
+        @brief=The position of the zero point from the top-left corner (x to the right, y downwards); None is the center.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=zero
+            @return=Option<[clink=rust.ReticlePosition]ReticlePosition[/clink]>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=elements
+        @key=elements
+        @scope=instance
+        @visibility=public
+        @brief=The graphic elements, in drawing order.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=elements
+            @return=Vec<[clink=rust.ReticleElement]ReticleElement[/clink]>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=bullet_drop_compensator
+        @key=bullet_drop_compensator
+        @scope=instance
+        @visibility=public
+        @brief=The bullet drop compensator points.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=bullet_drop_compensator
+            @return=Vec<[clink=rust.ReticleBulletDropCompensatorPoint]ReticleBulletDropCompensatorPoint[/clink]>
+        @end
+    @end
+@end
+
+@class
+    @name=ReticlePosition
+    @key=rust.ReticlePosition
+    @ingroup=rust.reticle
+    @brief=A point (or a size) of a reticle in angular coordinates.
+    @type=struct
+    @sort=no
+
+    `reticle::data::ReticlePosition` (`Copy`). X grows to the right of the zero point, Y upwards. JSON: `{"x":"1mil","y":"-2mil"}`.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A position from two measurements.
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=new
+            @params=x: Angle, y: Angle
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=from_values
+        @key=from_values
+        @scope=class
+        @visibility=public
+        @brief=A position from two values in one unit.
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=from_values
+            @params=x: f64, y: f64, unit: AngularUnit
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=x
+        @key=x
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal coordinate; positive is to the right of the zero point.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=x
+            @return=Angle
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=y
+        @key=y
+        @scope=instance
+        @visibility=public
+        @brief=The vertical coordinate; positive is above the zero point.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=y
+            @return=Angle
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleElement
+    @key=rust.ReticleElement
+    @ingroup=rust.reticle
+    @brief=A graphic element of a reticle.
+    @type=enum
+    @sort=no
+
+    `reticle::data::ReticleElement`. JSON: an object tagged by `type`,
+    `{"type":"line","start":{"x":"1mil","y":"2mil"},"end":{...}}`.
+
+    |!25%,Variant|75%,Element| >
+    |`Line(ReticleLine)`|[clink=rust.ReticleLine]ReticleLine[/clink], `"line"`|
+    |`Circle(ReticleCircle)`|[clink=rust.ReticleCircle]ReticleCircle[/clink], `"circle"`|
+    |`Rectangle(ReticleRectangle)`|[clink=rust.ReticleRectangle]ReticleRectangle[/clink], `"rectangle"`|
+    |`Text(ReticleText)`|[clink=rust.ReticleText]ReticleText[/clink], `"text"`|
+    |`Path(ReticlePath)`|[clink=rust.ReticlePath]ReticlePath[/clink], `"path"`|
+@end
+
+@class
+    @name=ReticleLine
+    @key=rust.ReticleLine
+    @ingroup=rust.reticle
+    @brief=A line of a reticle.
+    @type=struct
+    @sort=no
+
+    `reticle::data::ReticleLine`.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A line with the default width, color and style.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=start: ReticlePosition, end: ReticlePosition
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=start
+        @key=start
+        @scope=instance
+        @visibility=public
+        @brief=The start point.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=start
+            @return=[clink=rust.ReticlePosition]ReticlePosition[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=end
+        @key=end
+        @scope=instance
+        @visibility=public
+        @brief=The end point.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=end
+            @return=[clink=rust.ReticlePosition]ReticlePosition[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=line_width
+        @key=line_width
+        @scope=instance
+        @visibility=public
+        @brief=The line width; None is one canvas unit.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=line_width
+            @return=Option<Angle>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=color
+        @key=color
+        @scope=instance
+        @visibility=public
+        @brief=The color, an SVG color name or #rrggbb; None is black.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=color
+            @return=Option<String>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=line_style
+        @key=line_style
+        @scope=instance
+        @visibility=public
+        @brief=The line style; None is solid.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=line_style
+            @return=Option<[clink=rust.ReticleLineStyle]ReticleLineStyle[/clink]>
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleCircle
+    @key=rust.ReticleCircle
+    @ingroup=rust.reticle
+    @brief=A circle of a reticle.
+    @type=struct
+    @sort=no
+
+    `reticle::data::ReticleCircle`.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A circle with the default fill, width, color and style.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=center: ReticlePosition, radius: Angle
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=center
+        @key=center
+        @scope=instance
+        @visibility=public
+        @brief=The center.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=center
+            @return=[clink=rust.ReticlePosition]ReticlePosition[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=radius
+        @key=radius
+        @scope=instance
+        @visibility=public
+        @brief=The radius.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=radius
+            @return=Angle
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=fill
+        @key=fill
+        @scope=instance
+        @visibility=public
+        @brief=Whether the circle is filled; None is not filled.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=fill
+            @return=Option<bool>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=line_width
+        @key=line_width
+        @scope=instance
+        @visibility=public
+        @brief=The line width; None is one canvas unit.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=line_width
+            @return=Option<Angle>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=color
+        @key=color
+        @scope=instance
+        @visibility=public
+        @brief=The color, an SVG color name or #rrggbb; None is black.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=color
+            @return=Option<String>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=line_style
+        @key=line_style
+        @scope=instance
+        @visibility=public
+        @brief=The line style; None is solid.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=line_style
+            @return=Option<[clink=rust.ReticleLineStyle]ReticleLineStyle[/clink]>
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleRectangle
+    @key=rust.ReticleRectangle
+    @ingroup=rust.reticle
+    @brief=A rectangle of a reticle.
+    @type=struct
+    @sort=no
+
+    `reticle::data::ReticleRectangle`.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A rectangle with the default fill, width, color and style.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=top_left: ReticlePosition, size: ReticlePosition
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=top_left
+        @key=top_left
+        @scope=instance
+        @visibility=public
+        @brief=The top-left corner.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=top_left
+            @return=[clink=rust.ReticlePosition]ReticlePosition[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=size
+        @key=size
+        @scope=instance
+        @visibility=public
+        @brief=The width and the height.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=size
+            @return=[clink=rust.ReticlePosition]ReticlePosition[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=fill
+        @key=fill
+        @scope=instance
+        @visibility=public
+        @brief=Whether the rectangle is filled; None is not filled.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=fill
+            @return=Option<bool>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=line_width
+        @key=line_width
+        @scope=instance
+        @visibility=public
+        @brief=The line width; None is one canvas unit.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=line_width
+            @return=Option<Angle>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=color
+        @key=color
+        @scope=instance
+        @visibility=public
+        @brief=The color, an SVG color name or #rrggbb; None is black.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=color
+            @return=Option<String>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=line_style
+        @key=line_style
+        @scope=instance
+        @visibility=public
+        @brief=The line style; None is solid.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=line_style
+            @return=Option<[clink=rust.ReticleLineStyle]ReticleLineStyle[/clink]>
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleText
+    @key=rust.ReticleText
+    @ingroup=rust.reticle
+    @brief=A text of a reticle.
+    @type=struct
+    @sort=no
+
+    `reticle::data::ReticleText`.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A text with the default anchor and color.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=position: ReticlePosition, text_height: Angle, text: impl Into<String>
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=position
+        @key=position
+        @scope=instance
+        @visibility=public
+        @brief=The position of the text, where the anchor says.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=position
+            @return=[clink=rust.ReticlePosition]ReticlePosition[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=text_height
+        @key=text_height
+        @scope=instance
+        @visibility=public
+        @brief=The height of the text.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=text_height
+            @return=Angle
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=text
+        @key=text
+        @scope=instance
+        @visibility=public
+        @brief=The text.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=text
+            @return=String
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=anchor
+        @key=anchor
+        @scope=instance
+        @visibility=public
+        @brief=Which point of the text is at the position; None is left.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=anchor
+            @return=Option<[clink=rust.TextAnchor]TextAnchor[/clink]>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=color
+        @key=color
+        @scope=instance
+        @visibility=public
+        @brief=The color; None is black.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=color
+            @return=Option<String>
+        @end
+    @end
+@end
+
+@class
+    @name=ReticlePath
+    @key=rust.ReticlePath
+    @ingroup=rust.reticle
+    @brief=A path of a reticle: moves, lines and arcs.
+    @type=struct
+    @sort=no
+
+    `reticle::data::ReticlePath`. A filled path must be closed: it ends where it starts.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=An empty path with the default fill, width, color and style.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=fill
+        @key=fill
+        @scope=instance
+        @visibility=public
+        @brief=Whether the path is filled; None is not filled.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=fill
+            @return=Option<bool>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=line_width
+        @key=line_width
+        @scope=instance
+        @visibility=public
+        @brief=The line width; None is one canvas unit.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=line_width
+            @return=Option<Angle>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=color
+        @key=color
+        @scope=instance
+        @visibility=public
+        @brief=The color, an SVG color name or #rrggbb; None is black.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=color
+            @return=Option<String>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=line_style
+        @key=line_style
+        @scope=instance
+        @visibility=public
+        @brief=The line style; None is solid.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=line_style
+            @return=Option<[clink=rust.ReticleLineStyle]ReticleLineStyle[/clink]>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=elements
+        @key=elements
+        @scope=instance
+        @visibility=public
+        @brief=The steps of the path.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=elements
+            @return=Vec<[clink=rust.ReticlePathElement]ReticlePathElement[/clink]>
+        @end
+    @end
+@end
+
+@class
+    @name=ReticlePathElement
+    @key=rust.ReticlePathElement
+    @ingroup=rust.reticle
+    @brief=A step of a reticle path.
+    @type=enum
+    @sort=no
+
+    `reticle::data::ReticlePathElement`; `position()` gives the end position of any step. JSON:
+    tagged by `type` (`"moveTo"`, `"lineTo"`, `"arc"`), the fields in camelCase.
+
+    |!35%,Variant|65%,Step| >
+    |`MoveTo { position }`|Moves the pen to the position without drawing.|
+    |`LineTo { position }`|Draws a straight line to the position.|
+    |`Arc { position, radius, clockwise, major_arc }`|Draws a circular arc of the radius to the position, like the SVG `A` command; `major_arc` chooses the larger of the two possible arcs.|
+@end
+
+@class
+    @name=ReticleBulletDropCompensatorPoint
+    @key=rust.ReticleBulletDropCompensatorPoint
+    @ingroup=rust.reticle
+    @brief=A bullet drop compensator point: a mark labelled with the distance the trajectory crosses it at.
+    @type=struct
+    @sort=no
+
+    `reticle::data::ReticleBulletDropCompensatorPoint`.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A BDC point.
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=new
+            @params=position: ReticlePosition, text_offset: Angle, text_height: Angle
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=position
+        @key=position
+        @scope=instance
+        @visibility=public
+        @brief=The position of the point on the reticle.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=position
+            @return=[clink=rust.ReticlePosition]ReticlePosition[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=text_offset
+        @key=text_offset
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal offset of the label from the point; positive is to the right.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=text_offset
+            @return=Angle
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=text_height
+        @key=text_height
+        @scope=instance
+        @visibility=public
+        @brief=The height of the label.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=text_height
+            @return=Angle
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleLineStyle
+    @key=rust.ReticleLineStyle
+    @ingroup=rust.reticle
+    @brief=The style of a line.
+    @type=enum
+    @sort=no
+
+    `reticle::data::ReticleLineStyle` (default `Solid`). JSON: `"solid"`, `"dashed"`, `"dotted"`; the variants `Solid`, `Dashed`, `Dotted`.
+@end
+
+@class
+    @name=TextAnchor
+    @key=rust.TextAnchor
+    @ingroup=rust.reticle
+    @brief=Which point of a text is at its position.
+    @type=enum
+    @sort=no
+
+    `reticle::data::TextAnchor` (default `Left`). JSON: `"left"`, `"right"`, `"center"`; the variants `Left`, `Right`, `Center`.
+@end
+
+@class
+    @name=ReticleDrawController
+    @key=rust.ReticleDrawController
+    @ingroup=rust.reticle
+    @brief=Draws a reticle, its BDC labels and targets on a canvas.
+    @type=struct
+    @sort=no
+
+    `reticle::draw::ReticleDrawController<'a, C: ReticleCanvas>`. The reticle is mapped onto the whole
+    canvas: its size onto the canvas width and height, its zero point onto the corresponding canvas
+    point. It borrows the canvas; render the canvas after the controller is dropped. Differences from
+    C#: a reticle without a zero point is drawn with the zero in its center, a text without a color is
+    black, a near BDC labels points, and drawing returns a `Result`.
+
+    @example
+        @title=Mil-Dot with a far BDC and a target
+        @highlight=rust
+        @show=yes
+        !use ballistic_calculator::reticle::draw::{DEFAULT_VIEW_BOX_WIDTH, ReticleDrawController, SvgCanvas};
+        !use ballistic_calculator::reticle::mil_dot_reticle;
+        !let reticle = mil_dot_reticle();
+        !let mut canvas = SvgCanvas::with_view_box("Mil-Dot", "400px", "400px", DEFAULT_VIEW_BOX_WIDTH, 1.0);
+        !let mut controller = ReticleDrawController::new(&amp;reticle, &amp;mut canvas);
+        !controller.draw_reticle()?;
+        !controller.draw_bullet_drop_compensator(&amp;trajectory, DistanceUnit::Yard.new(100.0), false,
+        !    DistanceUnit::Yard, "blue")?;
+        !controller.draw_target_with_line_width(&amp;trajectory, DistanceUnit::Inch.new(18.0),
+        !    DistanceUnit::Yard.new(500.0), Some(reticle.size.x / 500.0), "red")?;
+        !let svg = canvas.to_svg();
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A controller drawing the reticle on the canvas.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=reticle: &amp;'a ReticleDefinition, canvas: &amp;'a mut C
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=draw_reticle
+        @key=draw_reticle
+        @scope=instance
+        @visibility=public
+        @brief=Draws every element of the reticle, in order.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=draw_reticle
+            @params=&amp;mut self
+            @return=Result<(), Error>
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=draw_element
+        @key=draw_element
+        @scope=instance
+        @visibility=public
+        @brief=Draws one element in the reticle's coordinates.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=draw_element
+            @params=&amp;mut self, element: &amp;ReticleElement
+            @return=Result<(), Error>
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=draw_bullet_drop_compensator
+        @key=draw_bullet_drop_compensator
+        @scope=instance
+        @visibility=public
+        @brief=Labels the BDC points with the distances at which the trajectory crosses them.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=draw_bullet_drop_compensator
+            @params=&amp;mut self, trajectory: &amp;[TrajectoryPoint], zero: Distance, close_bdc: bool, units: DistanceUnit, color: &amp;str
+            @return=Result<(), Error>
+        @end
+
+        The labels are [clink=rust.reticle.functions.bullet_drop_compensator_labels]bullet_drop_compensator_labels[/clink]; `close_bdc` false is a far BDC (the rows from the zero on). Use a trajectory step of 25 yd or less.
+    @end
+
+    @member
+        @type=method
+        @name=draw_target
+        @key=draw_target
+        @scope=instance
+        @visibility=public
+        @brief=Draws a square target where the trajectory hits at the distance, with a one-unit outline as in C#.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=draw_target
+            @params=&amp;mut self, trajectory: &amp;[TrajectoryPoint], target_size: Distance, target_distance: Distance, color: &amp;str
+            @return=Result<(), Error>
+        @end
+
+        Centered on the `drop_adjustment` and the negated `windage_adjustment` of the last row not past the distance; nothing is drawn when no row lies past it.
+    @end
+
+    @member
+        @type=method
+        @name=draw_target_with_line_width
+        @key=draw_target_with_line_width
+        @scope=instance
+        @visibility=public
+        @brief=draw_target with the width of the outline.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=draw_target_with_line_width
+            @params=&amp;mut self, trajectory: &amp;[TrajectoryPoint], target_size: Distance, target_distance: Distance, line_width: Option<Angle>, color: &amp;str
+            @return=Result<(), Error>
+        @end
+
+        The C# outline is one canvas unit, too thin to see on an SVG canvas; the JavaScript and C APIs use 1/500 of the reticle width.
+    @end
+
+    @member
+        @type=method
+        @name=reticle
+        @key=reticle
+        @scope=instance
+        @visibility=public
+        @brief=The reticle being drawn.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=reticle
+            @params=&amp;self
+            @return=&amp;ReticleDefinition
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=canvas
+        @key=canvas
+        @scope=instance
+        @visibility=public
+        @brief=The canvas being drawn on.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=canvas
+            @params=&amp;mut self
+            @return=&amp;mut C
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=translator
+        @key=translator
+        @scope=instance
+        @visibility=public
+        @brief=The translator from the reticle coordinates to the canvas coordinates.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=translator
+            @params=&amp;self
+            @return=&amp;CoordinateTranslator
+        @end
+    @end
+@end
+
+@class
+    @name=SvgCanvas
+    @key=rust.SvgCanvas
+    @ingroup=rust.reticle
+    @brief=A canvas that renders into an SVG document.
+    @type=struct
+    @sort=no
+
+    `reticle::draw::SvgCanvas`, a [clink=rust.ReticleCanvas]ReticleCanvas[/clink] (its path type is
+    `SvgPath`). The drawing coordinates are the view box, `y` down; coordinates and sizes are
+    written rounded down to integers. Characters XML does not allow are written as U+FFFD.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A canvas with the default square view box.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=title: &amp;str, width: &amp;str, height: &amp;str
+            @return=Self
+        @end
+
+        `title` is the `<title>` of the document (none when empty); `width` and `height` are CSS sizes such as `"5in"` or `"400px"`.
+    @end
+
+    @member
+        @type=method
+        @name=with_view_box
+        @key=with_view_box
+        @scope=class
+        @visibility=public
+        @brief=A canvas with a view box view_box_width wide and y_to_x_ratio times that high.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=with_view_box
+            @params=title: &amp;str, width: &amp;str, height: &amp;str, view_box_width: i32, y_to_x_ratio: f64
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=to_svg
+        @key=to_svg
+        @scope=instance
+        @visibility=public
+        @brief=The SVG document.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to_svg
+            @params=&amp;self
+            @return=String
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=title
+        @key=title
+        @scope=instance
+        @visibility=public
+        @brief=The title of the document.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=title
+            @params=&amp;self
+            @return=&amp;str
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=svg_width
+        @key=svg_width
+        @scope=instance
+        @visibility=public
+        @brief=The width of the image in CSS units.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=svg_width
+            @params=&amp;self
+            @return=&amp;str
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=svg_height
+        @key=svg_height
+        @scope=instance
+        @visibility=public
+        @brief=The height of the image in CSS units.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=svg_height
+            @params=&amp;self
+            @return=&amp;str
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=view_box_width
+        @key=view_box_width
+        @scope=instance
+        @visibility=public
+        @brief=The width of the view box.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=view_box_width
+            @params=&amp;self
+            @return=i32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=view_box_height
+        @key=view_box_height
+        @scope=instance
+        @visibility=public
+        @brief=The height of the view box.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=view_box_height
+            @params=&amp;self
+            @return=i32
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleCanvas
+    @key=rust.ReticleCanvas
+    @ingroup=rust.reticle
+    @brief=A surface a reticle is drawn on.
+    @type=trait
+    @sort=no
+
+    `reticle::draw::ReticleCanvas`: implement it to draw reticles elsewhere than SVG (a raster image,
+    a GUI). Coordinates are in the canvas' own units, `y` grows downwards; colors are passed as
+    given. The path type is the associated type `Path`, a [clink=rust.ReticleCanvasPath]ReticleCanvasPath[/clink].
+
+    @member
+        @type=method
+        @name=top
+        @key=top
+        @scope=instance
+        @visibility=public
+        @brief=The minimum y coordinate (the top edge).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=top
+            @params=&amp;self
+            @return=f32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=left
+        @key=left
+        @scope=instance
+        @visibility=public
+        @brief=The minimum x coordinate (the left edge).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=left
+            @params=&amp;self
+            @return=f32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=bottom
+        @key=bottom
+        @scope=instance
+        @visibility=public
+        @brief=The maximum y coordinate (the bottom edge).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=bottom
+            @params=&amp;self
+            @return=f32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=right
+        @key=right
+        @scope=instance
+        @visibility=public
+        @brief=The maximum x coordinate (the right edge).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=right
+            @params=&amp;self
+            @return=f32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=width
+        @key=width
+        @scope=instance
+        @visibility=public
+        @brief=The width of the canvas.
+        @declaration
+            @language=rust
+            @prefix=
+            @name=width
+            @params=&amp;self
+            @return=f32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=height
+        @key=height
+        @scope=instance
+        @visibility=public
+        @brief=The height of the canvas.
+        @declaration
+            @language=rust
+            @prefix=
+            @name=height
+            @params=&amp;self
+            @return=f32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=clear
+        @key=clear
+        @scope=instance
+        @visibility=public
+        @brief=Removes everything drawn on the canvas.
+        @declaration
+            @language=rust
+            @prefix=
+            @name=clear
+            @params=&amp;mut self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=circle
+        @key=circle
+        @scope=instance
+        @visibility=public
+        @brief=Draws a circle centered at (x, y) with the stroke width; fill fills it.
+        @declaration
+            @language=rust
+            @prefix=
+            @name=circle
+            @params=&amp;mut self, x: f32, y: f32, radius: f32, width: f32, fill: bool, color: &amp;str, style: ReticleLineStyle
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=line
+        @key=line
+        @scope=instance
+        @visibility=public
+        @brief=Draws a line from (x1, y1) to (x2, y2).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=line
+            @params=&amp;mut self, x1: f32, y1: f32, x2: f32, y2: f32, width: f32, color: &amp;str, style: ReticleLineStyle
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=rectangle
+        @key=rectangle
+        @scope=instance
+        @visibility=public
+        @brief=Draws a rectangle with the corners (x1, y1) and (x2, y2).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=rectangle
+            @params=&amp;mut self, x1: f32, y1: f32, x2: f32, y2: f32, width: f32, fill: bool, color: &amp;str, style: ReticleLineStyle
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=text
+        @key=text
+        @scope=instance
+        @visibility=public
+        @brief=Draws a text of the height at (x, y), the position being where the anchor says.
+        @declaration
+            @language=rust
+            @prefix=
+            @name=text
+            @params=&amp;mut self, x: f32, y: f32, height: f32, text: &amp;str, color: &amp;str, anchor: TextAnchor
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=create_path
+        @key=create_path
+        @scope=instance
+        @visibility=public
+        @brief=Creates an empty path to be filled with segments and drawn by path.
+        @declaration
+            @language=rust
+            @prefix=
+            @name=create_path
+            @params=&amp;mut self
+            @return=Self::Path
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=path
+        @key=path
+        @scope=instance
+        @visibility=public
+        @brief=Draws a path; a filled path must be closed (Error::InvalidArgument otherwise).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=path
+            @params=&amp;mut self, path: &amp;Self::Path, width: f32, fill: bool, color: &amp;str, style: ReticleLineStyle
+            @return=Result<(), Error>
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleCanvasPath
+    @key=rust.ReticleCanvasPath
+    @ingroup=rust.reticle
+    @brief=A path on a reticle canvas.
+    @type=trait
+    @sort=no
+
+    `reticle::draw::ReticleCanvasPath`, created by [clink=rust.ReticleCanvas.create_path]ReticleCanvas::create_path[/clink].
+
+    @member
+        @type=method
+        @name=move_to
+        @key=move_to
+        @scope=instance
+        @visibility=public
+        @brief=Starts a new sub-path at (x, y).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=move_to
+            @params=&amp;mut self, x: f32, y: f32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=line_to
+        @key=line_to
+        @scope=instance
+        @visibility=public
+        @brief=Adds a straight segment to (x, y).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=line_to
+            @params=&amp;mut self, x: f32, y: f32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=arc
+        @key=arc
+        @scope=instance
+        @visibility=public
+        @brief=Adds a circular arc of radius r to (x, y).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=arc
+            @params=&amp;mut self, r: f32, x: f32, y: f32, large_arc: bool, clockwise: bool
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=close
+        @key=close
+        @scope=instance
+        @visibility=public
+        @brief=Closes the path back to its first point; only a closed path can be filled.
+        @declaration
+            @language=rust
+            @prefix=
+            @name=close
+            @params=&amp;mut self
+        @end
+    @end
+@end
+
+@class
+    @name=CoordinateTranslator
+    @key=rust.CoordinateTranslator
+    @ingroup=rust.reticle
+    @brief=Translates reticle coordinates into canvas coordinates.
+    @type=struct
+    @sort=no
+
+    `reticle::draw::CoordinateTranslator`: angular coordinates (`y` up, the origin at the reticle zero) into canvas coordinates (`y` down, the origin at the top-left corner). The arithmetic is in `f32`, angular values in mils. Useful for drawing extra elements on top of a reticle.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A translator from the source size and zero (from the top-left corner) to the destination size.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=source_width: f32, source_height: f32, source_zero_x: f32, source_zero_y: f32, destination_width: f32, destination_height: f32
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=from_angular
+        @key=from_angular
+        @scope=class
+        @visibility=public
+        @brief=new with an angular source size and zero, converted to mils.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=from_angular
+            @params=source_width: Measurement<AngularUnit>, source_height: Measurement<AngularUnit>, source_zero_x: Measurement<AngularUnit>, source_zero_y: Measurement<AngularUnit>, destination_width: f32, destination_height: f32
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=transform
+        @key=transform
+        @scope=instance
+        @visibility=public
+        @brief=Translates a source point into destination coordinates.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=transform
+            @params=&amp;self, sx: f32, sy: f32
+            @return=(f32, f32)
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=transform_angular
+        @key=transform_angular
+        @scope=instance
+        @visibility=public
+        @brief=transform of an angular point.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=transform_angular
+            @params=&amp;self, sx: Measurement<AngularUnit>, sy: Measurement<AngularUnit>
+            @return=(f32, f32)
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=transform_length
+        @key=transform_length
+        @scope=instance
+        @visibility=public
+        @brief=Translates a length (a line width, a radius, a text height) by the horizontal scale.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=transform_length
+            @params=&amp;self, x: f32
+            @return=f32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=transform_length_angular
+        @key=transform_length_angular
+        @scope=instance
+        @visibility=public
+        @brief=transform_length of an optional angular length; None is 1.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=transform_length_angular
+            @params=&amp;self, x: Option<Measurement<AngularUnit>>
+            @return=f32
+        @end
+    @end
+@end

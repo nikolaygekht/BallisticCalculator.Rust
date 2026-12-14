@@ -1,0 +1,53 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>point_blank_range</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>functions <b>point_blank_range</b></code></h1>
+<h2>Brief</h2>
+<p>The maximum point-blank range and the danger space of a trajectory.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::tools::point_blank_range</code>. The corridor is the range span over which the
+path stays inside the vital zone, so a fixed hold still hits; it is found at the trajectory's own
+resolution, so calculate the trajectory with the intended zero and a small step. The aim,
+<code class="ctag">PointBlankAim</code>: <code class="ctag">Center</code> (the line of sight through the center of the zone, typical for optics;
+the default) or <code class="ctag">Bottom</code> (resting at the bottom of the zone, typical for iron sights).</p><div id="open23" style="display:none">
+  <p>Point-blank range of a 200 yd zero&nbsp;<a href="javascript: showdiv('close23'); hidediv('open23');" onclick="javascript: showdiv('close23'); hidediv('open23');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close23" style="display:inline">
+  <p>Point-blank range of a 200 yd zero&nbsp;<a href="javascript: showdiv('open23'); hidediv('close23');" onclick="javascript: showdiv('open23'); hidediv('close23');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example23"><code class="rust">use ballistic_calculator::tools::point_blank_range::{self, PointBlankAim};
+let pbr = point_blank_range::analyze(&amp;trajectory, DistanceUnit::Inch.new(8.0), PointBlankAim::Center)?;
+println!(&quot;{:.0} to {:.0} yd&quot;, pbr.minimum_range.value_in(DistanceUnit::Yard),
+    pbr.maximum_range.value_in(DistanceUnit::Yard));</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.tools.point_blank_range.analyze.html">analyze</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Analyzes a trajectory for its point-blank corridor against a vital zone.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.tools.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

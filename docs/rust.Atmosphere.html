@@ -1,0 +1,145 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Atmosphere</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>Atmosphere</b></code></h1>
+<h2>Brief</h2>
+<p>The air the projectile flies through.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::Atmosphere</code>. Immutable: it is built from the altitude, the pressure, the
+temperature and the relative humidity, and the derived values (density, speed of sound, density
+altitude) are computed on construction. The humidity is a <b>fraction</b> from 0 to 1, not percent.
+Use <a href="rust.Atmosphere.new.html"><code>new</code></a> with the station pressure (what a weather meter at the
+shooting place shows) and <a href="rust.Atmosphere.with_sea_level_pressure.html"><code>with_sea_level_pressure</code></a>
+with the pressure of a weather report. <code class="ctag">Atmosphere::default()</code> is sea level, 29.95 inHg, 15 °C,
+78 % humidity (the C# default); <code class="ctag">None</code> in the calculation means that atmosphere.</p>
+<p>JSON: only the inputs are written, <code class="ctag">{&quot;altitude&quot;:&quot;1234ft&quot;,&quot;pressure&quot;:&quot;31.02inHg&quot;,&quot;temperature&quot;:&quot;21°C&quot;,&quot;humidity&quot;:0.65}</code>
+(the station pressure).</p><div id="open12" style="display:none">
+  <p>An atmosphere&nbsp;<a href="javascript: showdiv('close12'); hidediv('open12');" onclick="javascript: showdiv('close12'); hidediv('open12');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close12" style="display:inline">
+  <p>An atmosphere&nbsp;<a href="javascript: showdiv('open12'); hidediv('close12');" onclick="javascript: showdiv('open12'); hidediv('close12');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example12"><code class="rust">let air = Atmosphere::new(
+    DistanceUnit::Foot.new(1500.0),
+    PressureUnit::InchesOfMercury.new(29.53),
+    TemperatureUnit::Fahrenheit.new(68.0),
+    0.5,
+);
+println!(&quot;density altitude {:.0} ft&quot;, air.density_altitude().value_in(DistanceUnit::Foot));</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Atmosphere.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>An atmosphere with the station pressure (the pressure measured at the altitude).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Atmosphere.with_sea_level_pressure.html">with_sea_level_pressure</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>An atmosphere with the pressure reduced to sea level, as weather reports give it.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Atmosphere.icao.html">icao</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The ICAO standard atmosphere at the altitude (29.92 inHg and 59 °F at sea level, lapse 6.5 K/km).</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Atmosphere.altitude.html">altitude</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The altitude above sea level.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Atmosphere.pressure.html">pressure</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The station pressure (at the altitude).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Atmosphere.temperature.html">temperature</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The temperature.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Atmosphere.humidity.html">humidity</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The relative humidity, a fraction 0 to 1.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Atmosphere.sound_velocity.html">sound_velocity</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The speed of sound (Mach 1) in this air.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Atmosphere.density.html">density</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The air density (humid air).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Atmosphere.density_altitude.html">density_altitude</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The altitude of the standard atmosphere with the same air density.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Atmosphere.at_altitude.html">at_altitude</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The density factor and the speed of sound at another altitude, as used along the trajectory.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.data.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

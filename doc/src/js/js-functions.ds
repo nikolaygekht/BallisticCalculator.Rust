@@ -1,0 +1,764 @@
+@class
+    @name=@nikolaygekht/ballistic-calculator
+    @key=js.functions
+    @ingroup=js
+    @brief=The functions of the npm package.
+    @type=functions
+    @sort=no
+
+    The package exports these functions (the `/web` build also exports `init`, which loads the
+    `.wasm` file; see [link=js.install]Installing and loading[/link]). Each function throws a
+    JavaScript `Error` with a `code` property when the input is wrong
+    ([link=guide.errors]Errors[/link]). The [link=c]C API[/link] has the same functions with
+    the same objects as JSON.
+
+    |!35%,Area|65%,Functions| >
+    |Calculation|[clink=js.functions.calculateZero]calculateZero[/clink], [clink=js.functions.calculateTrajectory]calculateTrajectory[/clink]|
+    |Tools|[clink=js.functions.convertBallisticCoefficient]convertBallisticCoefficient[/clink], [clink=js.functions.barrelTwistStability]barrelTwistStability[/clink], [clink=js.functions.recommendedTwist]recommendedTwist[/clink], [clink=js.functions.recommendTwist]recommendTwist[/clink], [clink=js.functions.movingTargetLead]movingTargetLead[/clink], [clink=js.functions.pointBlankRange]pointBlankRange[/clink], [clink=js.functions.hitProbability]hitProbability[/clink], [clink=js.functions.radarDragTable]radarDragTable[/clink]|
+    |Files and dictionaries|[clink=js.functions.readDrg]readDrg[/clink], [clink=js.functions.writeDrg]writeDrg[/clink], [clink=js.functions.readAmmunition]readAmmunition[/clink], [clink=js.functions.writeAmmunition]writeAmmunition[/clink], [clink=js.functions.ammunitionCalibers]ammunitionCalibers[/clink], [clink=js.functions.ammunitionTypes]ammunitionTypes[/clink]|
+    |Reticles|[clink=js.functions.readReticle]readReticle[/clink], [clink=js.functions.writeReticle]writeReticle[/clink], [clink=js.functions.milDotReticle]milDotReticle[/clink], [clink=js.functions.drawReticleSvg]drawReticleSvg[/clink]|
+    |Measurements|[clink=js.functions.convertMeasurement]convertMeasurement[/clink], [clink=js.functions.measurementValue]measurementValue[/clink]|
+    |The package|[clink=js.functions.version]version[/clink]|
+
+    @member
+        @type=function
+        @name=calculateZero
+        @key=calculateZero
+        @scope=class
+        @visibility=public
+        @brief=Calculates the barrel adjustments that zero the rifle at rifle.zero.distance.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=calculateZero
+            @params=input: [link=js.ZeroInput]ZeroInput[/link]
+            @return=[link=js.ZeroResult]ZeroResult[/link]
+        @end
+        @param
+            @name=input
+            The ammunition, the rifle (zeroed at `rifle.zero.distance`), and optionally the
+            atmosphere, the shot geometry, the winds, a custom drag table, the accuracy and the
+            calculator options.
+        @end
+        @return
+            The vertical and horizontal barrel adjustments: spread them into the `shot` of
+            [clink=js.functions.calculateTrajectory]calculateTrajectory[/clink].
+        @end
+
+        The impact lands on the aim point (offset by the zero offsets of `rifle.zero`) with
+        spin drift, Coriolis, the wind and the aerodynamic jump all included. A trajectory is
+        not zeroed by itself: pass this result in its shot. See
+        [link=guide.zeroing]Zeroing and the shot[/link].
+
+        @example
+            @title=Zero, then calculate
+            @highlight=javascript
+            @show=yes
+            !const zero = calculateZero({ ammunition, rifle, atmosphere });
+            !const trajectory = calculateTrajectory({
+            !    ammunition, rifle, atmosphere,
+            !    shot: { ...zero, step: "100yd", maximumDistance: "1000yd" },
+            !});
+        @end
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`, `UNKNOWN_UNIT`,
+        `INVALID_BALLISTIC_COEFFICIENT`, `CUSTOM_DRAG_TABLE_REQUIRED`, `INVALID_DRAG_TABLE`,
+        `INVALID_ARGUMENT`, `UNUSABLE_BALLISTIC_COEFFICIENT`, `TRAJECTORY_CANNOT_BE_CALCULATED`,
+        `ZERO_RANGE_CANNOT_BE_REACHED` ([link=guide.errors]Errors[/link]).
+
+        C: [clink=c.functions.bc_calculate_zero]bc_calculate_zero[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=calculateTrajectory
+        @key=calculateTrajectory
+        @scope=class
+        @visibility=public
+        @brief=Calculates a trajectory.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=calculateTrajectory
+            @params=input: [link=js.TrajectoryInput]TrajectoryInput[/link]
+            @return=[link=js.TrajectoryPoint]TrajectoryPoint[/link][]
+        @end
+        @param
+            @name=input
+            The ammunition, the rifle, the shot (with the zero of
+            [clink=js.functions.calculateZero]calculateZero[/clink] spread in), and optionally the
+            atmosphere, the winds, a custom drag table and the calculator options (the output
+            units among them).
+        @end
+        @return
+            The rows every `shot.step` from the muzzle up to `shot.maximumDistance`: fewer when
+            the bullet slows below 50 ft/s or drops below 10000 ft first. See
+            [link=guide.output]The trajectory[/link].
+        @end
+
+        The barrel is not zeroed automatically: pass the
+        [clink=js.functions.calculateZero]calculateZero[/clink] result in `shot`. Without
+        `options.outputUnits` the measurements are in the engine's units (meters, the muzzle
+        velocity's unit, joules, radians, pounds, seconds).
+
+        Throws an `Error` with a `code`, like [clink=js.functions.calculateZero]calculateZero[/clink].
+
+        C: [clink=c.functions.bc_calculate_trajectory]bc_calculate_trajectory[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=convertBallisticCoefficient
+        @key=convertBallisticCoefficient
+        @scope=class
+        @visibility=public
+        @brief=Converts a ballistic coefficient to another standard drag table.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=convertBallisticCoefficient
+            @params=input: [link=js.ConvertBallisticCoefficientInput]ConvertBallisticCoefficientInput[/link]
+            @return=[link=js.BallisticCoefficientResult]BallisticCoefficientResult[/link]
+        @end
+        @param
+            @name=input
+            The coefficient, the target table, and a reference velocity or Mach number.
+        @end
+        @return
+            The coefficient for the target table, as text and as a number.
+        @end
+
+        The conversion holds at the reference velocity or Mach number:
+        `BC_target = BC_source · Cd_target(M) / Cd_source(M)`. A coefficient is only valid near
+        the speed it was converted at, because two drag tables have different shapes. See
+        [link=guide.drag]Drag tables and ballistic coefficients[/link].
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+        `INVALID_BALLISTIC_COEFFICIENT`, `UNKNOWN_DRAG_TABLE`, `INVALID_ARGUMENT` (a form factor,
+        a `GC` table, a non-positive reference).
+
+        C: [clink=c.functions.bc_convert_ballistic_coefficient]bc_convert_ballistic_coefficient[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=barrelTwistStability
+        @key=barrelTwistStability
+        @scope=class
+        @visibility=public
+        @brief=The gyroscopic (Miller) stability factor of the bullet in a barrel with a given twist.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=barrelTwistStability
+            @params=input: [link=js.BarrelTwistStabilityInput]BarrelTwistStabilityInput[/link]
+            @return=[link=js.BarrelTwistStabilityResult]BarrelTwistStabilityResult[/link]
+        @end
+        @param
+            @name=input
+            The ammunition (with the bullet diameter and length), the twist, and optionally the
+            atmosphere.
+        @end
+        @return
+            The stability factor: under 1 the bullet is unstable, 1.5 or more is the usual target.
+        @end
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+        `INVALID_BALLISTIC_COEFFICIENT`, `INVALID_ARGUMENT` (no bullet diameter or length).
+
+        C: [clink=c.functions.bc_barrel_twist_stability]bc_barrel_twist_stability[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=recommendedTwist
+        @key=recommendedTwist
+        @scope=class
+        @visibility=public
+        @brief=The barrel twist needed to reach a gyroscopic stability factor.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=recommendedTwist
+            @params=input: [link=js.RecommendedTwistInput]RecommendedTwistInput[/link]
+            @return=[link=js.RecommendedTwistResult]RecommendedTwistResult[/link]
+        @end
+        @param
+            @name=input
+            The ammunition (with the bullet diameter and length), the stability factor to
+            reach, and optionally the atmosphere.
+        @end
+        @return
+            The twist (the distance per turn): the inverse of
+            [clink=js.functions.barrelTwistStability]barrelTwistStability[/clink].
+        @end
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+        `INVALID_BALLISTIC_COEFFICIENT`, `INVALID_ARGUMENT`.
+
+        C: [clink=c.functions.bc_recommended_twist]bc_recommended_twist[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=recommendTwist
+        @key=recommendTwist
+        @scope=class
+        @visibility=public
+        @brief=The slowest, optimal and fastest barrel twists for the bullet.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=recommendTwist
+            @params=input: [link=js.RecommendTwistInput]RecommendTwistInput[/link]
+            @return=[link=js.TwistRecommendation]TwistRecommendation[/link]
+        @end
+        @param
+            @name=input
+            The ammunition (with the bullet diameter and length), and optionally the atmosphere
+            and the stability factors to target.
+        @end
+        @return
+            The three twists and the stability factors they give.
+        @end
+
+        The stability targets default to 1.5, 2.0 and 3.0 (the Litz/Berger practice).
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+        `INVALID_BALLISTIC_COEFFICIENT`, `INVALID_ARGUMENT` (no bullet dimensions, targets not
+        ordered).
+
+        C: [clink=c.functions.bc_recommend_twist]bc_recommend_twist[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=movingTargetLead
+        @key=movingTargetLead
+        @scope=class
+        @visibility=public
+        @brief=The aim-off lead for a moving target.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=movingTargetLead
+            @params=input: [link=js.MovingTargetLeadInput]MovingTargetLeadInput[/link]
+            @return=[link=js.MovingTargetLeadResult]MovingTargetLeadResult[/link]
+        @end
+        @param
+            @name=input
+            The target's speed and direction, the time of flight and the range; take the last
+            two from a row of [clink=js.functions.calculateTrajectory]calculateTrajectory[/clink].
+        @end
+        @return
+            The lead (the crossing speed times the time of flight) and the matching angle at the
+            range; convert them with [clink=js.functions.measurementValue]measurementValue[/clink].
+        @end
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`.
+
+        C: [clink=c.functions.bc_moving_target_lead]bc_moving_target_lead[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=pointBlankRange
+        @key=pointBlankRange
+        @scope=class
+        @visibility=public
+        @brief=The maximum point-blank range and the danger space of a trajectory.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=pointBlankRange
+            @params=input: [link=js.PointBlankRangeInput]PointBlankRangeInput[/link]
+            @return=[link=js.PointBlankRangeResult]PointBlankRangeResult[/link]
+        @end
+        @param
+            @name=input
+            A trajectory (the rows of [clink=js.functions.calculateTrajectory]calculateTrajectory[/clink]
+            as they are; only `distance` and `drop` are read), the size of the vital zone and
+            the aim.
+        @end
+        @return
+            Where the bullet stays within the zone, the highest point of the path, and the
+            distances where it crosses the line of sight.
+        @end
+
+        The result has the resolution of the trajectory: use a small step (5 yd, for example).
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+        `INVALID_ARGUMENT` (a non-positive zone), `NO_SOLUTION` (the path never enters or never
+        leaves the corridor: extend the trajectory or change the zone).
+
+        C: [clink=c.functions.bc_point_blank_range]bc_point_blank_range[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=hitProbability
+        @key=hitProbability
+        @scope=class
+        @visibility=public
+        @brief=The hit probability against a target, by Monte Carlo over the shooter's errors.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=hitProbability
+            @params=input: [link=js.HitProbabilityInput]HitProbabilityInput[/link]
+            @return=[link=js.HitProbabilityResult]HitProbabilityResult[/link]
+        @end
+        @param
+            @name=input
+            A trajectory input (the target is at `shot.maximumDistance`; `wind` is the true wind)
+            and the error budget in `parameters`.
+        @end
+        @return
+            The simulated impacts, the hit probability, and the number of shots needed for a
+            50 % ... 98 % chance of at least one hit.
+        @end
+
+        Each simulated shot perturbs the muzzle velocity, the range and wind estimates and the
+        aim (the shooter's group). Without `parameters.seed` the run is seeded from
+        `Math.random()`; with a seed it is reproducible (within this library).
+
+        Throws an `Error` with a `code`: those of
+        [clink=js.functions.calculateTrajectory]calculateTrajectory[/clink], and
+        `INVALID_ARGUMENT` (a non-positive target size, zero shots, a negative error, a
+        non-positive multiplier).
+
+        C: [clink=c.functions.bc_hit_probability]bc_hit_probability[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=radarDragTable
+        @key=radarDragTable
+        @scope=class
+        @visibility=public
+        @brief=A custom drag table from downrange velocity measurements (Doppler radar).
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=radarDragTable
+            @params=input: [link=js.RadarDragTableInput]RadarDragTableInput[/link]
+            @return=[link=js.DrgDragTable]DrgDragTable[/link]
+        @end
+        @param
+            @name=input
+            The velocity readings at several distances, the bullet's weight and diameter, and
+            optionally the atmosphere of the measurement, the name, the length and the source.
+        @end
+        @return
+            The table in the form of a `.drg` file: pass its `ammunition` (with your muzzle
+            velocity) and the table itself (as `dragTable`) to the calculation, or save it with
+            [clink=js.functions.writeDrg]writeDrg[/clink].
+        @end
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+        `INVALID_ARGUMENT` (too few readings, a velocity not decreasing, a non-positive weight or
+        diameter), `INVALID_DRAG_TABLE`.
+
+        C: [clink=c.functions.bc_radar_drag_table]bc_radar_drag_table[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=readDrg
+        @key=readDrg
+        @scope=class
+        @visibility=public
+        @brief=Reads the text of a custom drag table file (.drg).
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=readDrg
+            @params=text: string
+            @return=[link=js.DrgDragTable]DrgDragTable[/link]
+        @end
+        @param
+            @name=text
+            The text of the file: a header line `CFM|BRL, name, weight (kg), diameter (m)[, length (m)[, source]]`,
+            then `"<Cd> <Mach>"` lines. A byte order mark is ignored.
+        @end
+        @return
+            The table and its projectile. The ammunition has the form factor `F1GC` and a
+            placeholder muzzle velocity (500 m/s): set yours before the calculation, and pass
+            the table itself as `dragTable`.
+        @end
+
+        Throws an `Error` with the `code` `INVALID_DRG_FILE`, or `INVALID_INPUT` when `text` is
+        not a string. A file whose Mach numbers are not strictly ascending is read, but such a
+        table is rejected as `dragTable` and by [clink=js.functions.writeDrg]writeDrg[/clink]
+        (`INVALID_DRAG_TABLE`).
+
+        C: [clink=c.functions.bc_read_drg]bc_read_drg[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=writeDrg
+        @key=writeDrg
+        @scope=class
+        @visibility=public
+        @brief=Writes a drag table as the text of a .drg file.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=writeDrg
+            @params=table: [link=js.DrgDragTable]DrgDragTable[/link]
+            @return=string
+        @end
+        @param
+            @name=table
+            The table of [clink=js.functions.readDrg]readDrg[/clink] or
+            [clink=js.functions.radarDragTable]radarDragTable[/clink].
+        @end
+        @return
+            The text, as the C# application saves it: the header
+            `CFM,<name>,<weight kg>,<diameter m>,<length m>,<source>`, then one `"<Cd> <Mach>"`
+            line per point, every line ending with `\r\n`. The numbers are written in the
+            shortest form that reads back exactly.
+        @end
+
+        Of the projectile only `name`, `source`, `ammunition.weight`, `ammunition.bulletDiameter`
+        and `ammunition.bulletLength` are written (a missing diameter or length is `0`). The C#
+        application saves the file as ASCII (non-ASCII characters become `?`); the text here keeps
+        them.
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+        `INVALID_BALLISTIC_COEFFICIENT`, `INVALID_DRAG_TABLE` (fewer than 2 points, Mach not
+        strictly ascending).
+
+        C: [clink=c.functions.bc_write_drg]bc_write_drg[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=readAmmunition
+        @key=readAmmunition
+        @scope=class
+        @visibility=public
+        @brief=Reads the text of an ammunition file: .ammox or the legacy .ammo.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=readAmmunition
+            @params=text: string
+            @return=[link=js.AmmunitionLibraryEntry]AmmunitionLibraryEntry[/link]
+        @end
+        @param
+            @name=text
+            The text of the file: the XML of the C# application in its current form
+            (`<ammunition-library-entry>`, the `.ammox` files) or the legacy one
+            (`<ammo-info-ex>`, the old `.ammo` files). A byte order mark is ignored.
+        @end
+        @return
+            The entry; its `ammunition` goes straight into the calculation.
+        @end
+
+        Throws an `Error` with the `code` `INVALID_XML` (not well-formed, not an ammunition
+        entry, a required attribute missing, a value that cannot be read), or `INVALID_INPUT`
+        when `text` is not a string. See [link=guide.files]Files[/link].
+
+        C: [clink=c.functions.bc_read_ammunition]bc_read_ammunition[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=writeAmmunition
+        @key=writeAmmunition
+        @scope=class
+        @visibility=public
+        @brief=Writes an ammunition library entry as the text of an .ammox file.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=writeAmmunition
+            @params=entry: [link=js.AmmunitionLibraryEntry]AmmunitionLibraryEntry[/link]
+            @return=string
+        @end
+        @param
+            @name=entry
+            The entry to write.
+        @end
+        @return
+            The `<ammunition-library-entry>` XML, as the C# application writes it (`\r\n` line
+            ends, no XML declaration): save it as UTF-8.
+        @end
+
+        The legacy `<ammo-info-ex>` form is read-only.
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+        `INVALID_BALLISTIC_COEFFICIENT`.
+
+        C: [clink=c.functions.bc_write_ammunition]bc_write_ammunition[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=ammunitionCalibers
+        @key=ammunitionCalibers
+        @scope=class
+        @visibility=public
+        @brief=The standard ammunition calibers.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=ammunitionCalibers
+            @params=
+            @return=[link=js.AmmunitionCaliber]AmmunitionCaliber[/link][]
+        @end
+        @return
+            The calibers of the C# application, in its order. A caliber's `name` is the value of
+            [clink=js.AmmunitionLibraryEntry.caliber]AmmunitionLibraryEntry.caliber[/clink].
+        @end
+
+        C: [clink=c.functions.bc_ammunition_calibers]bc_ammunition_calibers[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=ammunitionTypes
+        @key=ammunitionTypes
+        @scope=class
+        @visibility=public
+        @brief=The standard ammunition (bullet) types.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=ammunitionTypes
+            @params=
+            @return=[link=js.AmmunitionType]AmmunitionType[/link][]
+        @end
+        @return
+            The bullet types, sorted by the abbreviation. An abbreviation is the value of
+            [clink=js.AmmunitionLibraryEntry.ammunitionType]AmmunitionLibraryEntry.ammunitionType[/clink].
+        @end
+
+        C: [clink=c.functions.bc_ammunition_types]bc_ammunition_types[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=readReticle
+        @key=readReticle
+        @scope=class
+        @visibility=public
+        @brief=Reads the text of a reticle file (.reticle).
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=readReticle
+            @params=text: string
+            @return=[link=js.ReticleDefinition]ReticleDefinition[/link]
+        @end
+        @param
+            @name=text
+            The text of a `.reticle` file of the C# application (the `<reticle>` XML). A byte
+            order mark is ignored.
+        @end
+        @return
+            The reticle.
+        @end
+
+        Throws an `Error` with the `code` `INVALID_XML` (not well-formed, not a reticle, a
+        required attribute missing, a value that cannot be read), or `INVALID_INPUT` when `text`
+        is not a string. See [link=guide.reticles]Reticles[/link].
+
+        C: [clink=c.functions.bc_read_reticle]bc_read_reticle[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=writeReticle
+        @key=writeReticle
+        @scope=class
+        @visibility=public
+        @brief=Writes a reticle as the text of a .reticle file.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=writeReticle
+            @params=reticle: [link=js.ReticleDefinition]ReticleDefinition[/link]
+            @return=string
+        @end
+        @param
+            @name=reticle
+            The reticle to write.
+        @end
+        @return
+            The XML, as the C# application writes a `.reticle` file (`\r\n` line ends, no XML
+            declaration): save it as UTF-8.
+        @end
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT` (the message
+        names the property, for example `elements[3].start.x`).
+
+        C: [clink=c.functions.bc_write_reticle]bc_write_reticle[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=milDotReticle
+        @key=milDotReticle
+        @scope=class
+        @visibility=public
+        @brief=The Mil-Dot reticle.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=milDotReticle
+            @params=
+            @return=[link=js.ReticleDefinition]ReticleDefinition[/link]
+        @end
+        @return
+            The Mil-Dot reticle: 12 × 12 mrad, the zero in the center, dots every mrad from −4 to
+            +4 on both axes, and 8 bullet drop compensator points on the vertical dots (−1 ... −4
+            and +1 ... +4 mrad; the C# library 1.1.13 has only the lower four).
+        @end
+
+        C: [clink=c.functions.bc_mil_dot_reticle]bc_mil_dot_reticle[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=drawReticleSvg
+        @key=drawReticleSvg
+        @scope=class
+        @visibility=public
+        @brief=Draws a reticle as an SVG document, with bullet drop compensator labels and targets.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=drawReticleSvg
+            @params=reticle: [link=js.ReticleDefinition]ReticleDefinition[/link], options: [link=js.DrawReticleSvgOptions]DrawReticleSvgOptions[/link]
+            @return=string
+        @end
+        @param
+            @name=reticle
+            The reticle.
+        @end
+        @param
+            @name=options
+            The size of the picture, and optionally the title, the view box, the BDC labels and
+            the targets.
+        @end
+        @return
+            The text of an SVG document: save it as an `.svg` file, or put it into a page as
+            inline SVG (parse it with `DOMParser` rather than assigning `innerHTML`).
+        @end
+
+        The reticle fills the view box (`viewBoxWidth` × `viewBoxWidth · yToXRatio` drawing
+        units, `0 0` at the top-left; coordinates are written as integers), shown `width` ×
+        `height` big. Draw order: the reticle, then the BDC labels, then the targets.
+
+        * `bdc` labels each bullet drop compensator point of the reticle with the distance (in `units`, rounded) of the first trajectory row after the trajectory crosses the point's height. `near: false` looks at the rows from `zero` on (a far BDC), `near: true` at the rows before `zero`, where the bullet still rises to the line of sight. Use a step of 25 yd or less. In near mode the muzzle row (whose `dropAdjustment` is 0) and the next one also cross the points below the center, which then get a label with the first step's distance.
+        * Each of `targets` is a square `size` wide (its angular size at `distance`), centered where the trajectory is at `distance` (the last row not past it; nothing is drawn when no row is past it), not filled; its outline is `lineWidth` wide, by default 1/500 of the reticle's width.
+
+        The trajectories are passed as [clink=js.functions.calculateTrajectory]calculateTrajectory[/clink]
+        returns them (any output units); only `distance`, `dropAdjustment` and
+        `windageAdjustment` are read. See [link=guide.reticles]Reticles[/link].
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`, `UNKNOWN_UNIT`
+        (`bdc.units`), `INVALID_ARGUMENT` (a view box that is not at least 1 × 1).
+
+        C: [clink=c.functions.bc_draw_reticle_svg]bc_draw_reticle_svg[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=convertMeasurement
+        @key=convertMeasurement
+        @scope=class
+        @visibility=public
+        @brief=Converts a measurement to another unit of its kind.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=convertMeasurement
+            @params=value: [link=js.stringtypes]MeasurementString[/link], unit: [link=js.stringtypes]UnitName[/link]
+            @return=[link=js.stringtypes]MeasurementString[/link]
+        @end
+        @param
+            @name=value
+            A measurement, for example `"100yd"`.
+        @end
+        @param
+            @name=unit
+            A unit of the same kind, for example `"m"`.
+        @end
+        @return
+            The measurement in that unit, in full precision (it reads back as exactly the same
+            value): `convertMeasurement("100yd", "m")` is `"91.44m"`.
+        @end
+
+        Works for every kind of measurement. Some unit names belong to several kinds (`N`, ...),
+        so the kinds are tried in a fixed order (distance, velocity, angle, weight, energy,
+        pressure, temperature, time, density, acceleration, area, force, gas consumption, power,
+        rotational speed, solid angle, torque, volume) and the first one that reads the value and
+        has the unit wins. See [link=guide.units]Measurements and units[/link].
+
+        Throws an `Error` with a `code`: `INVALID_INPUT` (an argument is not a string),
+        `INVALID_MEASUREMENT` (the value is not a measurement), `UNKNOWN_UNIT` (the unit is not
+        of the value's kind).
+
+        C: [clink=c.functions.bc_convert_measurement]bc_convert_measurement[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=measurementValue
+        @key=measurementValue
+        @scope=class
+        @visibility=public
+        @brief=The number of a measurement in a unit of its kind.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=measurementValue
+            @params=value: [link=js.stringtypes]MeasurementString[/link], unit: [link=js.stringtypes]UnitName[/link]
+            @return=number
+        @end
+        @param
+            @name=value
+            A measurement, for example `"100yd"`.
+        @end
+        @param
+            @name=unit
+            A unit of the same kind, for example `"m"`.
+        @end
+        @return
+            The number: `measurementValue("100yd", "m")` is `91.44`.
+        @end
+
+        The kinds are tried as in [clink=js.functions.convertMeasurement]convertMeasurement[/clink].
+        This is the way to read a result as a number, for example the drop of a trajectory row
+        in inches: `measurementValue(point.drop, "in")`.
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`, `UNKNOWN_UNIT`.
+
+        C: [clink=c.functions.bc_measurement_value]bc_measurement_value[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=version
+        @key=version
+        @scope=class
+        @visibility=public
+        @brief=The version of the package.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=version
+            @params=
+            @return=string
+        @end
+        @return
+            The version, for example `"0.1.0"`.
+        @end
+
+        C: [clink=c.functions.bc_version]bc_version[/clink].
+    @end
+@end

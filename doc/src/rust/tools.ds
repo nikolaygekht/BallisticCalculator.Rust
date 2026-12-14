@@ -1,0 +1,881 @@
+@group
+    @key=rust.tools
+    @title=Tools
+    @ingroup=rust
+    @brief=The analysis tools: BC conversion, barrel twist, moving target lead, point-blank range, hit probability, radar tables.
+    @sortclasses=no
+
+    The module `ballistic_calculator::tools`, one submodule per tool, each a set of free functions.
+    See [link=guide.tools]Analysis tools[/link] for what the tools do; the Rust sample is
+    `crates/ballistic-calculator/examples/tools.rs`.
+@end
+
+@class
+    @name=ballistic_coefficient_converter
+    @key=rust.tools.ballistic_coefficient_converter
+    @ingroup=rust.tools
+    @brief=Converts a ballistic coefficient from one standard drag table to another.
+    @type=functions
+    @sort=no
+
+    `ballistic_calculator::tools::ballistic_coefficient_converter`. At a given Mach number
+    `BC_target = BC_source · Cd_target(M) / Cd_source(M)`. Because the drag curves have different
+    shapes, a converted number is exact only at the reference velocity it was computed for: pass the
+    velocity (or Mach) of the intended range band. Against published G1/G7 pairs it is within about
+    1 % at Mach 1.8 to 2.5 and about 9 % low near Mach 1.3.
+
+    @example
+        @title=G7 to G1
+        @highlight=rust
+        @show=yes
+        !use ballistic_calculator::tools::ballistic_coefficient_converter;
+        !let g7 = BallisticCoefficient::new(0.243, DragTableId::G7);
+        !let g1 = ballistic_coefficient_converter::convert_at_velocity(
+        !    g7, DragTableId::G1, VelocityUnit::FeetPerSecond.new(2600.0), None)?;
+        !println!("{:.3} {}", g1.value, g1.table.name());
+    @end
+
+    @member
+        @type=function
+        @name=convert
+        @key=convert
+        @scope=class
+        @visibility=public
+        @brief=Converts a ballistic coefficient to another drag table at a reference Mach number.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=convert
+            @params=source: BallisticCoefficient, target_table: DragTableId, reference_mach: f64
+            @return=Result<BallisticCoefficient, Error>
+        @end
+
+        `source` must be a coefficient (not a form factor) and not `GC`; `target_table` must not be `GC`; `reference_mach` must be greater than 0. Otherwise `Error::InvalidArgument`. A source already in `target_table` is returned unchanged.
+    @end
+
+    @member
+        @type=function
+        @name=convert_at_velocity
+        @key=convert_at_velocity
+        @scope=class
+        @visibility=public
+        @brief=Converts a ballistic coefficient to another drag table at a reference velocity.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=convert_at_velocity
+            @params=source: BallisticCoefficient, target_table: DragTableId, reference_velocity: Velocity, atmosphere: Option<&amp;Atmosphere>
+            @return=Result<BallisticCoefficient, Error>
+        @end
+
+        The Mach number is the velocity over the speed of sound of `atmosphere` (`None`: the default atmosphere).
+    @end
+@end
+
+@class
+    @name=barrel_twist
+    @key=rust.tools.barrel_twist
+    @ingroup=rust.tools
+    @brief=The gyroscopic stability of a twist, and the twist for a stability.
+    @type=functions
+    @sort=no
+
+    `ballistic_calculator::tools::barrel_twist`. The Miller stability model of the engine (weight,
+    diameter, length, muzzle velocity, the velocity and the temperature and pressure corrections);
+    the bullet diameter and length are required. A twist is a barrel step (distance per turn): a
+    slower twist is a longer step. Without an atmosphere the temperature and pressure correction is 1.
+    The default targets: `DEFAULT_MINIMUM_STABILITY` 1.5, `DEFAULT_OPTIMAL_STABILITY` 2.0,
+    `DEFAULT_MAXIMUM_STABILITY` 3.0.
+
+    @example
+        @title=Stability and twist
+        @highlight=rust
+        @show=yes
+        !use ballistic_calculator::tools::barrel_twist;
+        !let sg = barrel_twist::stability(&amp;ammunition, DistanceUnit::Inch.new(10.0), None)?;
+        !let slowest = barrel_twist::recommended_twist(&amp;ammunition, 1.5, None)?;
+        !let range = barrel_twist::recommend(&amp;ammunition, None)?;
+    @end
+
+    @member
+        @type=function
+        @name=stability
+        @key=stability
+        @scope=class
+        @visibility=public
+        @brief=The gyroscopic (Miller) stability factor of the projectile in a barrel with the given twist.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=stability
+            @params=ammunition: &amp;Ammunition, rifling_step: Distance, atmosphere: Option<&amp;Atmosphere>
+            @return=Result<f64, Error>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=recommended_twist
+        @key=recommended_twist
+        @scope=class
+        @visibility=public
+        @brief=The barrel twist needed to reach a stability factor: the inverse of stability.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=recommended_twist
+            @params=ammunition: &amp;Ammunition, target_stability: f64, atmosphere: Option<&amp;Atmosphere>
+            @return=Result<Distance, Error>
+        @end
+
+        `target_stability` must be greater than 0.
+    @end
+
+    @member
+        @type=function
+        @name=recommend
+        @key=recommend
+        @scope=class
+        @visibility=public
+        @brief=The slowest, optimal and fastest twists at the default stability targets 1.5, 2.0 and 3.0.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=recommend
+            @params=ammunition: &amp;Ammunition, atmosphere: Option<&amp;Atmosphere>
+            @return=Result<TwistRecommendation, Error>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=recommend_with
+        @key=recommend_with
+        @scope=class
+        @visibility=public
+        @brief=The slowest, optimal and fastest twists at the given stability targets.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=recommend_with
+            @params=ammunition: &amp;Ammunition, atmosphere: Option<&amp;Atmosphere>, minimum_stability: f64, optimal_stability: f64, maximum_stability: f64
+            @return=Result<TwistRecommendation, Error>
+        @end
+
+        The targets must satisfy `minimum <= optimal <= maximum`.
+    @end
+@end
+
+@class
+    @name=TwistRecommendation
+    @key=rust.tools.TwistRecommendation
+    @ingroup=rust.tools
+    @brief=A recommended range of barrel twists, from the slowest to the fastest.
+    @type=struct
+    @sort=no
+
+    `tools::barrel_twist::TwistRecommendation`, the result of [clink=rust.tools.barrel_twist.recommend]recommend[/clink]. As step lengths `minimum_twist >= optimal_twist >= maximum_twist`.
+
+    @member
+        @type=field
+        @name=minimum_twist
+        @key=minimum_twist
+        @scope=instance
+        @visibility=public
+        @brief=The slowest twist (longest step) that still reaches minimum_stability.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=minimum_twist
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=optimal_twist
+        @key=optimal_twist
+        @scope=instance
+        @visibility=public
+        @brief=The twist that reaches optimal_stability: the recommended choice.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=optimal_twist
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=maximum_twist
+        @key=maximum_twist
+        @scope=instance
+        @visibility=public
+        @brief=The fastest twist (shortest step), at maximum_stability: the over-stable ceiling.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=maximum_twist
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=minimum_stability
+        @key=minimum_stability
+        @scope=instance
+        @visibility=public
+        @brief=The stability targeted by minimum_twist.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=minimum_stability
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=optimal_stability
+        @key=optimal_stability
+        @scope=instance
+        @visibility=public
+        @brief=The stability targeted by optimal_twist.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=optimal_stability
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=maximum_stability
+        @key=maximum_stability
+        @scope=instance
+        @visibility=public
+        @brief=The stability targeted by maximum_twist.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=maximum_stability
+            @return=f64
+        @end
+    @end
+@end
+
+@class
+    @name=moving_target_lead
+    @key=rust.tools.moving_target_lead
+    @ingroup=rust.tools
+    @brief=The aim-off lead for a moving target.
+    @type=functions
+    @sort=no
+
+    `ballistic_calculator::tools::moving_target_lead`. The motion direction follows the wind
+    convention: 0° is straight along the line of sight (no lead), 90° a full crossing from the right,
+    270° from the left; only the crossing component produces lead. The result follows the windage
+    sign (positive left). Take the time of flight from a [clink=rust.TrajectoryPoint]TrajectoryPoint[/clink].
+
+    @example
+        @title=Lead at 400 yd
+        @highlight=rust
+        @show=yes
+        !use ballistic_calculator::tools::moving_target_lead;
+        !let p = &amp;trajectory[4];
+        !let speed = VelocityUnit::MilesPerHour.new(5.0);
+        !let direction = AngularUnit::Degree.new(90.0);
+        !let lead = moving_target_lead::lead(speed, direction, p.time);
+        !let angle = moving_target_lead::lead_angle(speed, direction, p.time, p.distance);
+    @end
+
+    @member
+        @type=function
+        @name=lead
+        @key=lead
+        @scope=class
+        @visibility=public
+        @brief=The linear lead: the crossing speed times the time of flight.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=lead
+            @params=target_speed: Velocity, moving_direction: Angle, time_of_flight: Time
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=lead_at_point
+        @key=lead_at_point
+        @scope=class
+        @visibility=public
+        @brief=The linear lead with the time of flight of a trajectory point.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=lead_at_point
+            @params=target_speed: Velocity, moving_direction: Angle, point: &amp;TrajectoryPoint
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=lead_angle
+        @key=lead_angle
+        @scope=class
+        @visibility=public
+        @brief=The angular lead: the arctangent of the linear lead over the range (0 for a range that is not positive).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=lead_angle
+            @params=target_speed: Velocity, moving_direction: Angle, time_of_flight: Time, range: Distance
+            @return=Angle
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=lead_angle_at_point
+        @key=lead_angle_at_point
+        @scope=class
+        @visibility=public
+        @brief=The angular lead with the time of flight and the distance of a trajectory point.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=lead_angle_at_point
+            @params=target_speed: Velocity, moving_direction: Angle, point: &amp;TrajectoryPoint
+            @return=Angle
+        @end
+    @end
+@end
+
+@class
+    @name=point_blank_range
+    @key=rust.tools.point_blank_range
+    @ingroup=rust.tools
+    @brief=The maximum point-blank range and the danger space of a trajectory.
+    @type=functions
+    @sort=no
+
+    `ballistic_calculator::tools::point_blank_range`. The corridor is the range span over which the
+    path stays inside the vital zone, so a fixed hold still hits; it is found at the trajectory's own
+    resolution, so calculate the trajectory with the intended zero and a small step. The aim,
+    `PointBlankAim`: `Center` (the line of sight through the center of the zone, typical for optics;
+    the default) or `Bottom` (resting at the bottom of the zone, typical for iron sights).
+
+    @example
+        @title=Point-blank range of a 200 yd zero
+        @highlight=rust
+        @show=yes
+        !use ballistic_calculator::tools::point_blank_range::{self, PointBlankAim};
+        !let pbr = point_blank_range::analyze(&amp;trajectory, DistanceUnit::Inch.new(8.0), PointBlankAim::Center)?;
+        !println!("{:.0} to {:.0} yd", pbr.minimum_range.value_in(DistanceUnit::Yard),
+        !    pbr.maximum_range.value_in(DistanceUnit::Yard));
+    @end
+
+    @member
+        @type=function
+        @name=analyze
+        @key=analyze
+        @scope=class
+        @visibility=public
+        @brief=Analyzes a trajectory for its point-blank corridor against a vital zone.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=analyze
+            @params=trajectory: &amp;[TrajectoryPoint], vital_zone_size: Distance, aim: PointBlankAim
+            @return=Result<PointBlankRangeResult, Error>
+        @end
+
+        The vital zone size is the full target height. Errors: `InvalidArgument` (a zone that is not positive), `NoSolution` (fewer than two points, or the path never enters or never leaves the corridor: extend the trajectory or change the zone).
+    @end
+@end
+
+@class
+    @name=PointBlankRangeResult
+    @key=rust.tools.PointBlankRangeResult
+    @ingroup=rust.tools
+    @brief=The point-blank range analysis of a trajectory.
+    @type=struct
+    @sort=no
+
+    `tools::point_blank_range::PointBlankRangeResult`, the result of [clink=rust.tools.point_blank_range.analyze]analyze[/clink].
+
+    @member
+        @type=field
+        @name=minimum_range
+        @key=minimum_range
+        @scope=instance
+        @visibility=public
+        @brief=The near edge of the corridor: the first range at which the path is inside it.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=minimum_range
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=maximum_range
+        @key=maximum_range
+        @scope=instance
+        @visibility=public
+        @brief=The far edge of the corridor: the maximum point-blank range.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=maximum_range
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=danger_space
+        @key=danger_space
+        @scope=instance
+        @visibility=public
+        @brief=The length of the corridor.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=danger_space
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=maximum_ordinate
+        @key=maximum_ordinate
+        @scope=instance
+        @visibility=public
+        @brief=The highest point of the path above the line of sight.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=maximum_ordinate
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=maximum_ordinate_range
+        @key=maximum_ordinate_range
+        @scope=instance
+        @visibility=public
+        @brief=The range of the maximum ordinate.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=maximum_ordinate_range
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=near_zero
+        @key=near_zero
+        @scope=instance
+        @visibility=public
+        @brief=The range at which the rising path crosses the line of sight, if it does.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=near_zero
+            @return=Option<Distance>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=far_zero
+        @key=far_zero
+        @scope=instance
+        @visibility=public
+        @brief=The range at which the falling path crosses the line of sight, if it does.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=far_zero
+            @return=Option<Distance>
+        @end
+    @end
+@end
+
+@class
+    @name=hit_probability
+    @key=rust.tools.hit_probability
+    @ingroup=rust.tools
+    @brief=The hit probability by Monte Carlo over the shooter's error budget.
+    @type=functions
+    @sort=no
+
+    `ballistic_calculator::tools::hit_probability`. Each simulated shot perturbs the muzzle velocity,
+    the range estimate, the wind estimate and the aim (the shooter's group), then lands where the
+    dialed hold puts it relative to the target center. The random numbers come from a built-in
+    generator (xoshiro256 star-star seeded through SplitMix64): a seed reproduces a run within this library,
+    not the C# one.
+
+    @example
+        @title=12 in at 600 yd
+        @highlight=rust
+        @show=yes
+        !use ballistic_calculator::tools::hit_probability::{self, HitProbabilityParameters};
+        !let parameters = HitProbabilityParameters {
+        !    target_size: DistanceUnit::Inch.new(12.0),
+        !    muzzle_velocity_deviation_percent: 1.0,
+        !    group_size: AngularUnit::MOA.new(1.0),
+        !    distance_error_percent: 5.0,
+        !    wind_error_percent: 20.0,
+        !    seed: Some(12345),
+        !    ..HitProbabilityParameters::default()
+        !};
+        !let hit = hit_probability::estimate(&amp;TrajectoryCalculator::default(), &amp;ammunition, None,
+        !    &amp;rifle, &amp;shot, &amp;wind, &amp;parameters, None)?;
+        !println!("{:.1} %", hit.hit_probability * 100.0);
+    @end
+
+    @member
+        @type=function
+        @name=estimate
+        @key=estimate
+        @scope=class
+        @visibility=public
+        @brief=Estimates the hit probability against a target at the shot's maximum distance.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=estimate
+            @params=calculator: &amp;TrajectoryCalculator, ammunition: &amp;Ammunition, atmosphere: Option<&amp;Atmosphere>, rifle: &amp;Rifle, shot: &amp;ShotParameters, wind: &amp;[Wind], parameters: &amp;HitProbabilityParameters, drag_table: Option<&amp;DragTable>
+            @return=Result<HitProbabilityResult, Error>
+        @end
+
+        `wind` is the true wind (the shooter estimates it with error). Errors: `InvalidArgument` (a non-positive target size, zero shots, a negative error, a non-positive position multiplier), and those of the calculation.
+    @end
+@end
+
+@class
+    @name=HitProbabilityParameters
+    @key=rust.tools.HitProbabilityParameters
+    @ingroup=rust.tools
+    @brief=The error inputs of a hit probability estimate.
+    @type=struct
+    @sort=no
+
+    `tools::hit_probability::HitProbabilityParameters`. `Default` gives position multipliers 1, 1000 shots, no seed and every other value zero; the target size must be set.
+
+    @member
+        @type=field
+        @name=target_size
+        @key=target_size
+        @scope=instance
+        @visibility=public
+        @brief=The diameter of a circular vital zone; a shot hits within half of it from the center.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=target_size
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=muzzle_velocity_deviation_percent
+        @key=muzzle_velocity_deviation_percent
+        @scope=instance
+        @visibility=public
+        @brief=The muzzle velocity standard deviation, in percent of the muzzle velocity.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=muzzle_velocity_deviation_percent
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=group_size
+        @key=group_size
+        @scope=instance
+        @visibility=public
+        @brief=The shooter's group size, taken as the per-axis standard deviation of the aim.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=group_size
+            @return=Angle
+        @end
+
+        About 4 MOA for an ordinary shooter and rifle, 1 MOA for a precision setup (the best group of up to ten shots from a supported position).
+    @end
+
+    @member
+        @type=field
+        @name=horizontal_position_multiplier
+        @key=horizontal_position_multiplier
+        @scope=instance
+        @visibility=public
+        @brief=Widens the horizontal aim scatter for the shooting position (1 supported, prone 2, kneeling 4, standing 5).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=horizontal_position_multiplier
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=vertical_position_multiplier
+        @key=vertical_position_multiplier
+        @scope=instance
+        @visibility=public
+        @brief=Widens the vertical aim scatter for the shooting position (1 supported, prone 2, kneeling 3, standing 4).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=vertical_position_multiplier
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=distance_error_percent
+        @key=distance_error_percent
+        @scope=instance
+        @visibility=public
+        @brief=The range estimation error, one standard deviation in percent of the range.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=distance_error_percent
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=wind_error_percent
+        @key=wind_error_percent
+        @scope=instance
+        @visibility=public
+        @brief=The wind estimation error, one standard deviation in percent of the wind speed.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=wind_error_percent
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=shots
+        @key=shots
+        @scope=instance
+        @visibility=public
+        @brief=The number of shots to simulate (default 1000).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=shots
+            @return=usize
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=seed
+        @key=seed
+        @scope=instance
+        @visibility=public
+        @brief=A random seed for a reproducible run; None seeds from the operating system.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=seed
+            @return=Option<u64>
+        @end
+    @end
+@end
+
+@class
+    @name=HitProbabilityResult
+    @key=rust.tools.HitProbabilityResult
+    @ingroup=rust.tools
+    @brief=The result of a hit probability estimate.
+    @type=struct
+    @sort=no
+
+    `tools::hit_probability::HitProbabilityResult`. A simulated shot is a `ShotImpact { horizontal, vertical }`: the miss from the center, positive left and up.
+
+    @member
+        @type=field
+        @name=shots
+        @key=shots
+        @scope=instance
+        @visibility=public
+        @brief=The simulated impacts relative to the center of the target.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=shots
+            @return=Vec<ShotImpact>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=hit_probability
+        @key=hit_probability
+        @scope=instance
+        @visibility=public
+        @brief=The single-shot hit probability, a fraction from 0 to 1.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=hit_probability
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=shots_for_50_percent
+        @key=shots_for_50_percent
+        @scope=instance
+        @visibility=public
+        @brief=The shots needed to hit at least once with 50 % probability; None when a hit is impossible.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=shots_for_50_percent
+            @return=Option<usize>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=shots_for_75_percent
+        @key=shots_for_75_percent
+        @scope=instance
+        @visibility=public
+        @brief=The same for 75 %.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=shots_for_75_percent
+            @return=Option<usize>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=shots_for_90_percent
+        @key=shots_for_90_percent
+        @scope=instance
+        @visibility=public
+        @brief=The same for 90 %.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=shots_for_90_percent
+            @return=Option<usize>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=shots_for_95_percent
+        @key=shots_for_95_percent
+        @scope=instance
+        @visibility=public
+        @brief=The same for 95 %.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=shots_for_95_percent
+            @return=Option<usize>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=shots_for_98_percent
+        @key=shots_for_98_percent
+        @scope=instance
+        @visibility=public
+        @brief=The same for 98 %.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=shots_for_98_percent
+            @return=Option<usize>
+        @end
+    @end
+@end
+
+@class
+    @name=radar_drag_table_factory
+    @key=rust.tools.radar_drag_table_factory
+    @ingroup=rust.tools
+    @brief=A custom drag table from downrange velocity measurements (Doppler radar data).
+    @type=functions
+    @sort=no
+
+    `ballistic_calculator::tools::radar_drag_table_factory`. At each interval the retardation is
+    recovered from the velocity decay and turned into a drag coefficient against Mach, inverting the
+    engine's drag law, so the table reproduces the measured velocities. The data is assumed to be flat
+    fire in still air. A reading is `RadarReading { distance, velocity }`
+    (`RadarReading::new(distance, velocity)`).
+
+    @example
+        @title=A table from readings
+        @highlight=rust
+        @show=yes
+        !use ballistic_calculator::tools::radar_drag_table_factory::{self, RadarReading};
+        !let readings = [
+        !    RadarReading::new(DistanceUnit::Meter.new(0.0), VelocityUnit::MetersPerSecond.new(808.0)),
+        !    RadarReading::new(DistanceUnit::Meter.new(100.0), VelocityUnit::MetersPerSecond.new(766.0)),
+        !    RadarReading::new(DistanceUnit::Meter.new(200.0), VelocityUnit::MetersPerSecond.new(725.5)),
+        !];
+        !let table = radar_drag_table_factory::create(&amp;readings, WeightUnit::Grain.new(175.0),
+        !    DistanceUnit::Inch.new(0.308), None, Some("175gr SMK"), Some(DistanceUnit::Inch.new(1.24)), None)?;
+        !std::fs::write("radar.drg", table.to_drg_text())?;
+    @end
+
+    @member
+        @type=function
+        @name=create
+        @key=create
+        @scope=class
+        @visibility=public
+        @brief=Creates a custom drag table from radar readings and the bullet's weight and diameter.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=create
+            @params=readings: &amp;[RadarReading], bullet_weight: Weight, bullet_diameter: Distance, atmosphere: Option<&amp;Atmosphere>, name: Option<&amp;str>, bullet_length: Option<Distance>, source: Option<&amp;str>
+            @return=Result<DrgDragTable, Error>
+        @end
+
+        At least three readings, sorted by distance, the velocity strictly decreasing. `atmosphere`: the air of the measurement (`None`: sea-level default). `name` defaults to "radar"; `bullet_length` is stored and needed for spin drift; an empty `source` becomes "radar data". The muzzle velocity of the entry is the velocity of the nearest reading. Errors: `InvalidArgument`.
+    @end
+@end

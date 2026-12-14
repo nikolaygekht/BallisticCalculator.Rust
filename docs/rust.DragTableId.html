@@ -1,0 +1,74 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>DragTableId</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>enum <b>DragTableId</b></code></h1>
+<h2>Brief</h2>
+<p>The identifier of a drag table.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::DragTableId</code> (<code class="ctag">Copy</code>). <code class="ctag">FromStr</code> and <code class="ctag">Display</code> use the name (<code class="ctag">&quot;G7&quot;</code>,
+exact case); <code class="ctag">DragTableId::ALL</code> lists every identifier and <code class="ctag">name()</code> gives the name as a
+<code class="ctag">&amp;'static str</code>.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="15%"><p>Variant</p></td>
+    <td class="thdr" width="85%"><p>Reference projectile</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">G1</code></p></td>
+    <td class="tmain"><p>Ingalls: flat base, 2 caliber nose ogive; the most common bullet type.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">G2</code></p></td>
+    <td class="tmain"><p>Aberdeen J projectiles.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">G5</code></p></td>
+    <td class="tmain"><p>Short 7.5° boat tail, 6.19 caliber long tangent ogive.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">G6</code></p></td>
+    <td class="tmain"><p>Flat base, 6 caliber secant ogive.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">G7</code></p></td>
+    <td class="tmain"><p>Long 7.5° boat tail, 10 caliber tangent ogive; low-drag long-range bullets.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">G8</code></p></td>
+    <td class="tmain"><p>Flat base, 10 caliber secant ogive.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">GI</code></p></td>
+    <td class="tmain"><p>GI.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">GS</code></p></td>
+    <td class="tmain"><p>Sphere.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">GC</code></p></td>
+    <td class="tmain"><p>A custom table, passed directly to the calculation.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">RA4</code></p></td>
+    <td class="tmain"><p>Slugs, rimfire and airgun pellets.</p></td>
+  </tr>
+</table><p>
+  <center><a href="rust.drag.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

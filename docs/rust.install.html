@@ -1,0 +1,69 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Adding the crate</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Adding the crate</h1>
+<h2>Brief</h2>
+<p>The Cargo dependency, the toolchain, the features and the error type.</p>
+<h2>Details</h2><p>Until the crates are published on crates.io, depend on the git repositories with a tag. The
+calculator needs the units crate as well: the measurements in its API are of that crate.</p><pre class="example" id="example7"><code class="toml">[dependencies]
+ballistic-calculator = { git = &quot;https://github.com/nikolaygekht/BallisticCalculator.Rust&quot;, tag = &quot;v0.1.0&quot; }
+gehtsoft-measurements = { git = &quot;https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust&quot;, tag = &quot;v0.1.0&quot; }</code></pre><p>The crates use the Rust 2024 edition and need Rust 1.100 or newer. They contain no <code class="ctag">unsafe</code>
+code.</p>
+<p><b>Features.</b> <code class="ctag">gehtsoft-measurements</code> has the feature <code class="ctag">serde</code> (on by default): a measurement
+is serialized as its text, <code class="ctag">&quot;100yd&quot;</code>. The data model of the calculator derives <code class="ctag">Serialize</code>
+and <code class="ctag">Deserialize</code> with camelCase names, which is the JSON the JavaScript and C APIs exchange
+as well (see <a href="guide.files.html">Files</a>).</p>
+<p><b>Errors.</b> Every operation that can fail returns <code class="ctag">Result&lt;_, Error&gt;</code> with the crate's
+<a href="rust.Error.html"><code>Error</code></a>; bad input never panics. The measurements crate has its own
+error type for parsing text (<code class="ctag">gehtsoft_measurements::Error</code>).</p>
+<p><b>Threads.</b> <a href="rust.TrajectoryCalculator.html"><code>TrajectoryCalculator</code></a> keeps no state
+between calls (its methods take <code class="ctag">&amp;self</code>), so one instance can be shared between threads.</p>
+<p><b>Documentation of every item.</b> <code class="ctag">cargo doc --open</code> in a project that depends on the crate
+shows the rustdoc: every type, method and trait implementation, with doctests.</p><div id="open8" style="display:none">
+  <p>A first trajectory&nbsp;<a href="javascript: showdiv('close8'); hidediv('open8');" onclick="javascript: showdiv('close8'); hidediv('open8');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close8" style="display:inline">
+  <p>A first trajectory&nbsp;<a href="javascript: showdiv('open8'); hidediv('close8');" onclick="javascript: showdiv('open8'); hidediv('close8');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example8"><code class="rust">use ballistic_calculator::*;
+use gehtsoft_measurements::*;
+ 
+let ammunition = Ammunition::new(
+    WeightUnit::Grain.new(168.0),
+    BallisticCoefficient::new(0.223, DragTableId::G7),
+    VelocityUnit::FeetPerSecond.new(2700.0),
+);
+let rifle = Rifle::new(
+    Sight::new(DistanceUnit::Inch.new(1.5)),
+    ZeroingParameters::new(DistanceUnit::Yard.new(100.0)),
+);
+let calculator = TrajectoryCalculator::default();
+let zero = calculator.calculate_zero_parameters(
+    &amp;ammunition, None, &amp;rifle, &amp;rifle.zero, None, &amp;[], None, None)?;
+let mut shot = ShotParameters::new(DistanceUnit::Yard.new(100.0), DistanceUnit::Yard.new(1000.0));
+shot.apply(&amp;zero);
+let trajectory = calculator.calculate(&amp;ammunition, &amp;rifle, None, &amp;shot, &amp;[], None)?;
+for point in &amp;trajectory {
+    println!(&quot;{:.0} yd: {:.1} in&quot;, point.distance.value_in(DistanceUnit::Yard),
+        point.drop.value_in(DistanceUnit::Inch));
+}</code></pre>
+</div><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

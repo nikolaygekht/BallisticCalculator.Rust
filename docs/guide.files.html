@@ -1,0 +1,69 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Files</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Files</h1>
+<h2>Brief</h2>
+<p>The ammunition, drag table and reticle files of the C# application.</p>
+<h2>Details</h2><p>The library reads and writes the files of the C# Ballistic Calculator application. The
+functions take and return the <b>text</b> of a file: reading and saving it is up to the caller.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="14%"><p>File</p></td>
+    <td class="thdr" width="26%"><p>Read</p></td>
+    <td class="thdr" width="26%"><p>Write</p></td>
+    <td class="thdr" width="34%"><p>Notes</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">.ammox</code></p></td>
+    <td class="tmain"><p><code class="ctag">readAmmunition</code>, <code class="ctag">bc_read_ammunition</code>, <code class="ctag">xml::read_ammunition</code></p></td>
+    <td class="tmain"><p><code class="ctag">writeAmmunition</code>, <code class="ctag">bc_write_ammunition</code>, <code class="ctag">xml::write_ammunition</code></p></td>
+    <td class="tmain"><p>An <code class="ctag">&lt;ammunition-library-entry&gt;</code> XML: name, source, caliber, bullet type, barrel length and the ammunition. Written exactly as the C# application writes it (<code class="ctag">\r\n</code> line ends, no XML declaration); save it as UTF-8.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">.ammo</code></p></td>
+    <td class="tmain"><p>the same functions</p></td>
+    <td class="tmain"><p>-</p></td>
+    <td class="tmain"><p>The legacy <code class="ctag">&lt;ammo-info-ex&gt;</code> form: read only.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">.drg</code></p></td>
+    <td class="tmain"><p><code class="ctag">readDrg</code>, <code class="ctag">bc_read_drg</code>, <code class="ctag">DrgDragTable::parse</code></p></td>
+    <td class="tmain"><p><code class="ctag">writeDrg</code>, <code class="ctag">bc_write_drg</code>, <code class="ctag">DrgDragTable::to_drg_text</code></p></td>
+    <td class="tmain"><p>A custom drag table with the bullet data; see <a href="guide.drag.html">Drag tables</a>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">.reticle</code></p></td>
+    <td class="tmain"><p><code class="ctag">readReticle</code>, <code class="ctag">bc_read_reticle</code>, <code class="ctag">xml::read_reticle</code></p></td>
+    <td class="tmain"><p><code class="ctag">writeReticle</code>, <code class="ctag">bc_write_reticle</code>, <code class="ctag">xml::write_reticle</code></p></td>
+    <td class="tmain"><p>A reticle; see <a href="guide.reticles.html">Reticles</a>.</p></td>
+  </tr>
+</table><p>Compatibility with the C# library 1.1.13 is checked byte for byte: files the C# library wrote
+are read and written back identically, and files written here are read by the C# library and
+written again identically. A byte order mark at the start of a file is ignored.</p>
+<p></p>
+<h1>Dictionaries</h1>
+<p><code class="ctag">ammunitionCalibers</code> and <code class="ctag">ammunitionTypes</code> (<code class="ctag">bc_ammunition_calibers</code>,
+<code class="ctag">bc_ammunition_types</code>; Rust: <code class="ctag">dictionary::AmmunitionCaliberDictionary::standard()</code>,
+<code class="ctag">AmmunitionTypeDictionary::standard()</code>) are the standard lists of the C# application: 217
+calibers (rifle, pistol, shotgun) with their bullet diameters and alternative names, and 18
+bullet types (<code class="ctag">FMJ</code>, <code class="ctag">HP</code>, ...). The caliber <code class="ctag">name</code> and the type <code class="ctag">abbreviation</code> are the
+values of the <code class="ctag">caliber</code> and <code class="ctag">ammunitionType</code> of an ammunition entry.</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

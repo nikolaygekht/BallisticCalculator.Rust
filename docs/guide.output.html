@@ -1,0 +1,120 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>The trajectory</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>The trajectory</h1>
+<h2>Brief</h2>
+<p>What each row of the trajectory holds.</p>
+<h2>Details</h2><p>A trajectory is a list of rows, one per <code class="ctag">step</code> from the muzzle (distance 0) to
+<code class="ctag">maximumDistance</code>. The calculation stops early when the bullet slows below 50 ft/s or drops
+more than 10,000 ft.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="28%"><p>Field</p></td>
+    <td class="thdr" width="72%"><p>Meaning</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">time</code></p></td>
+    <td class="tmain"><p>The time of flight.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">distance</code></p></td>
+    <td class="tmain"><p>The distance along the line of sight.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">distanceFlat</code></p></td>
+    <td class="tmain"><p>The horizontal distance (differs from <code class="ctag">distance</code> for an angled shot).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">velocity</code>, <code class="ctag">mach</code></p></td>
+    <td class="tmain"><p>The velocity, and as a Mach number.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">drop</code>, <code class="ctag">dropFlat</code></p></td>
+    <td class="tmain"><p>The drop relative to the line of sight, and relative to the muzzle (vertical).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">windage</code></p></td>
+    <td class="tmain"><p>The horizontal deviation, positive to the left.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">energy</code></p></td>
+    <td class="tmain"><p>The kinetic energy.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">dropAdjustment</code>, <code class="ctag">windageAdjustment</code></p></td>
+    <td class="tmain"><p>The drop and windage as angles: what to dial or hold.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">lineOfSightElevation</code>, <code class="ctag">lineOfDepartureElevation</code></p></td>
+    <td class="tmain"><p>The height of the line of sight above the muzzle, and of the bore line (the trajectory without gravity) relative to the sight.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">optimalGameWeight</code></p></td>
+    <td class="tmain"><p>The optimal game weight (an empirical rule: <code class="ctag">weight² · velocity³ · 1.5e-12</code> lb, with the weight in grains and the velocity in ft/s).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">gyroscopicStability</code></p></td>
+    <td class="tmain"><p>The Miller stability factor; present when the rifling and the bullet dimensions are known.</p></td>
+  </tr>
+</table><p>Types: <a href="js.TrajectoryPoint.html"><code>TrajectoryPoint</code></a> (JavaScript, C) and
+<a href="rust.TrajectoryPoint.html"><code>TrajectoryPoint</code></a> (Rust).</p>
+<p></p>
+<h1>Output units</h1>
+<p>In JavaScript and C, <code class="ctag">options.outputUnits</code> sets the unit of each group of results:</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="20%"><p>Property</p></td>
+    <td class="thdr" width="80%"><p>Applies to</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">distance</code></p></td>
+    <td class="tmain"><p><code class="ctag">distance</code>, <code class="ctag">distanceFlat</code>; the ranges of the point-blank range.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">drop</code></p></td>
+    <td class="tmain"><p><code class="ctag">drop</code>, <code class="ctag">dropFlat</code>, the elevations; the vertical impacts of the hit probability; the maximum ordinate.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">windage</code></p></td>
+    <td class="tmain"><p><code class="ctag">windage</code>; the horizontal impacts of the hit probability.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">velocity</code></p></td>
+    <td class="tmain"><p><code class="ctag">velocity</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">energy</code></p></td>
+    <td class="tmain"><p><code class="ctag">energy</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">angle</code></p></td>
+    <td class="tmain"><p><code class="ctag">dropAdjustment</code>, <code class="ctag">windageAdjustment</code>; the zero adjustments.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">weight</code></p></td>
+    <td class="tmain"><p><code class="ctag">optimalGameWeight</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">time</code></p></td>
+    <td class="tmain"><p><code class="ctag">time</code>.</p></td>
+  </tr>
+</table><p>Without them the results are in the engine's units (meters, the muzzle velocity's unit,
+joules, radians, pounds, seconds); <code class="ctag">measurementValue</code> reads any of them in any unit anyway.</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

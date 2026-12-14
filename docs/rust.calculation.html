@@ -1,0 +1,92 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Calculation</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Calculation</h1>
+<h2>Brief</h2>
+<p>The trajectory calculator, the shot, the results and the errors.</p>
+<h2>Details</h2><p>A calculation is two calls of <a href="rust.TrajectoryCalculator.html"><code>TrajectoryCalculator</code></a>:
+<a href="rust.TrajectoryCalculator.calculate_zero_parameters.html"><code>calculate_zero_parameters</code></a>
+finds the barrel elevation of the zero, and
+<a href="rust.TrajectoryCalculator.calculate.html"><code>calculate</code></a> calculates the trajectory of a
+shot (<a href="rust.ShotParameters.html"><code>ShotParameters</code></a>) with that zero applied. The result is
+a <code class="ctag">Vec</code> of <a href="rust.TrajectoryPoint.html"><code>TrajectoryPoint</code></a>. See
+<a href="guide.zeroing.html">Zeroing and the shot</a> and <a href="guide.output.html">The trajectory</a>.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Classes</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.TrajectoryCalculator.html">TrajectoryCalculator</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The trajectory calculator.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ShotParameters.html">ShotParameters</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The parameters of a shot: the rows, the barrel adjustments, the geometry.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ZeroCalculatedParameters.html">ZeroCalculatedParameters</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The result of zeroing: the barrel adjustments.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.TrajectoryPoint.html">TrajectoryPoint</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>One row of a calculated trajectory.</p>
+    </td>
+  </tr>
+</table>
+<p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Enumerations</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.IntegrationMethod.html">IntegrationMethod</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The numerical integration scheme.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.Error.html">Error</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The error of every fallible operation of the crate.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

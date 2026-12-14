@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The documentation of ballistic-calculator (Rust, JavaScript, C), written by hand in docgen's
+  .ds format (src/). Build on Windows (or anywhere with the .NET SDK):
+
+    dotnet build project.proj /t:MakeDoc          (doc.bat)  ->  doc/dst/
+    dotnet build project.proj /t:MakeDoc;PublishDoc  (publish.bat) -> also ../docs/ (GitHub Pages)
+
+  ../docs/ is committed: GitHub Pages serves it ("Deploy from a branch", folder /docs).
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <TargetFramework>netstandard2.0</TargetFramework>
+  <DocGenVersion>0.1.35</DocGenVersion>
+ </PropertyGroup>
+
+ <ItemGroup>
+  <PackageReference Include="Gehtsoft.Build.DocGen" Version="$(DocGenVersion)" IncludeAssets="build" />
+  <PackageReference Include="Gehtsoft.Build.ContentDelivery" Version="0.1.11" IncludeAssets="build" />
+ </ItemGroup>
+
+ <PropertyGroup>
+  <DocTargetDir>$(MSBuildProjectDirectory)/dst</DocTargetDir>
+  <PagesDir>$(MSBuildProjectDirectory)/../docs</PagesDir>
+ </PropertyGroup>
+
+ <ItemGroup>
+  <CustomFile Include="$(MSBuildProjectDirectory)/img/**/*.*" />
+  <CurrentDocTargetDir Include="$(DocTargetDir)" />
+  <CurrentPagesDir Include="$(PagesDir)" />
+ </ItemGroup>
+
+ <Target Name="CleanDoc">
+  <RemoveDir Directories="@(CurrentDocTargetDir)" />
+ </Target>
+
+ <Target Name="MakeDoc">
+  <RemoveDir Directories="@(CurrentDocTargetDir)" />
+  <MakeDir Directories="$(DocTargetDir)" />
+  <DocGen Project="project.xml" />
+  <Copy SourceFiles="@(CustomFile)" DestinationFolder="$(DocTargetDir)/img/%(RecursiveDir)" />
+  <ContentFromPackage Package="Gehtsoft.Build.DocGen" Source="Content/template/html/res"         Version="$(DocGenVersion)" Destination="$(DocTargetDir)/res" />
+  <ContentFromPackage Package="Gehtsoft.Build.DocGen" Source="Content/template/html/highlighter" Version="$(DocGenVersion)" Destination="$(DocTargetDir)/highlighter" />
+  <ContentFromPackage Package="Gehtsoft.Build.DocGen" Source="Content/template/html/menu"        Version="$(DocGenVersion)" Destination="$(DocTargetDir)/menu" />
+  <ContentFromPackage Package="Gehtsoft.Build.DocGen" Source="Content/template/html/pageImages"  Version="$(DocGenVersion)" Destination="$(DocTargetDir)/pageImages" />
+ </Target>
+
+ <!-- Replaces ../docs with the built site; .nojekyll: GitHub Pages serves the files as they are -->
+ <Target Name="PublishDoc">
+  <ItemGroup>
+   <BuiltFile Include="$(DocTargetDir)/**/*.*" />
+  </ItemGroup>
+  <RemoveDir Directories="@(CurrentPagesDir)" />
+  <MakeDir Directories="$(PagesDir)" />
+  <Copy SourceFiles="@(BuiltFile)" DestinationFolder="$(PagesDir)/%(RecursiveDir)" />
+  <WriteLinesToFile File="$(PagesDir)/.nojekyll" Lines="" Overwrite="true" />
+ </Target>
+</Project>

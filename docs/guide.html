@@ -1,0 +1,123 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Guide</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Guide</h1>
+<h2>Brief</h2>
+<p>How to use the calculator: the concepts, the conventions, the files, the tools.</p>
+<h2>Details</h2><p>The articles of this section apply to all three APIs. Where the code differs, an example has a
+tab for each language.</p><ol class="main">
+  <li><p><a href="guide.start.html">Getting started</a>: a first trajectory in Rust, JavaScript and C.</p></li>
+  <li><p><a href="guide.units.html">Measurements and units</a>: how values and units are written.</p></li>
+  <li><p><a href="guide.inputs.html">The inputs</a>: ammunition, rifle, atmosphere, wind, options.</p></li>
+  <li><p><a href="guide.conventions.html">Conventions</a>: signs, directions, defaults.</p></li>
+  <li><p><a href="guide.zeroing.html">Zeroing and the shot</a>: from the zero to the trajectory.</p></li>
+  <li><p><a href="guide.output.html">The trajectory</a>: what each row holds.</p></li>
+  <li><p><a href="guide.drag.html">Drag tables and ballistic coefficients</a>: standard and custom drag.</p></li>
+  <li><p><a href="guide.files.html">Files</a>: ammunition, drag table and reticle files of the C# application.</p></li>
+  <li><p><a href="guide.reticles.html">Reticles</a>: the reticle model and the SVG drawing.</p></li>
+  <li><p><a href="guide.tools.html">Analysis tools</a>: point-blank range, lead, twist, hit probability.</p></li>
+  <li><p><a href="guide.errors.html">Errors</a>: the error codes of the three APIs.</p></li>
+  <li><p><a href="guide.samples.html">Samples</a>: complete programs in each language.</p></li>
+  <li><p><a href="guide.differences.html">Differences from the C# library</a>: what was changed on purpose.</p></li>
+  <li><p><a href="howwecalculate.html">How We Calculate</a>: the mathematics.</p></li>
+</ol><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Articles</b></td>
+  </tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.units.html">Measurements and units</a></p>
+    <p>Every value carries its unit, and any unit of the right kind is accepted.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.inputs.html">The inputs</a></p>
+    <p>Ammunition, rifle, atmosphere, wind and the options of the calculation.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.conventions.html">Conventions</a></p>
+    <p>Signs, directions and defaults: what positive means.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.zeroing.html">Zeroing and the shot</a></p>
+    <p>From the zero to the trajectory of a shot.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.output.html">The trajectory</a></p>
+    <p>What each row of the trajectory holds.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.start.html">Getting started</a></p>
+    <p>A first trajectory in Rust, JavaScript and C.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.samples.html">Samples</a></p>
+    <p>Six programs in each language, a TypeScript sample and a calculator page for the browser.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.drag.html">Drag tables and ballistic coefficients</a></p>
+    <p>Standard drag tables, ballistic coefficients, custom and radar-measured drag curves.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.files.html">Files</a></p>
+    <p>The ammunition, drag table and reticle files of the C# application.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.reticles.html">Reticles</a></p>
+    <p>The reticle model, the bullet drop compensator, and drawing a reticle as SVG.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.tools.html">Analysis tools</a></p>
+    <p>Ballistic coefficient conversion, barrel twist, moving target lead, point-blank range, hit probability.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.errors.html">Errors</a></p>
+    <p>The error codes of the three APIs.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.differences.html">Differences from the C# library</a></p>
+    <p>What this port does differently from the C# library 1.1.13, on purpose.</p>
+  </td>
+</tr></table>
+<p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Groups</b></td>
+  </tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="howwecalculate.html">How We Calculate</a></p>
+    <p>The mathematics the engine runs, formula by formula.</p>
+  </td>
+</tr></table>
+<p>
+  <center><a href="main.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

@@ -1,0 +1,103 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>HitProbabilityParameters</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>interface <b>HitProbabilityParameters</b></code></h1>
+<h2>Brief</h2>
+<p>The shooter's error budget of hitProbability (engine HitProbabilityParameters)</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Properties</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.targetSize.html">targetSize</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The target size: the diameter of a circular vital zone, e.g. &quot;10in&quot;</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.muzzleVelocityDeviationPercent.html">muzzleVelocityDeviationPercent</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The muzzle velocity standard deviation, in percent of the muzzle velocity; default 0.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.groupSize.html">groupSize</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The shooter's group size, taken as the per-axis standard deviation of the aim (about 4 MOA ordinary, 1 MOA precision); default 0.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.horizontalPositionMultiplier.html">horizontalPositionMultiplier</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Widens the horizontal aim scatter for the position (prone 2, kneeling 4, standing 5); default 1 (supported)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.verticalPositionMultiplier.html">verticalPositionMultiplier</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Widens the vertical aim scatter for the position (prone 2, kneeling 3, standing 4); default 1 (supported)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.distanceErrorPercent.html">distanceErrorPercent</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The distance estimation error, one standard deviation in percent of the range; default 0.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.windErrorPercent.html">windErrorPercent</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The wind estimation error, one standard deviation in percent of the wind speed; default 0.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.shots.html">shots</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The number of shots to simulate; default 1000.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.seed.html">seed</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A seed (a non-negative safe integer) for a reproducible run; omitted: a random seed from Math.random()</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="js.types.tools.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

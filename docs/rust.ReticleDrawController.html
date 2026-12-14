@@ -1,0 +1,129 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>ReticleDrawController</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>ReticleDrawController</b></code></h1>
+<h2>Brief</h2>
+<p>Draws a reticle, its BDC labels and targets on a canvas.</p>
+<h2>Details</h2><p><code class="ctag">reticle::draw::ReticleDrawController&lt;'a, C: ReticleCanvas&gt;</code>. The reticle is mapped onto the whole
+canvas: its size onto the canvas width and height, its zero point onto the corresponding canvas
+point. It borrows the canvas; render the canvas after the controller is dropped. Differences from
+C#: a reticle without a zero point is drawn with the zero in its center, a text without a color is
+black, a near BDC labels points, and drawing returns a <code class="ctag">Result</code>.</p><div id="open19" style="display:none">
+  <p>Mil-Dot with a far BDC and a target&nbsp;<a href="javascript: showdiv('close19'); hidediv('open19');" onclick="javascript: showdiv('close19'); hidediv('open19');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close19" style="display:inline">
+  <p>Mil-Dot with a far BDC and a target&nbsp;<a href="javascript: showdiv('open19'); hidediv('close19');" onclick="javascript: showdiv('open19'); hidediv('close19');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example19"><code class="rust">use ballistic_calculator::reticle::draw::{DEFAULT_VIEW_BOX_WIDTH, ReticleDrawController, SvgCanvas};
+use ballistic_calculator::reticle::mil_dot_reticle;
+let reticle = mil_dot_reticle();
+let mut canvas = SvgCanvas::with_view_box(&quot;Mil-Dot&quot;, &quot;400px&quot;, &quot;400px&quot;, DEFAULT_VIEW_BOX_WIDTH, 1.0);
+let mut controller = ReticleDrawController::new(&amp;reticle, &amp;mut canvas);
+controller.draw_reticle()?;
+controller.draw_bullet_drop_compensator(&amp;trajectory, DistanceUnit::Yard.new(100.0), false,
+    DistanceUnit::Yard, &quot;blue&quot;)?;
+controller.draw_target_with_line_width(&amp;trajectory, DistanceUnit::Inch.new(18.0),
+    DistanceUnit::Yard.new(500.0), Some(reticle.size.x / 500.0), &quot;red&quot;)?;
+let svg = canvas.to_svg();</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDrawController.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A controller drawing the reticle on the canvas.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDrawController.draw_reticle.html">draw_reticle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Draws every element of the reticle, in order.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDrawController.draw_element.html">draw_element</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Draws one element in the reticle's coordinates.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDrawController.draw_bullet_drop_compensator.html">draw_bullet_drop_compensator</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Labels the BDC points with the distances at which the trajectory crosses them.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDrawController.draw_target.html">draw_target</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Draws a square target where the trajectory hits at the distance, with a one-unit outline as in C#.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDrawController.draw_target_with_line_width.html">draw_target_with_line_width</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>draw_target with the width of the outline.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDrawController.reticle.html">reticle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The reticle being drawn.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDrawController.canvas.html">canvas</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The canvas being drawn on.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDrawController.translator.html">translator</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The translator from the reticle coordinates to the canvas coordinates.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.reticle.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

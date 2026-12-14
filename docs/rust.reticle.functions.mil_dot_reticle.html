@@ -1,0 +1,41 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>mil_dot_reticle</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>Function <b>mil_dot_reticle</b></code></h1><h2>Brief</h2>
+<p>The Mil-Dot reticle: 12 by 12 mrad, dots every mrad, BDC points below and above the center.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>mil_dot_reticle</b>() -&gt; ReticleDefinition</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p>The zero in the center, an outer circle of 6 mrad, thin crosshairs to plus or minus 5 mrad with thick posts to 6 mrad, dots every mrad from -4 to +4 on both axes. BDC points are at every dot of the vertical axis below <b>and above</b> the center (-1 to -4 mrad, then +1 to +4 mrad), each labelled 1 mrad to the right, 0.3 mrad high. The points above the center are a deliberate fix of the C# library 1.1.13, which has only the lower four.</p><p>
+  <center><a href="rust.reticle.functions.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.reticle.functions');</script></body></html>

@@ -546,13 +546,44 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
      in `examples/c/common.h` and the ffi README.
    - Checks (2026-12-14): `examples/check.sh` PASS; workspace clippy / fmt clean; 389 Rust
      tests.
-9. **Documentation** (user, 2026-12-13): a docgen site (Gehtsoft's docgen, like the C#
-   libraries), **hand-written, no auto-generation** — the API is small and stable, so no Rust
-   extractor / `rust2ds` template is built. Contents: overview and articles (concepts, units,
-   zeroing, files), the JS/TS API, the C API, the samples of phase 8; the Rust API reference
-   stays in rustdoc (`cargo doc`, docs.rs once on crates.io) and the site links to it instead of
-   duplicating it (key Rust types may get a hand-written page). The measurements repo gets the
-   same treatment. Hosting (GitHub Pages, as the C# Measurements does) — decide at the start.
+9. ✅ (2026-12-14) **Documentation** (user, 2026-12-13/14): a docgen site — Gehtsoft's
+   docgen **0.1.35** (MyGet), **hand-written, no auto-generation**, covering all three APIs; the
+   built site is copied into **`docs/`** at the repository root (committed) for GitHub Pages
+   ("Deploy from a branch", `main`, `/docs`). Decided at the start (user, 2026-12-14): the Rust
+   reference is hand-written in docgen too (no rustdoc export into `docs/`). The measurements
+   repo gets the same treatment next (after its missing parts are written).
+   - `doc/`: `project.proj` (`MakeDoc` → `doc/dst/`; `PublishDoc` replaces `../docs/` and writes
+     `.nojekyll` — not `Publish`, which collides with the .NET SDK target), `project.xml`,
+     `NuGet.config` (the public MyGet feed, no env variable), `doc.bat`, `publish.bat`,
+     `README.md` (build, sources, the `.ds` rules found). Builds on Windows with the .NET SDK
+     (the Rust toolchain is not needed). `docs/** -text` in `.gitattributes`; the build is
+     deterministic (two builds byte-identical).
+   - Sources: `src/index.ds` (start page, license, risk, no-warranty), `src/guide/` (Getting
+     started with the same first trajectory in three tabs — the programs were run and their real
+     output is shown —, measurements and units, inputs, conventions, zeroing, the trajectory,
+     drag tables, files, reticles, tools, errors with the JS / C / Rust codes, samples,
+     differences from C#; **How We Calculate** = the C# documentation's four method articles
+     (the mathematics is the same as in the method articles of the Ballistic Calculator 2 user guide,
+     `docs/method/`; those add links to the app's own guide pages and the "Prefer to watch?" lines,
+     taken over here; the C# "Selecting the historical scheme" example became Rust/JS/C tabs), C# `clink`s
+     re-pointed to the Rust pages, a note on the C# names, the **video links** of the series
+     *How Ballistic Calculator 2 Works* (playlist `PLT6PFXXzutKY`, episodes 1–4 per article),
+     MathJax prolog), `src/rust/` (crate, measurements, ~40 types and module pages; written by a
+     sub-agent from a throwaway generator, the `.ds` are now the source), `src/js/` (install,
+     string/union types, the 23 functions, 50 interfaces), `src/c/` (build, calling convention,
+     the 25 functions, `BcStatus`). Keys prefixed by language (`rust.`, `js.`, `c.`).
+   - Checked (2026-12-14): 0 errors, no unknown links, 705 pages (`docs/`: 730 files, 6.5 MB);
+     no duplicate keys, no raw `&`; every `bc_` function, every `export function` and
+     `export interface` has a page; viewed in Chrome under a subpath (`/docs/`): navigation,
+     the tabbed example, the MathJax formulas, the reference pages. `docs/index.html` opened as
+     a file shows the pages, but the table of contents does not follow (frames on `file://`).
+   - docgen quirks found (in `doc/README.md`): BBCode and `**` / `//` are parsed inside code;
+     fences inside `@example`/`@tab` render empty (use `!` lines); an unknown class `@type`
+     drops the class silently; declaration languages are `rust`, `typescript`, `cpp`.
+   - Not documented: `init` of the `/web` build has no page of its own (it is not in the Node
+     `.d.ts`; described in `js.install`); Rust `time` module, `DragTableNode`, `DragTablePoint`,
+     `SvgPath`, `STANDARD_DENSITY` only mentioned. The app user-guide articles of Ballistic
+     Calculator 2 (dialogs, tabs) are not copied: they describe the GUI.
 10. **Publish** (the last step, user 2026-12-13): both repos become public once the port is
    done. Proper README for each repo and crate, rustdoc complete, `js/README.md` as the npm
    README; `Cargo.toml` metadata (`description`, `repository`, `readme`, `keywords`,
@@ -567,6 +598,14 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    need the measurements crate published first; versions there are permanent). Decide before
    publishing: LGPL and Rust static linking (keep as is, add a static-linking exception, or
    another license).
+   **Before the release, for the documentation (phase 9)**: the docs already describe it — the
+   tag `v0.1.0` (`rust.install` uses git + tag for both crates, which works only after the
+   calculator's `../measurements` path dependency is switched to the measurements repo), the
+   `.tgz` on GitHub Releases (`js.install`), the public repository links (start page, README),
+   the Pages URL `https://nikolaygekht.github.io/BallisticCalculator.Rust/` (README). Rebuild
+   `docs/` (`doc/publish.bat`) after any API change. Enable Pages (Settings → Pages → `main`,
+   `/docs`) once the repository is public (a private personal repository needs a paid plan for
+   Pages, and a Pages site is public anyway).
    Also (from phase 8): the Rust examples read `../../examples/data` (outside the crate: fine for
    git dependencies, not for a crates.io package — move or embed the data then); the vendored
    cJSON (`examples/c/third_party/cjson`, MIT) keeps its `LICENSE` and needs a mention in the

@@ -1,0 +1,56 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>readDrg</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>Function <b>readDrg</b></code></h1><h2>Brief</h2>
+<p>Reads the text of a custom drag table file (.drg).</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>TypeScript</td>
+  </tr>
+  <tr>
+    <td><code>export function <b>readDrg</b>(text: string): <a href="js.DrgDragTable.html">DrgDragTable</a></code></td>
+  </tr>
+</table></td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Parameters</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>text</code></td>
+    <td class="tmain" width="69%"><p>The text of the file: a header line <code class="ctag">CFM|BRL, name, weight (kg), diameter (m)[, length (m)[, source]]</code>,
+then <code class="ctag">&quot;&lt;Cd&gt; &lt;Mach&gt;&quot;</code> lines. A byte order mark is ignored.</p></td>
+  </tr>
+</table><p><b>Returns</b></p><p>The table and its projectile. The ammunition has the form factor <code class="ctag">F1GC</code> and a
+placeholder muzzle velocity (500 m/s): set yours before the calculation, and pass
+the table itself as <code class="ctag">dragTable</code>.</p><h2>Details</h2><p>Throws an <code class="ctag">Error</code> with the <code class="ctag">code</code> <code class="ctag">INVALID_DRG_FILE</code>, or <code class="ctag">INVALID_INPUT</code> when <code class="ctag">text</code> is
+not a string. A file whose Mach numbers are not strictly ascending is read, but such a
+table is rejected as <code class="ctag">dragTable</code> and by <a href="js.functions.writeDrg.html"><code>writeDrg</code></a>
+(<code class="ctag">INVALID_DRAG_TABLE</code>).</p>
+<p>C: <a href="c.functions.bc_read_drg.html"><code>bc_read_drg</code></a>.</p><p>
+  <center><a href="js.functions.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('js.functions');</script></body></html>

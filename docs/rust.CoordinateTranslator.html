@@ -1,0 +1,85 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>CoordinateTranslator</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>CoordinateTranslator</b></code></h1>
+<h2>Brief</h2>
+<p>Translates reticle coordinates into canvas coordinates.</p>
+<h2>Details</h2><p><code class="ctag">reticle::draw::CoordinateTranslator</code>: angular coordinates (<code class="ctag">y</code> up, the origin at the reticle zero) into canvas coordinates (<code class="ctag">y</code> down, the origin at the top-left corner). The arithmetic is in <code class="ctag">f32</code>, angular values in mils. Useful for drawing extra elements on top of a reticle.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.CoordinateTranslator.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A translator from the source size and zero (from the top-left corner) to the destination size.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.CoordinateTranslator.from_angular.html">from_angular</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>new with an angular source size and zero, converted to mils.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.CoordinateTranslator.transform.html">transform</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Translates a source point into destination coordinates.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.CoordinateTranslator.transform_angular.html">transform_angular</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>transform of an angular point.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.CoordinateTranslator.transform_length.html">transform_length</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Translates a length (a line width, a radius, a text height) by the horizontal scale.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.CoordinateTranslator.transform_length_angular.html">transform_length_angular</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>transform_length of an optional angular length; None is 1.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.reticle.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

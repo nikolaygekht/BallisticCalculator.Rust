@@ -1,0 +1,703 @@
+@group
+    @key=rust.calculation
+    @title=Calculation
+    @ingroup=rust
+    @brief=The trajectory calculator, the shot, the results and the errors.
+    @sortclasses=no
+
+    A calculation is two calls of [clink=rust.TrajectoryCalculator]TrajectoryCalculator[/clink]:
+    [clink=rust.TrajectoryCalculator.calculate_zero_parameters]calculate_zero_parameters[/clink]
+    finds the barrel elevation of the zero, and
+    [clink=rust.TrajectoryCalculator.calculate]calculate[/clink] calculates the trajectory of a
+    shot ([clink=rust.ShotParameters]ShotParameters[/clink]) with that zero applied. The result is
+    a `Vec` of [clink=rust.TrajectoryPoint]TrajectoryPoint[/clink]. See
+    [link=guide.zeroing]Zeroing and the shot[/link] and [link=guide.output]The trajectory[/link].
+@end
+
+@class
+    @name=TrajectoryCalculator
+    @key=rust.TrajectoryCalculator
+    @ingroup=rust.calculation
+    @brief=The trajectory calculator.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::TrajectoryCalculator`. Its two fields are the settings of the
+    numerical integration; [c]TrajectoryCalculator::default()[/c] (1 m steps, midpoint RK2) suits
+    every practical case. The methods take `&amp;self` and keep no state, so one instance can be
+    shared between threads (it is `Send + Sync`).
+
+    The crate also exports the limits of a calculation: `MINIMUM_VELOCITY` (50 ft/s: the
+    calculation stops when the total or the horizontal velocity falls below it) and
+    `MAXIMUM_DROP` (10000 ft).
+
+    @example
+        @title=Zero, then calculate
+        @highlight=rust
+        @show=yes
+        !let calculator = TrajectoryCalculator::default();
+        !let zero = calculator.calculate_zero_parameters(
+        !    &amp;ammunition, Some(&amp;atmosphere), &amp;rifle, &amp;rifle.zero, None, &amp;[], None, None)?;
+        !let mut shot = ShotParameters::new(DistanceUnit::Yard.new(100.0), DistanceUnit::Yard.new(1000.0));
+        !shot.apply(&amp;zero);
+        !let trajectory = calculator.calculate(&amp;ammunition, &amp;rifle, Some(&amp;atmosphere), &amp;shot, &amp;wind, None)?;
+    @end
+
+    @member
+        @type=field
+        @name=maximum_calculation_step_size
+        @key=maximum_calculation_step_size
+        @scope=instance
+        @visibility=public
+        @brief=The largest integration step (default 1 m).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=maximum_calculation_step_size
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=integrator
+        @key=integrator
+        @scope=instance
+        @visibility=public
+        @brief=The integration scheme (default midpoint RK2).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=integrator
+            @return=[clink=rust.IntegrationMethod]IntegrationMethod[/clink]
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=calculate_zero_parameters
+        @key=calculate_zero_parameters
+        @scope=instance
+        @visibility=public
+        @brief=Calculates the vertical and horizontal barrel adjustments that zero the rifle at zero.distance.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=calculate_zero_parameters
+            @params=&amp;self, ammunition: &amp;Ammunition, atmosphere: Option<&amp;Atmosphere>, rifle: &amp;Rifle, zero: &amp;ZeroingParameters, shot: Option<&amp;ShotParameters>, wind: &amp;[Wind], drag_table: Option<&amp;DragTable>, accuracy: Option<Distance>
+            @return=Result<ZeroCalculatedParameters, Error>
+        @end
+        @param
+            @name=ammunition
+            The ammunition of the shot; `zero.ammunition` overrides it when set.
+        @end
+        @param
+            @name=atmosphere
+            The atmosphere; `zero.atmosphere` overrides it when set; `None` is the default
+            atmosphere ([clink=rust.Atmosphere]Atmosphere::default[/clink]).
+        @end
+        @param
+            @name=rifle
+            The rifle: the sight and the rifling.
+        @end
+        @param
+            @name=zero
+            How the rifle is zeroed (usually `&amp;rifle.zero`): the distance and the offsets.
+        @end
+        @param
+            @name=shot
+            Of the shot only the shot angle, the azimuth and the latitude are used; `None` for a
+            level shot without Earth rotation.
+        @end
+        @param
+            @name=wind
+            The winds during the zeroing; may be empty.
+        @end
+        @param
+            @name=drag_table
+            The custom drag table; required (only) for a `GC` ballistic coefficient.
+        @end
+        @param
+            @name=accuracy
+            The accuracy of the zero at the zero distance; `None` is 0.1 mm.
+        @end
+        @return
+            The barrel adjustments: pass them to [clink=rust.ShotParameters.apply]ShotParameters::apply[/clink].
+            Errors: those of [clink=rust.TrajectoryCalculator.calculate]calculate[/clink], and
+            `Error::ZeroRangeCannotBeReached`.
+        @end
+
+        Note the argument order: ammunition, **atmosphere, rifle**, zero (as in the C# library).
+        The full trajectory is driven, so spin drift, Coriolis, the wind and the aerodynamic jump
+        are all in the zero. The impact is put on the aim point, offset by the zeroing offsets.
+    @end
+
+    @member
+        @type=method
+        @name=calculate
+        @key=calculate
+        @scope=instance
+        @visibility=public
+        @brief=Calculates the trajectory of a shot.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=calculate
+            @params=&amp;self, ammunition: &amp;Ammunition, rifle: &amp;Rifle, atmosphere: Option<&amp;Atmosphere>, shot: &amp;ShotParameters, wind: &amp;[Wind], drag_table: Option<&amp;DragTable>
+            @return=Result<Vec<TrajectoryPoint>, Error>
+        @end
+        @param
+            @name=ammunition
+            The ammunition.
+        @end
+        @param
+            @name=rifle
+            The rifle.
+        @end
+        @param
+            @name=atmosphere
+            The atmosphere; `None` is the default atmosphere.
+        @end
+        @param
+            @name=shot
+            The shot: the rows and the barrel adjustments.
+        @end
+        @param
+            @name=wind
+            The winds, sorted by their maximum range; may be empty.
+        @end
+        @param
+            @name=drag_table
+            The custom drag table; required (only) for a `GC` ballistic coefficient.
+        @end
+        @return
+            One row every `shot.step` from the muzzle up to `shot.maximum_distance`; fewer when
+            the projectile slows below `MINIMUM_VELOCITY` or drops below `MAXIMUM_DROP` first.
+            Errors: `InvalidArgument` (a non-positive step), `CustomDragTableRequired`,
+            `UnusableBallisticCoefficient`, `TrajectoryCannotBeCalculated`.
+        @end
+    @end
+@end
+
+@class
+    @name=IntegrationMethod
+    @key=rust.IntegrationMethod
+    @ingroup=rust.calculation
+    @brief=The numerical integration scheme.
+    @type=enum
+
+    `ballistic_calculator::IntegrationMethod`, the
+    [clink=rust.TrajectoryCalculator.integrator]integrator[/clink] of the calculator. JSON:
+    `"euler"`, `"midpointRK2"`.
+
+    |!25%,Variant|75%,Meaning| >
+    |`Euler`|Semi-implicit (symplectic) Euler, the original scheme.|
+    |`MidpointRK2`|Midpoint (second-order Runge-Kutta): two drag evaluations per step, so the step can be about ten times coarser at equal accuracy. The default.|
+@end
+
+@class
+    @name=ShotParameters
+    @key=rust.ShotParameters
+    @ingroup=rust.calculation
+    @brief=The parameters of a shot: the rows, the barrel adjustments, the geometry.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::ShotParameters`. The barrel elevation at launch is
+    `zero_drop_adjustment + shot_drop_adjustment + shot_angle`, the horizontal angle
+    `zero_windage_adjustment + shot_windage_adjustment` (+ left). See
+    [link=guide.zeroing]Zeroing and the shot[/link].
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A level shot with rows every step up to maximum_distance, without the zero yet.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=step: Distance, maximum_distance: Distance
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=apply
+        @key=apply
+        @scope=instance
+        @visibility=public
+        @brief=Takes the zero adjustments of a zeroing.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=apply
+            @params=&amp;mut self, zero: &amp;ZeroCalculatedParameters
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=step
+        @key=step
+        @scope=instance
+        @visibility=public
+        @brief=The distance between output rows.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=step
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=maximum_distance
+        @key=maximum_distance
+        @scope=instance
+        @visibility=public
+        @brief=The distance of the last output row.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=maximum_distance
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=zero_drop_adjustment
+        @key=zero_drop_adjustment
+        @scope=instance
+        @visibility=public
+        @brief=The vertical barrel elevation of the zero.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=zero_drop_adjustment
+            @return=Angle
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=zero_windage_adjustment
+        @key=zero_windage_adjustment
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal adjustment of the zero (+ left); None when there is nothing to correct.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=zero_windage_adjustment
+            @return=Option<Angle>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=shot_drop_adjustment
+        @key=shot_drop_adjustment
+        @scope=instance
+        @visibility=public
+        @brief=Extra elevation dialed for this shot (+ up).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=shot_drop_adjustment
+            @return=Option<Angle>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=shot_windage_adjustment
+        @key=shot_windage_adjustment
+        @scope=instance
+        @visibility=public
+        @brief=Extra windage dialed for this shot (+ left).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=shot_windage_adjustment
+            @return=Option<Angle>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=cant_angle
+        @key=cant_angle
+        @scope=instance
+        @visibility=public
+        @brief=The cant of the rifle.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=cant_angle
+            @return=Option<Angle>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=shot_angle
+        @key=shot_angle
+        @scope=instance
+        @visibility=public
+        @brief=The incline of the line of sight (+ up, - down).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=shot_angle
+            @return=Option<Angle>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=barrel_azimuth
+        @key=barrel_azimuth
+        @scope=instance
+        @visibility=public
+        @brief=The compass bearing of the barrel (0 degrees is north, clockwise).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=barrel_azimuth
+            @return=Option<Angle>
+        @end
+
+        It only orients the Coriolis (Eötvös) terms; it does not tilt the trajectory.
+    @end
+
+    @member
+        @type=field
+        @name=latitude
+        @key=latitude
+        @scope=instance
+        @visibility=public
+        @brief=The geographic latitude (north +, south -); None means no Earth rotation effects.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=latitude
+            @return=Option<Angle>
+        @end
+    @end
+@end
+
+@class
+    @name=ZeroCalculatedParameters
+    @key=rust.ZeroCalculatedParameters
+    @ingroup=rust.calculation
+    @brief=The result of zeroing: the barrel adjustments.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::ZeroCalculatedParameters`, returned by
+    [clink=rust.TrajectoryCalculator.calculate_zero_parameters]calculate_zero_parameters[/clink];
+    pass it to [clink=rust.ShotParameters.apply]ShotParameters::apply[/clink].
+
+    @member
+        @type=field
+        @name=zero_drop_adjustment
+        @key=zero_drop_adjustment
+        @scope=instance
+        @visibility=public
+        @brief=The vertical barrel elevation.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=zero_drop_adjustment
+            @return=Angle
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=zero_windage_adjustment
+        @key=zero_windage_adjustment
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal barrel adjustment (+ left); None when there is nothing to correct.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=zero_windage_adjustment
+            @return=Option<Angle>
+        @end
+    @end
+@end
+
+@class
+    @name=TrajectoryPoint
+    @key=rust.TrajectoryPoint
+    @ingroup=rust.calculation
+    @brief=One row of a calculated trajectory.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::TrajectoryPoint`. The values are in the engine's own units (the velocity in
+    the unit of the muzzle velocity); read them in any unit with `value_in`. Signs: the drop is negative below the line of sight, the windage is positive
+    to the left. See [link=guide.output]The trajectory[/link] and
+    [link=guide.conventions]Conventions[/link].
+
+    @member
+        @type=field
+        @name=time
+        @key=time
+        @scope=instance
+        @visibility=public
+        @brief=The time of flight, truncated to whole 100 ns ticks like a .NET TimeSpan.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=time
+            @return=Time
+        @end
+
+        JSON: the .NET `TimeSpan` text, `"00:00:01.2345678"`; a number of milliseconds is read
+        too.
+    @end
+
+    @member
+        @type=field
+        @name=distance
+        @key=distance
+        @scope=instance
+        @visibility=public
+        @brief=The distance along the line of sight.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=distance
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=distance_flat
+        @key=distance_flat
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal distance.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=distance_flat
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=velocity
+        @key=velocity
+        @scope=instance
+        @visibility=public
+        @brief=The velocity, in the unit of the muzzle velocity.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=velocity
+            @return=Velocity
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=mach
+        @key=mach
+        @scope=instance
+        @visibility=public
+        @brief=The velocity as a Mach number.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=mach
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=drop
+        @key=drop
+        @scope=instance
+        @visibility=public
+        @brief=The drop relative to the line of sight (minus the sight height at the muzzle).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=drop
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=drop_flat
+        @key=drop_flat
+        @scope=instance
+        @visibility=public
+        @brief=The drop relative to the muzzle (vertical).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=drop_flat
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=windage
+        @key=windage
+        @scope=instance
+        @visibility=public
+        @brief=The windage (left +, right -), with spin drift and Coriolis when enabled.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=windage
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=energy
+        @key=energy
+        @scope=instance
+        @visibility=public
+        @brief=The kinetic energy.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=energy
+            @return=Energy
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=line_of_sight_elevation
+        @key=line_of_sight_elevation
+        @scope=instance
+        @visibility=public
+        @brief=The height of the line of sight above the muzzle.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=line_of_sight_elevation
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=line_of_departure_elevation
+        @key=line_of_departure_elevation
+        @scope=instance
+        @visibility=public
+        @brief=The height of the bore line (the trajectory without gravity) relative to the sight.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=line_of_departure_elevation
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=drop_adjustment
+        @key=drop_adjustment
+        @scope=instance
+        @visibility=public
+        @brief=The angular drop correction: atan(drop / distance).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=drop_adjustment
+            @return=Angle
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=windage_adjustment
+        @key=windage_adjustment
+        @scope=instance
+        @visibility=public
+        @brief=The angular windage correction: atan(windage / distance).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=windage_adjustment
+            @return=Angle
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=optimal_game_weight
+        @key=optimal_game_weight
+        @scope=instance
+        @visibility=public
+        @brief=The optimal game weight (weight in grains squared times velocity in ft/s cubed times 1.5e-12, in pounds).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=optimal_game_weight
+            @return=Weight
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=gyroscopic_stability
+        @key=gyroscopic_stability
+        @scope=instance
+        @visibility=public
+        @brief=The Miller gyroscopic stability at this point; None without the rifling and the bullet dimensions.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=gyroscopic_stability
+            @return=Option<f64>
+        @end
+    @end
+@end
+
+@class
+    @name=Error
+    @key=rust.Error
+    @ingroup=rust.calculation
+    @brief=The error of every fallible operation of the crate.
+    @type=enum
+
+    `ballistic_calculator::Error` (`thiserror`, `#[non_exhaustive]`). Each variant has its own
+    code in the JavaScript and C APIs; see [link=guide.errors]Errors[/link].
+
+    |!30%,Variant|70%,When| >
+    |`InvalidBallisticCoefficient(String)`|The text is not a ballistic coefficient such as `"0.325G7"` or `"F1GC"`.|
+    |`UnknownDragTable(String)`|The text is not the name of a drag table (`G1`, ..., `RA4`, `GC`).|
+    |`CustomDragTableRequired`|A standard table was requested for `GC`, which has none: a custom table must be passed directly.|
+    |`InvalidDragTable(&amp;'static str)`|The points of a custom drag table are unusable (fewer than two, Mach not strictly ascending).|
+    |`InvalidDrgFile(String)`|A `.drg` file cannot be read.|
+    |`InvalidArgument(&amp;'static str)`|An argument is unusable, for example a form factor without the bullet diameter, or a non-positive output step.|
+    |`UnusableBallisticCoefficient`|The ballistic coefficient is not a positive finite number.|
+    |`TrajectoryCannotBeCalculated(&amp;'static str)`|The parameters cannot be integrated: a step does not move the projectile downrange, or its velocity is no longer finite.|
+    |`ZeroRangeCannotBeReached(&amp;'static str)`|The rifle cannot be zeroed at the zero distance.|
+    |`NoSolution(&amp;'static str)`|The input is valid but has no answer, for example a trajectory that never enters or never leaves the point-blank corridor.|
+    |`InvalidXml(String)`|An ammunition or reticle file cannot be read (not well-formed, another root, a required attribute missing, a value that cannot be read); the message starts with "invalid XML: ".|
+    |`InvalidData(String)`|A data text (the caliber list) has an invalid line; the message names the line.|
+@end

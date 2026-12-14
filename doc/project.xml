@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dg:help-project xmlns:dg="http://www.gehtsoft.com/docgen/project">
+ <dg:common>
+  <dg:define name="simplified-text-syntax" value="yes" />
+ </dg:common>
+ <dg:source>
+  <dg:file name="src/index.ds" encoding="utf-8" />
+  <dg:folder name="src/guide" encoding="utf-8" />
+  <dg:folder name="src/rust" encoding="utf-8" />
+  <dg:folder name="src/js" encoding="utf-8" />
+  <dg:folder name="src/c" encoding="utf-8" />
+ </dg:source>
+ <dg:output template="%docgen%/template/html/main.xsl" file="dst/null-file" encoding="utf-8">
+  <dg:define name="text-language" value="en" />
+  <dg:define name="write-hhp" value="no" />
+  <dg:define name="help-title" value="Ballistic Calculator for Rust, JavaScript and C" />
+  <dg:define name="advanced-web-content" value="yes" />
+  <dg:define name="default-transform" value="yes" />
+  <dg:define name="enable-highlighter" value="yes" />
+  <dg:define name="external-resources" value="yes" />
+  <dg:define name="web-content-file-name" value="index" />
+  <!-- MathJax for the formulas of the model articles (guide/howwecalculate.ds) -->
+  <dg:define name="add-to-prolog-head" value="src/html/prolog-header.html" />
+ </dg:output>
+</dg:help-project>

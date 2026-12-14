@@ -1,0 +1,93 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>JavaScript and TypeScript API</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>JavaScript and TypeScript API</h1>
+<h2>Brief</h2>
+<p>The npm package: the calculator compiled to WebAssembly, for Node, bundlers and browsers.</p>
+<h2>Details</h2><p>The npm package <code class="ctag">@nikolaygekht/ballistic-calculator</code> is the calculator compiled to
+WebAssembly with a JavaScript interface and complete TypeScript declarations. The same
+package works in Node, with bundlers (Vite, webpack) and in a plain browser page.</p>
+<p>Every function takes one object (or text, for the file functions) and returns a plain object,
+an array or text. Measurements are strings with their unit, such as <code class="ctag">&quot;100yd&quot;</code> or
+<code class="ctag">&quot;2600ft/s&quot;</code>; the TypeScript types check the unit names at compile time.</p><div id="open26" style="display:none">
+  <p>A first trajectory&nbsp;<a href="javascript: showdiv('close26'); hidediv('open26');" onclick="javascript: showdiv('close26'); hidediv('open26');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close26" style="display:inline">
+  <p>A first trajectory&nbsp;<a href="javascript: showdiv('open26'); hidediv('close26');" onclick="javascript: showdiv('open26'); hidediv('close26');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example26"><code class="javascript">import { calculateTrajectory, calculateZero, measurementValue } from &quot;@nikolaygekht/ballistic-calculator&quot;;
+ 
+const ammunition = { weight: &quot;168gr&quot;, ballisticCoefficient: &quot;0.223G7&quot;, muzzleVelocity: &quot;2700ft/s&quot; };
+const rifle = { sight: { sightHeight: &quot;1.5in&quot; }, zero: { distance: &quot;100yd&quot; } };
+const zero = calculateZero({ ammunition, rifle });            // { zeroDropAdjustment: &quot;...rad&quot; }
+const trajectory = calculateTrajectory({
+    ammunition, rifle,
+    shot: { ...zero, step: &quot;100yd&quot;, maximumDistance: &quot;1000yd&quot; }, // not zeroed without the spread
+    wind: [{ velocity: &quot;10mph&quot;, direction: &quot;90°&quot; }],
+    options: { outputUnits: { distance: &quot;yd&quot;, drop: &quot;in&quot;, windage: &quot;in&quot; } },
+});
+console.log(measurementValue(trajectory[5].drop, &quot;in&quot;));      // the drop at 500 yd, inches</code></pre>
+</div><ul class="main">
+  <li><p><a href="js.install.html">Installing and loading</a>: the package, the three builds, TypeScript.</p></li>
+  <li><p><a href="js.functions.html"><code>@nikolaygekht/ballistic-calculator</code></a>: the 23 functions.</p></li>
+  <li><p><a href="js.types.html">Types</a>: the objects the functions take and return.</p></li>
+  <li><p><a href="js.stringtypes.html">String and union types</a>: measurements, unit names, drag tables, enumerations.</p></li>
+  <li><p><a href="guide.errors.html">Errors</a>: the <code class="ctag">code</code> of the thrown errors.</p></li>
+  <li><p>The samples: <code class="ctag">examples/js/</code> of the repository, see <a href="guide.samples.html">Samples</a>.</p></li>
+</ul><p>The <a href="c.html">C API</a> has the same functions and takes and returns the same objects as JSON.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Articles</b></td>
+  </tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="js.install.html">Installing and loading</a></p>
+    <p>How to install the package and load it in Node, with a bundler and in a plain browser.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="js.stringtypes.html">String and union types</a></p>
+    <p>The string types of the package: measurements, unit names, ballistic coefficients and enumerations.</p>
+  </td>
+</tr></table>
+<p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Groups</b></td>
+  </tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="js.types.html">Types</a></p>
+    <p>The objects the functions take and return, as the TypeScript declarations of the package declare them.</p>
+  </td>
+</tr></table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.functions.html">@nikolaygekht/ballistic-calculator</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The functions of the npm package.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="main.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

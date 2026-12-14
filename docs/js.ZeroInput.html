@@ -1,0 +1,95 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>ZeroInput</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>interface <b>ZeroInput</b></code></h1>
+<h2>Brief</h2>
+<p>The input of calculateZero</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Properties</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroInput.ammunition.html">ammunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The ammunition of the shot (rifle.zero.ammunition overrides it for the zero)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroInput.rifle.html">rifle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The rifle; it is zeroed at rifle.zero.distance</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroInput.atmosphere.html">atmosphere</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The atmosphere (rifle.zero.atmosphere overrides it); omitted: the engine default</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroInput.shot.html">shot</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The shot geometry (shot angle, azimuth, latitude) the zero is calculated for</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroInput.wind.html">wind</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The winds during the zeroing; omitted: no wind</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroInput.dragTable.html">dragTable</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The custom drag table; required for a GC ballistic coefficient</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroInput.accuracy.html">accuracy</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The accuracy of the zero at the zero distance; default 0.1 mm</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroInput.options.html">options</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The calculator settings; outputUnits.angle sets the unit of the result</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="js.types.calculation.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

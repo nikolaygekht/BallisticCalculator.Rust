@@ -1,0 +1,89 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>DragTable</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>DragTable</b></code></h1>
+<h2>Brief</h2>
+<p>A drag table: drag coefficients against Mach numbers.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::DragTable</code>: nodes in ascending Mach order, each with the quadratic
+approximation of the drag coefficient used up to the next node. The standard tables are built
+once and shared; a custom (<code class="ctag">GC</code>) table is built from measured points
+(<code class="ctag">DragTablePoint { mach, drag_coefficient }</code>, <code class="ctag">DragTablePoint::new(mach, drag_coefficient)</code>)
+and passed to the calculation as its <code class="ctag">drag_table</code> argument.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DragTable.standard.html">standard</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The standard table.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DragTable.custom.html">custom</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A custom (GC) table from measured points, for example radar data.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DragTable.id.html">id</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The identifier (GC for a custom table).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DragTable.nodes.html">nodes</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The nodes, in ascending Mach order.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DragTable.len.html">len</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The number of nodes.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DragTable.find.html">find</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The index of the node nearest to a Mach number.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.drag.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

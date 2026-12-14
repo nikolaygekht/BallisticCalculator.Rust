@@ -12,7 +12,7 @@ License: LGPL-2.1-or-later. Repo is private until the port is done (then public;
 first, npm name `@nikolaygekht/ballistic-calculator` — `CLAUDE/PLAN0.md` phase 10).
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **phases 0, 0b, 1, 2, 3, 4, 5, 6, 7 and 8 done** (workspace skeleton, C# probe tool,
+Status: **phases 0, 0b, 1, 2, 3, 4, 5, 6, 7, 8 and 9 done** (workspace skeleton, C# probe tool,
 `TimeSpan` tick probe; JS vertical slice: npm package for Node / bundlers / browsers with
 generated TS types; drag tables, ballistic coefficient, atmosphere; the trajectory calculation
 and zeroing; the tools; the full JS/TS facade with the reference tables run through the npm
@@ -21,10 +21,10 @@ package; files: JSON, ammunition XML (legacy + BXml read, BXml write, byte-compa
 upper BDC points, C# defect #1 fixed), `.reticle` read/write byte-compatible with C#, the draw
 controller, the SVG renderer, and their facade; the C API (`ballistic-calculator-ffi`, JSON in /
 out, the JS facade's model and error codes; Linux only for now; Windows deferred until
-after the first release, JS + Linux) — 389 Rust tests (engine 320 + 16 doctests, facade 28, C API 25), 32 Node tests, the C reference test (gcc, shared + static library) pass; the samples: six in Rust, JS and C with identical output and files, a TypeScript sample, a browser page — `examples/`).
+after the first release, JS + Linux) — 389 Rust tests (engine 320 + 16 doctests, facade 28, C API 25), 32 Node tests, the C reference test (gcc, shared + static library) pass; the samples: six in Rust, JS and C with identical output and files, a TypeScript sample, a browser page — `examples/`; the docgen site for the three APIs —
+`doc/`, built into `docs/` for GitHub Pages).
 Deliberate differences from C# are listed under phase 6 of `CLAUDE/PLAN0.md` (one open
-question there: the near-BDC muzzle-row label). Next:
-phase 9 (docgen documentation), phase 10 (publish) — see `CLAUDE/PLAN0.md`.
+question there: the near-BDC muzzle-row label). Next: phase 10 (publish) — see `CLAUDE/PLAN0.md`.
 
 ## Layout
 
@@ -69,6 +69,11 @@ phase 9 (docgen documentation), phase 10 (publish) — see `CLAUDE/PLAN0.md`.
   it, `BC_UPDATE_HEADER=1` regenerates); `tests/abi.rs` (through the C ABI); `tests/c/`
   (`reference.c` + `run.sh`, gcc). Own `[lints]` (needs `unsafe`; the workspace forbids it).
   Build the library with `-p ballistic-calculator-ffi` (feature unification, see README).
+- `README.md` — the human-readable introduction (what, three APIs, the family of ports: C#, Go,
+  Java; the app; videos; building; license).
+- `doc/` — the docgen documentation (hand-written `.ds`, see `doc/README.md`); `publish.bat`
+  (Windows, .NET SDK) builds it into `docs/` (committed, GitHub Pages). Rebuild and commit
+  `docs/` after changing `doc/src/` or an API.
 - `examples/` — the samples (phase 8; see its README): `data/` the input files, `expected/` the
   output every language must print, `js/` (a project installing the npm package: `node/*.mjs`,
   `node/typescript.ts`, `browser/index.html`), `c/` (Makefile, `common.[ch]`, vendored cJSON in

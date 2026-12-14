@@ -1,0 +1,235 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>ballistic_calculator.h</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>functions <b>ballistic_calculator.h</b></code></h1>
+<h2>Brief</h2>
+<p>The functions of the C library.</p>
+<h2>Details</h2><p>Every function returns a <a href="c.BcStatus.html"><code>BcStatus</code></a> and writes its result or its
+error message to the last parameter; see <a href="c.convention.html">the calling convention</a>.
+The JSON of the inputs and the results is that of the <a href="js.functions.html">JavaScript
+function</a> with the same name, documented in <a href="js.types.html">the JavaScript types</a>.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_version.html">bc_version</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The version of the library, for example &quot;0.1.0&quot;.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_status_code.html">bc_status_code</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The code of a status as text: &quot;OK&quot;, &quot;INVALID_INPUT&quot;, ...</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_free_string.html">bc_free_string</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Frees a string the library returned through an output parameter.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_calculate_zero.html">bc_calculate_zero</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Calculates the barrel adjustments that zero the rifle at rifle.zero.distance.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_calculate_trajectory.html">bc_calculate_trajectory</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Calculates a trajectory.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_convert_ballistic_coefficient.html">bc_convert_ballistic_coefficient</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Converts a ballistic coefficient to another standard drag table.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_barrel_twist_stability.html">bc_barrel_twist_stability</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The gyroscopic (Miller) stability factor of the bullet in a barrel with a given twist.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_recommended_twist.html">bc_recommended_twist</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The barrel twist needed to reach a stability factor.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_recommend_twist.html">bc_recommend_twist</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The slowest, optimal and fastest barrel twists for the bullet.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_moving_target_lead.html">bc_moving_target_lead</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The aim-off lead for a moving target.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_point_blank_range.html">bc_point_blank_range</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The maximum point-blank range and the danger space of a trajectory.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_hit_probability.html">bc_hit_probability</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The hit probability against a target, by Monte Carlo over the shooter's errors.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_radar_drag_table.html">bc_radar_drag_table</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A custom drag table from downrange velocity measurements (Doppler radar).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_read_drg.html">bc_read_drg</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads a custom drag table file (.drg).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_write_drg.html">bc_write_drg</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Writes a custom drag table as a .drg file.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_read_ammunition.html">bc_read_ammunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads an ammunition file: .ammox or the legacy .ammo.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_write_ammunition.html">bc_write_ammunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Writes an ammunition library entry as an .ammox file.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_ammunition_calibers.html">bc_ammunition_calibers</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The standard ammunition calibers.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_ammunition_types.html">bc_ammunition_types</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The standard ammunition (bullet) types.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_read_reticle.html">bc_read_reticle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads a reticle file (.reticle).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_write_reticle.html">bc_write_reticle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Writes a reticle as a .reticle file.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_mil_dot_reticle.html">bc_mil_dot_reticle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The Mil-Dot reticle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_draw_reticle_svg.html">bc_draw_reticle_svg</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Draws a reticle as an SVG document, with BDC labels and targets.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_convert_measurement.html">bc_convert_measurement</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Converts a measurement to another unit of its kind.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="c.functions.bc_measurement_value.html">bc_measurement_value</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The number of a measurement in a unit of its kind.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="c.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

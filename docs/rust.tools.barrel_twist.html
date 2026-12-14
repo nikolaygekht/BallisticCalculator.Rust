@@ -1,0 +1,78 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>barrel_twist</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>functions <b>barrel_twist</b></code></h1>
+<h2>Brief</h2>
+<p>The gyroscopic stability of a twist, and the twist for a stability.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::tools::barrel_twist</code>. The Miller stability model of the engine (weight,
+diameter, length, muzzle velocity, the velocity and the temperature and pressure corrections);
+the bullet diameter and length are required. A twist is a barrel step (distance per turn): a
+slower twist is a longer step. Without an atmosphere the temperature and pressure correction is 1.
+The default targets: <code class="ctag">DEFAULT_MINIMUM_STABILITY</code> 1.5, <code class="ctag">DEFAULT_OPTIMAL_STABILITY</code> 2.0,
+<code class="ctag">DEFAULT_MAXIMUM_STABILITY</code> 3.0.</p><div id="open21" style="display:none">
+  <p>Stability and twist&nbsp;<a href="javascript: showdiv('close21'); hidediv('open21');" onclick="javascript: showdiv('close21'); hidediv('open21');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close21" style="display:inline">
+  <p>Stability and twist&nbsp;<a href="javascript: showdiv('open21'); hidediv('close21');" onclick="javascript: showdiv('open21'); hidediv('close21');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example21"><code class="rust">use ballistic_calculator::tools::barrel_twist;
+let sg = barrel_twist::stability(&amp;ammunition, DistanceUnit::Inch.new(10.0), None)?;
+let slowest = barrel_twist::recommended_twist(&amp;ammunition, 1.5, None)?;
+let range = barrel_twist::recommend(&amp;ammunition, None)?;</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.tools.barrel_twist.stability.html">stability</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The gyroscopic (Miller) stability factor of the projectile in a barrel with the given twist.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.tools.barrel_twist.recommended_twist.html">recommended_twist</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The barrel twist needed to reach a stability factor: the inverse of stability.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.tools.barrel_twist.recommend.html">recommend</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The slowest, optimal and fastest twists at the default stability targets 1.5, 2.0 and 3.0.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.tools.barrel_twist.recommend_with.html">recommend_with</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The slowest, optimal and fastest twists at the given stability targets.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.tools.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

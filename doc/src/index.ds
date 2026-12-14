@@ -1,0 +1,103 @@
+@group
+    @key=main
+    @title=Ballistic Calculator
+    @ingroup=
+    @brief=
+    @transform=yes
+    @sortgroups=no
+    @sortarticles=no
+
+    A 3DOF (point-mass) exterior ballistics calculator for **Rust**, **JavaScript / TypeScript**
+    (WebAssembly, in Node, bundlers and plain browsers) and **C**. It calculates trajectories of
+    bullets and other projectiles: zeroing, drop and windage with multi-zone wind, spin drift,
+    aerodynamic jump and Coriolis, standard and custom drag tables, and analysis tools (point-blank
+    range, moving target lead, barrel twist, hit probability). It reads and writes the files of the
+    C# application (ammunition, drag tables, reticles) and draws reticles as SVG.
+
+    The engine is a Rust port of the C# library
+    [eurl=https://github.com/gehtsoft-usa/BallisticCalculator1]BallisticCalculator[/eurl] 1.1.13,
+    ported literally (the same formulas in the same order). It is checked by the original C# tests
+    with their original data and tolerances, which compare it with JBM, Hornady 4DOF and Ballistic
+    Explorer; see [link=howwecalculate]How We Calculate[/link].
+
+    # One engine, three APIs
+
+    |!20%,API|40%,What it is|40%,Start here| >
+    |Rust|The crate `ballistic-calculator`: typed measurements, the engine itself.|[link=rust]Rust API[/link]|
+    |JavaScript / TypeScript|The npm package `@nikolaygekht/ballistic-calculator`: the engine compiled to WebAssembly; plain objects, measurements as strings such as `"100yd"`, full TypeScript types.|[link=js]JavaScript and TypeScript API[/link]|
+    |C|The library `ballistic-calculator-ffi` with the header `ballistic_calculator.h`: one function per JavaScript function, the same objects as JSON.|[link=c]C API[/link]|
+
+    The three give the same results: the samples of the repository print the same text and write
+    the same files in all three languages.
+
+    # Where to go next
+
+    * [link=guide.start]Getting started[/link]: a first trajectory in each language.
+    * [link=guide]Guide[/link]: the concepts, the conventions, the files, the tools.
+    * [link=guide.samples]Samples[/link]: six programs in each language and a calculator page for the browser.
+    * [link=howwecalculate]How We Calculate[/link]: the mathematics, formula by formula, with the
+      animated video series [eurl=https://www.youtube.com/playlist?list=PLT6PFXXzutKY]How Ballistic Calculator 2 Works[/eurl].
+
+    # Status
+
+    Version 0.1.0. The first release covers JavaScript and Linux (the Rust crate and the C library
+    for Linux); the Windows C library comes later. The source is at
+    [eurl=https://github.com/nikolaygekht/BallisticCalculator.Rust]github.com/nikolaygekht/BallisticCalculator.Rust[/eurl],
+    the units library at
+    [eurl=https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust]github.com/nikolaygekht/Gehtsoft.Measurements.Rust[/eurl].
+
+    Please read the [link=risknotice]risk notice[/link]: a calculator is a model, not a guarantee.
+
+    The library is distributed under the [link=license]LGPL 2.1[/link].
+@end
+
+@article
+    @key=license
+    @title=License Information
+    @ingroup=main
+    @brief=The library is distributed under the LGPL 2.1 or later.
+    @transform=yes
+
+    The code is distributed under the GNU Lesser General Public License, version 2.1 or (at your
+    option) any later version. For the full text see
+    [eurl=https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html]LGPL 2.1[/eurl] or the
+    `LICENSE` file of the repository.
+
+    In short:
+
+    0 Yes, you can use the library as it is in any kind of software, including commercial software.
+    0 No, you cannot make private changes to the library itself: changes to the library must be
+      published under the LGPL or a more permissive license.
+
+    The C samples include a copy of [eurl=https://github.com/DaveGamble/cJSON]cJSON[/eurl]
+    (MIT license, see `examples/c/third_party/cjson/LICENSE`).
+@end
+
+@article
+    @key=risknotice
+    @title=Risk Notice
+    @ingroup=main
+    @brief=The calculation is an approximation of a complex physical process.
+    @transform=yes
+
+    The library performs a very limited simulation of a complex physical process and makes a lot
+    of approximations. Therefore the calculation results MUST NOT be considered as completely and
+    reliably reflecting the actual behavior or characteristics of projectiles. While these results
+    may be used for educational purposes, they must NOT be considered as reliable for the areas
+    where an incorrect calculation may cause a wrong decision, financial harm, or put a human life
+    at risk.
+@end
+
+@article
+    @key=no_warranties
+    @title=No Warranty Notice
+    @ingroup=main
+    @brief=The code is provided as is, without warranty of any kind.
+    @transform=yes
+
+    THE CODE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+    NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+    NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+    DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE MATERIALS OR THE USE OR OTHER DEALINGS IN THE MATERIALS.
+@end

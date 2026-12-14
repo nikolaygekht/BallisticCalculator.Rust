@@ -1,0 +1,161 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Getting started</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Getting started</h1>
+<h2>Brief</h2>
+<p>A first trajectory in Rust, JavaScript and C.</p>
+<h2>Details</h2><p></p>
+<h1>Getting the library</h1><ul class="main">
+  <li><p><b>Rust</b>: add the crates from their git repositories; see <a href="rust.install.html">Adding the crate</a>.</p></li>
+  <li><p><b>JavaScript</b>: install the npm package from its <code class="ctag">.tgz</code>; see <a href="js.install.html">Installing and loading</a>.</p></li>
+  <li><p><b>C</b>: build the library with Cargo and link with it; see <a href="c.build.html">Building and linking</a>.</p></li>
+</ul><p></p>
+<h1>A first trajectory</h1>
+<p>The same calculation in each language: a .308 Win load (168 gr, ballistic coefficient 0.223
+on the G7 table, 2700 ft/s) from a rifle with the sight 1.5 in above the bore, zeroed at
+100 yd; a row every 100 yd to 1000 yd in a 10 mph crosswind from the right.</p>
+<p>The calculation has two steps. The zero (<a href="guide.zeroing.html">zeroing</a>) finds the angle
+of the barrel that puts the bullet on the line of sight at the zero distance; the trajectory
+then uses that angle for the actual shot.</p><p>Zero and trajectory</p>
+<div id="tab2_1" style="display:inline">
+  <pre class="example" id="example2_1"><a href="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_1&quot;);" onclick="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_1&quot;);" class="actiontab"><b>Rust</b></a><a href="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_2&quot;);" onclick="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_2&quot;);" class="actiontab">JavaScript</a><a href="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_3&quot;);" onclick="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_3&quot;);" class="actiontab">C</a><hr><code class="rust">use ballistic_calculator::*;
+use gehtsoft_measurements::*;
+ 
+fn main() -&gt; Result&lt;(), ballistic_calculator::Error&gt; {
+    let ammunition = Ammunition::new(
+        WeightUnit::Grain.new(168.0),
+        BallisticCoefficient::new(0.223, DragTableId::G7),
+        VelocityUnit::FeetPerSecond.new(2700.0),
+    );
+    let rifle = Rifle::new(
+        Sight::new(DistanceUnit::Inch.new(1.5)),
+        ZeroingParameters::new(DistanceUnit::Yard.new(100.0)),
+    );
+    let calculator = TrajectoryCalculator::default();
+ 
+    // 1. the zero
+    let zero = calculator.calculate_zero_parameters(
+        &amp;ammunition, None, &amp;rifle, &amp;rifle.zero, None, &amp;[], None, None)?;
+ 
+    // 2. the shot: every 100 yd to 1000 yd, zeroed
+    let mut shot = ShotParameters::new(DistanceUnit::Yard.new(100.0), DistanceUnit::Yard.new(1000.0));
+    shot.apply(&amp;zero);
+    let wind = [Wind::new(VelocityUnit::MilesPerHour.new(10.0), AngularUnit::Degree.new(90.0))];
+    let trajectory = calculator.calculate(&amp;ammunition, &amp;rifle, None, &amp;shot, &amp;wind, None)?;
+ 
+    for point in &amp;trajectory {
+        println!(&quot;{:&gt;5.0} yd {:&gt;7.1} in {:&gt;6.1} in&quot;,
+            point.distance.value_in(DistanceUnit::Yard),
+            point.drop.value_in(DistanceUnit::Inch),
+            point.windage.value_in(DistanceUnit::Inch));
+    }
+    Ok(())
+}</code></pre>
+</div>
+<div id="tab2_2" style="display:none">
+  <pre class="example" id="example2_2"><a href="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_1&quot;);" onclick="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_1&quot;);" class="actiontab">Rust</a><a href="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_2&quot;);" onclick="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_2&quot;);" class="actiontab"><b>JavaScript</b></a><a href="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_3&quot;);" onclick="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_3&quot;);" class="actiontab">C</a><hr><code class="javascript">import { calculateTrajectory, calculateZero, measurementValue } from &quot;@nikolaygekht/ballistic-calculator&quot;;
+ 
+const ammunition = { weight: &quot;168gr&quot;, ballisticCoefficient: &quot;0.223G7&quot;, muzzleVelocity: &quot;2700ft/s&quot; };
+const rifle = { sight: { sightHeight: &quot;1.5in&quot; }, zero: { distance: &quot;100yd&quot; } };
+ 
+// 1. the zero
+const zero = calculateZero({ ammunition, rifle });
+ 
+// 2. the shot: spread the zero into it
+const trajectory = calculateTrajectory({
+    ammunition,
+    rifle,
+    shot: { ...zero, step: &quot;100yd&quot;, maximumDistance: &quot;1000yd&quot; },
+    wind: [{ velocity: &quot;10mph&quot;, direction: &quot;90°&quot; }],
+    options: { outputUnits: { distance: &quot;yd&quot;, drop: &quot;in&quot;, windage: &quot;in&quot; } },
+});
+ 
+for (const point of trajectory) {
+    console.log(
+        measurementValue(point.distance, &quot;yd&quot;).toFixed(0).padStart(5), &quot;yd&quot;,
+        measurementValue(point.drop, &quot;in&quot;).toFixed(1).padStart(7), &quot;in&quot;,
+        measurementValue(point.windage, &quot;in&quot;).toFixed(1).padStart(6), &quot;in&quot;);
+}</code></pre>
+</div>
+<div id="tab2_3" style="display:none">
+  <pre class="example" id="example2_3"><a href="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_1&quot;);" onclick="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_1&quot;);" class="actiontab">Rust</a><a href="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_2&quot;);" onclick="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_2&quot;);" class="actiontab">JavaScript</a><a href="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_3&quot;);" onclick="javascript: hidediv(&quot;tab2_1&quot;);hidediv(&quot;tab2_2&quot;);hidediv(&quot;tab2_3&quot;);showdiv(&quot;tab2_3&quot;);" class="actiontab"><b>C</b></a><hr><code class="c">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &quot;ballistic_calculator.h&quot;
+ 
+int main(void) {
+    const char *load =
+        &quot;\&quot;ammunition\&quot;:{\&quot;weight\&quot;:\&quot;168gr\&quot;,\&quot;ballisticCoefficient\&quot;:\&quot;0.223G7\&quot;,&quot;
+        &quot;\&quot;muzzleVelocity\&quot;:\&quot;2700ft/s\&quot;},&quot;
+        &quot;\&quot;rifle\&quot;:{\&quot;sight\&quot;:{\&quot;sightHeight\&quot;:\&quot;1.5in\&quot;},\&quot;zero\&quot;:{\&quot;distance\&quot;:\&quot;100yd\&quot;}}&quot;;
+    char input[2048];
+    char *zero = NULL, *trajectory = NULL;
+ 
+    /* 1. the zero: {&quot;zeroDropAdjustment&quot;:&quot;...rad&quot;} */
+    snprintf(input, sizeof input, &quot;{%s}&quot;, load);
+    BcStatus status = bc_calculate_zero(input, &amp;zero);
+    if (status != BC_STATUS_OK) {
+        fprintf(stderr, &quot;%s: %s\n&quot;, bc_status_code(status), zero);
+        bc_free_string(zero);
+        return 1;
+    }
+ 
+    /* 2. the shot is the zero object plus the rows wanted: drop its closing brace, append */
+    zero[strlen(zero) - 1] = 0;
+    snprintf(input, sizeof input,
+             &quot;{%s,\&quot;shot\&quot;:%s,\&quot;step\&quot;:\&quot;100yd\&quot;,\&quot;maximumDistance\&quot;:\&quot;1000yd\&quot;},&quot;
+             &quot;\&quot;wind\&quot;:[{\&quot;velocity\&quot;:\&quot;10mph\&quot;,\&quot;direction\&quot;:\&quot;90°\&quot;}],&quot;
+             &quot;\&quot;options\&quot;:{\&quot;outputUnits\&quot;:{\&quot;distance\&quot;:\&quot;yd\&quot;,\&quot;drop\&quot;:\&quot;in\&quot;,\&quot;windage\&quot;:\&quot;in\&quot;}}}&quot;,
+             load, zero);
+    bc_free_string(zero);
+    status = bc_calculate_trajectory(input, &amp;trajectory);
+    if (status != BC_STATUS_OK) {
+        fprintf(stderr, &quot;%s: %s\n&quot;, bc_status_code(status), trajectory);
+        bc_free_string(trajectory);
+        return 1;
+    }
+    /* a JSON array of rows: [{&quot;time&quot;:&quot;0s&quot;,&quot;distance&quot;:&quot;0yd&quot;,&quot;drop&quot;:&quot;-1.5in&quot;,...},...] */
+    printf(&quot;%s\n&quot;, trajectory);
+    bc_free_string(trajectory);
+    return 0;
+}</code></pre>
+</div><p>The JavaScript and C APIs take the same objects: the JSON the C functions take is the object
+the JavaScript functions take, written as JSON. The C program above builds its JSON as text;
+a real program uses a JSON library to build the inputs and read the results, as
+<code class="ctag">examples/c/trajectory.c</code> does with cJSON (see <a href="guide.samples.html">Samples</a>).</p>
+<p>The Rust and JavaScript programs print (drop and windage in inches; positive windage is to the
+left, see <a href="guide.conventions.html">Conventions</a>); the C program prints the rows as JSON:</p><pre class="example" id="example3"><code class="text">    0 yd    -1.5 in    0.0 in
+  100 yd    -0.0 in    0.8 in
+  200 yd    -4.1 in    3.2 in
+  300 yd   -14.7 in    7.6 in
+  400 yd   -33.2 in   14.1 in
+  500 yd   -60.8 in   22.9 in
+  600 yd   -99.5 in   34.6 in
+  700 yd  -151.7 in   49.5 in
+  800 yd  -220.3 in   68.2 in
+  900 yd  -309.3 in   91.3 in
+ 1000 yd  -423.6 in  119.2 in</code></pre><p></p>
+<h1>What next</h1><ul class="main">
+  <li><p><a href="guide.units.html">Measurements and units</a>: every value has a unit, and any unit of its kind is accepted.</p></li>
+  <li><p><a href="guide.inputs.html">The inputs</a>: everything the calculation takes into account.</p></li>
+  <li><p><a href="guide.samples.html">Samples</a>: complete programs for every part of the API.</p></li>
+</ul><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

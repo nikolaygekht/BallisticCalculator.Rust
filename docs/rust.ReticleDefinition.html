@@ -1,0 +1,114 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>ReticleDefinition</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>ReticleDefinition</b></code></h1>
+<h2>Brief</h2>
+<p>A reticle: graphic elements in a 2D space measured in angles.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::reticle::data::ReticleDefinition</code>. The reticle has a size (the field of
+view it covers) and a zero point (the point the scope is zeroed to, not necessarily the center).
+JSON (camelCase): <code class="ctag">{&quot;name&quot;:...,&quot;size&quot;:{&quot;x&quot;:...,&quot;y&quot;:...},&quot;zero&quot;:{...},&quot;elements&quot;:[...],&quot;bulletDropCompensator&quot;:[...]}</code>.</p><div id="open18" style="display:none">
+  <p>A reticle in code&nbsp;<a href="javascript: showdiv('close18'); hidediv('open18');" onclick="javascript: showdiv('close18'); hidediv('open18');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close18" style="display:inline">
+  <p>A reticle in code&nbsp;<a href="javascript: showdiv('open18'); hidediv('close18');" onclick="javascript: showdiv('open18'); hidediv('close18');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example18"><code class="rust">use ballistic_calculator::reticle::data::*;
+let moa = |x, y| ReticlePosition::from_values(x, y, AngularUnit::MOA);
+let mut reticle = ReticleDefinition::new(&quot;Cross&quot;, moa(40.0, 40.0));
+reticle.zero = Some(moa(20.0, 20.0));
+let mut line = ReticleLine::new(moa(-20.0, 0.0), moa(20.0, 0.0));
+line.line_width = Some(AngularUnit::MOA.new(0.1));
+reticle.elements.push(ReticleElement::Line(line));
+reticle.bullet_drop_compensator.push(ReticleBulletDropCompensatorPoint::new(
+    moa(0.0, -2.0), AngularUnit::MOA.new(2.0), AngularUnit::MOA.new(1.2)));</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>An empty reticle: no zero point (the center), no elements, no BDC points.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.name.html">name</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The name of the reticle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.size.html">size</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The size of the reticle: the width (x) and the height (y).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.zero.html">zero</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The position of the zero point from the top-left corner (x to the right, y downwards); None is the center.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.elements.html">elements</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The graphic elements, in drawing order.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.bullet_drop_compensator.html">bullet_drop_compensator</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The bullet drop compensator points.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.sort_bullet_drop_compensator.html">sort_bullet_drop_compensator</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Sorts the BDC points from the highest to the lowest.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.reticle.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

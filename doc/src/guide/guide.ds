@@ -1,0 +1,245 @@
+@group
+    @key=guide
+    @title=Guide
+    @ingroup=main
+    @brief=How to use the calculator: the concepts, the conventions, the files, the tools.
+    @sortarticles=no
+    @sortgroups=no
+
+    The articles of this section apply to all three APIs. Where the code differs, an example has a
+    tab for each language.
+
+    0 [link=guide.start]Getting started[/link]: a first trajectory in Rust, JavaScript and C.
+    0 [link=guide.units]Measurements and units[/link]: how values and units are written.
+    0 [link=guide.inputs]The inputs[/link]: ammunition, rifle, atmosphere, wind, options.
+    0 [link=guide.conventions]Conventions[/link]: signs, directions, defaults.
+    0 [link=guide.zeroing]Zeroing and the shot[/link]: from the zero to the trajectory.
+    0 [link=guide.output]The trajectory[/link]: what each row holds.
+    0 [link=guide.drag]Drag tables and ballistic coefficients[/link]: standard and custom drag.
+    0 [link=guide.files]Files[/link]: ammunition, drag table and reticle files of the C# application.
+    0 [link=guide.reticles]Reticles[/link]: the reticle model and the SVG drawing.
+    0 [link=guide.tools]Analysis tools[/link]: point-blank range, lead, twist, hit probability.
+    0 [link=guide.errors]Errors[/link]: the error codes of the three APIs.
+    0 [link=guide.samples]Samples[/link]: complete programs in each language.
+    0 [link=guide.differences]Differences from the C# library[/link]: what was changed on purpose.
+    0 [link=howwecalculate]How We Calculate[/link]: the mathematics.
+@end
+
+@article
+    @key=guide.start
+    @title=Getting started
+    @ingroup=guide
+    @brief=A first trajectory in Rust, JavaScript and C.
+
+    # Getting the library
+
+    * **Rust**: add the crates from their git repositories; see [link=rust.install]Adding the crate[/link].
+    * **JavaScript**: install the npm package from its `.tgz`; see [link=js.install]Installing and loading[/link].
+    * **C**: build the library with Cargo and link with it; see [link=c.build]Building and linking[/link].
+
+    # A first trajectory
+
+    The same calculation in each language: a .308 Win load (168 gr, ballistic coefficient 0.223
+    on the G7 table, 2700 ft/s) from a rifle with the sight 1.5 in above the bore, zeroed at
+    100 yd; a row every 100 yd to 1000 yd in a 10 mph crosswind from the right.
+
+    The calculation has two steps. The zero ([link=guide.zeroing]zeroing[/link]) finds the angle
+    of the barrel that puts the bullet on the line of sight at the zero distance; the trajectory
+    then uses that angle for the actual shot.
+
+    @example
+        @title=Zero and trajectory
+        @tabs=yes
+        @show=always
+
+        @tab
+            @title=Rust
+            @highlight=rust
+            !use ballistic_calculator::*;
+            !use gehtsoft_measurements::*;
+            !
+            !fn main() -> Result<(), ballistic_calculator::Error> {
+            !    let ammunition = Ammunition::new(
+            !        WeightUnit::Grain.new(168.0),
+            !        BallisticCoefficient::new(0.223, DragTableId::G7),
+            !        VelocityUnit::FeetPerSecond.new(2700.0),
+            !    );
+            !    let rifle = Rifle::new(
+            !        Sight::new(DistanceUnit::Inch.new(1.5)),
+            !        ZeroingParameters::new(DistanceUnit::Yard.new(100.0)),
+            !    );
+            !    let calculator = TrajectoryCalculator::default();
+            !
+            !    // 1. the zero
+            !    let zero = calculator.calculate_zero_parameters(
+            !        &amp;ammunition, None, &amp;rifle, &amp;rifle.zero, None, &amp;[], None, None)?;
+            !
+            !    // 2. the shot: every 100 yd to 1000 yd, zeroed
+            !    let mut shot = ShotParameters::new(DistanceUnit::Yard.new(100.0), DistanceUnit::Yard.new(1000.0));
+            !    shot.apply(&amp;zero);
+            !    let wind = [Wind::new(VelocityUnit::MilesPerHour.new(10.0), AngularUnit::Degree.new(90.0))];
+            !    let trajectory = calculator.calculate(&amp;ammunition, &amp;rifle, None, &amp;shot, &amp;wind, None)?;
+            !
+            !    for point in &amp;trajectory {
+            !        println!("{:>5.0} yd {:>7.1} in {:>6.1} in",
+            !            point.distance.value_in(DistanceUnit::Yard),
+            !            point.drop.value_in(DistanceUnit::Inch),
+            !            point.windage.value_in(DistanceUnit::Inch));
+            !    }
+            !    Ok(())
+            !}
+        @end
+
+        @tab
+            @title=JavaScript
+            @highlight=javascript
+            !import { calculateTrajectory, calculateZero, measurementValue } from "@nikolaygekht/ballistic-calculator";
+            !
+            !const ammunition = { weight: "168gr", ballisticCoefficient: "0.223G7", muzzleVelocity: "2700ft/s" };
+            !const rifle = { sight: { sightHeight: "1.5in" }, zero: { distance: "100yd" } };
+            !
+            !// 1. the zero
+            !const zero = calculateZero({ ammunition, rifle });
+            !
+            !// 2. the shot: spread the zero into it
+            !const trajectory = calculateTrajectory({
+            !    ammunition,
+            !    rifle,
+            !    shot: { ...zero, step: "100yd", maximumDistance: "1000yd" },
+            !    wind: [{ velocity: "10mph", direction: "90°" }],
+            !    options: { outputUnits: { distance: "yd", drop: "in", windage: "in" } },
+            !});
+            !
+            !for (const point of trajectory) {
+            !    console.log(
+            !        measurementValue(point.distance, "yd").toFixed(0).padStart(5), "yd",
+            !        measurementValue(point.drop, "in").toFixed(1).padStart(7), "in",
+            !        measurementValue(point.windage, "in").toFixed(1).padStart(6), "in");
+            !}
+        @end
+
+        @tab
+            @title=C
+            @highlight=c
+            !#include <stdio.h>
+            !#include <string.h>
+            !#include "ballistic_calculator.h"
+            !
+            !int main(void) {
+            !    const char *load =
+            !        "\"ammunition\":{\"weight\":\"168gr\",\"ballisticCoefficient\":\"0.223G7\","
+            !        "\"muzzleVelocity\":\"2700ft/s\"},"
+            !        "\"rifle\":{\"sight\":{\"sightHeight\":\"1.5in\"},\"zero\":{\"distance\":\"100yd\"}}";
+            !    char input[2048];
+            !    char *zero = NULL, *trajectory = NULL;
+            !
+            !    /* 1. the zero: {"zeroDropAdjustment":"...rad"} */
+            !    snprintf(input, sizeof input, "{%s}", load);
+            !    BcStatus status = bc_calculate_zero(input, &amp;zero);
+            !    if (status != BC_STATUS_OK) {
+            !        fprintf(stderr, "%s: %s\n", bc_status_code(status), zero);
+            !        bc_free_string(zero);
+            !        return 1;
+            !    }
+            !
+            !    /* 2. the shot is the zero object plus the rows wanted: drop its closing brace, append */
+            !    zero[strlen(zero) - 1] = 0;
+            !    snprintf(input, sizeof input,
+            !             "{%s,\"shot\":%s,\"step\":\"100yd\",\"maximumDistance\":\"1000yd\"},"
+            !             "\"wind\":[{\"velocity\":\"10mph\",\"direction\":\"90°\"}],"
+            !             "\"options\":{\"outputUnits\":{\"distance\":\"yd\",\"drop\":\"in\",\"windage\":\"in\"}}}",
+            !             load, zero);
+            !    bc_free_string(zero);
+            !    status = bc_calculate_trajectory(input, &amp;trajectory);
+            !    if (status != BC_STATUS_OK) {
+            !        fprintf(stderr, "%s: %s\n", bc_status_code(status), trajectory);
+            !        bc_free_string(trajectory);
+            !        return 1;
+            !    }
+            !    /* a JSON array of rows: [{"time":"0s","distance":"0yd","drop":"-1.5in",...},...] */
+            !    printf("%s\n", trajectory);
+            !    bc_free_string(trajectory);
+            !    return 0;
+            !}
+        @end
+    @end
+
+    The JavaScript and C APIs take the same objects: the JSON the C functions take is the object
+    the JavaScript functions take, written as JSON. The C program above builds its JSON as text;
+    a real program uses a JSON library to build the inputs and read the results, as
+    `examples/c/trajectory.c` does with cJSON (see [link=guide.samples]Samples[/link]).
+
+    The Rust and JavaScript programs print (drop and windage in inches; positive windage is to the
+    left, see [link=guide.conventions]Conventions[/link]); the C program prints the rows as JSON:
+
+    ```text
+        0 yd    -1.5 in    0.0 in
+      100 yd    -0.0 in    0.8 in
+      200 yd    -4.1 in    3.2 in
+      300 yd   -14.7 in    7.6 in
+      400 yd   -33.2 in   14.1 in
+      500 yd   -60.8 in   22.9 in
+      600 yd   -99.5 in   34.6 in
+      700 yd  -151.7 in   49.5 in
+      800 yd  -220.3 in   68.2 in
+      900 yd  -309.3 in   91.3 in
+     1000 yd  -423.6 in  119.2 in
+    ```
+
+    # What next
+
+    * [link=guide.units]Measurements and units[/link]: every value has a unit, and any unit of its kind is accepted.
+    * [link=guide.inputs]The inputs[/link]: everything the calculation takes into account.
+    * [link=guide.samples]Samples[/link]: complete programs for every part of the API.
+@end
+
+@article
+    @key=guide.samples
+    @title=Samples
+    @ingroup=guide
+    @brief=Six programs in each language, a TypeScript sample and a calculator page for the browser.
+
+    The repository has the same six samples in Rust, JavaScript and C. Together they use every
+    function of the JavaScript and C APIs and the main parts of the Rust API. Five of them print
+    exactly the same text and write byte-identical files in the three languages: the APIs are
+    one engine.
+
+    |!16%,Sample|44%,What it shows|40%,Files| >
+    |trajectory|Zeroing; a trajectory table with atmosphere, two wind zones, Coriolis, spin drift, output units, clicks.|`crates/ballistic-calculator/examples/trajectory.rs`, `examples/js/node/trajectory.mjs`, `examples/c/trajectory.c`|
+    |measurements|Units: convert, compute, parse and format, errors (Rust: also the JSON of the data model).|`.../measurements.rs`, `.../measurements.mjs`, `.../measurements.c`|
+    |ammunition|The `.ammo` and `.ammox` files: read, write, the caliber and bullet type dictionaries, a calculation with an entry.|`.../ammunition.rs`, `.../ammunition.mjs`, `.../ammunition.c`|
+    |drag_table|A custom drag table from a `.drg` file compared with a G7 coefficient; a table from Doppler radar readings saved as `.drg`.|`.../drag_table.rs`, `.../drag_table.mjs`, `.../drag_table.c`|
+    |tools|Ballistic coefficient conversion, barrel twist and stability, moving target lead, point-blank range, hit probability.|`.../tools.rs`, `.../tools.mjs`, `.../tools.c`|
+    |reticle|The Mil-Dot reticle as SVG with BDC labels and a target; a `.reticle` file; a reticle defined in code and saved.|`.../reticle.rs`, `.../reticle.mjs`, `.../reticle.c`|
+
+    Also: `examples/js/node/typescript.ts` (the TypeScript types: a wrong unit is a compile
+    error) and `examples/js/browser/index.html` (a calculator page: a form, an ammunition file
+    loaded from the disk, the trajectory table, the Mil-Dot reticle with the BDC labels of the
+    load). `examples/README.md` describes them all.
+
+    # Running them
+
+    From the root of the repository:
+
+    ```bash
+    # Rust
+    cargo run -p ballistic-calculator --example trajectory
+
+    # JavaScript (the package is built by js/build.sh)
+    cd examples/js &amp;&amp; npm install
+    node node/trajectory.mjs
+    node node/typescript.ts &amp;&amp; npx tsc -p .
+
+    # C
+    cargo build -p ballistic-calculator-ffi --release
+    make -C examples/c &amp;&amp; examples/c/build/trajectory
+    ```
+
+    The browser page must be opened from a web server, not as a file: browsers do not load
+    JavaScript modules and WebAssembly from a `file://` page. In `examples/js` run
+    `npm run serve` and open `http://127.0.0.1:8765/browser/`; `examples/js/browser/README.md`
+    explains it.
+
+    `examples/check.sh` builds and runs all of them and checks that the three languages print the
+    same text and write the same files.
+@end

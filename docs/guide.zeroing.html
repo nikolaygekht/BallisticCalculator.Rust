@@ -1,0 +1,78 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Zeroing and the shot</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Zeroing and the shot</h1>
+<h2>Brief</h2>
+<p>From the zero to the trajectory of a shot.</p>
+<h2>Details</h2><p></p>
+<h1>The zero</h1>
+<p>The zero calculation finds the angle between the line of sight and the bore at which the
+bullet crosses the line of sight at <code class="ctag">rifle.zero.distance</code> (offset by the zero offsets, if
+any). It uses the zero ammunition and atmosphere when the rifle has them, otherwise those of
+the calculation, and includes the spin drift, the Coriolis deflection, the wind and the
+aerodynamic jump when they are given. The result is <code class="ctag">zeroDropAdjustment</code> and, when there is a
+horizontal component, <code class="ctag">zeroWindageAdjustment</code>.</p><ul class="main">
+  <li><p>JavaScript: <a href="js.functions.calculateZero.html"><code>calculateZero</code></a> returns a
+<a href="js.ZeroResult.html"><code>ZeroResult</code></a>; spread it into the shot: <code class="ctag">{ ...zero, step, maximumDistance }</code>.</p></li>
+  <li><p>C: <a href="c.functions.bc_calculate_zero.html"><code>bc_calculate_zero</code></a>, the same JSON.</p></li>
+  <li><p>Rust: <a href="rust.TrajectoryCalculator.html"><code>TrajectoryCalculator</code></a><code class="ctag">::calculate_zero_parameters</code>
+returns a <a href="rust.ZeroCalculatedParameters.html"><code>ZeroCalculatedParameters</code></a>; apply it
+with <a href="rust.ShotParameters.html"><code>ShotParameters</code></a><code class="ctag">::apply</code>.</p></li>
+</ul><p>A shot without the zero adjustments is fired with the bore parallel to the line of sight: the
+trajectory is not zeroed. <code class="ctag">ZERO_RANGE_CANNOT_BE_REACHED</code> means no barrel angle puts the bullet
+on the line of sight at that distance (the zero is beyond the reach of the load).</p>
+<p></p>
+<h1>The shot</h1><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="28%"><p>Property</p></td>
+    <td class="thdr" width="72%"><p>Meaning</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">step</code>, <code class="ctag">maximumDistance</code></p></td>
+    <td class="tmain"><p>A row every <code class="ctag">step</code> from the muzzle to <code class="ctag">maximumDistance</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">zeroDropAdjustment</code>, <code class="ctag">zeroWindageAdjustment</code></p></td>
+    <td class="tmain"><p>The zero, from the zero calculation.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">shotDropAdjustment</code>, <code class="ctag">shotWindageAdjustment</code></p></td>
+    <td class="tmain"><p>Extra elevation and windage dialed for this shot (clicks), on top of the zero.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">shotAngle</code></p></td>
+    <td class="tmain"><p>The uphill (positive) or downhill angle of the shot.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">cantAngle</code></p></td>
+    <td class="tmain"><p>The cant of the rifle.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">barrelAzimuth</code>, <code class="ctag">latitude</code></p></td>
+    <td class="tmain"><p>Both together enable the Coriolis deflection.</p></td>
+  </tr>
+</table><p></p>
+<h1>Clicks</h1>
+<p>The angular adjustments of the rows are what to dial: with a 0.25 MOA click, a drop adjustment
+of -16.05 MOA at 600 yd is 64 clicks up. The trajectory sample prints the clicks for its load
+(<code class="ctag">examples/</code>, see <a href="guide.samples.html">Samples</a>).</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

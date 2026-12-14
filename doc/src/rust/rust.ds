@@ -1,0 +1,143 @@
+@group
+    @key=rust
+    @title=Rust API
+    @ingroup=main
+    @brief=The Rust crate ballistic-calculator: the engine with its typed API.
+    @sortarticles=no
+    @sortgroups=no
+    @sortclasses=no
+
+    The crate `ballistic-calculator` is the engine itself; the JavaScript and C APIs are built on
+    it. Its API is typed: the inputs are structs, every physical value is a
+    `Measurement` of the units crate `gehtsoft-measurements` (a value that keeps its unit), and
+    every operation that can fail returns `Result<_, Error>`.
+
+    * [link=rust.install]Adding the crate[/link]: the dependency, the features, the error type.
+    * [link=rust.measurements]Measurements in Rust[/link]: the units crate in short.
+
+    The modules:
+
+    |!25%,Module|75%,Content| >
+    |crate root|The calculation: [clink=rust.TrajectoryCalculator]TrajectoryCalculator[/clink], the data model ([clink=rust.Ammunition]Ammunition[/clink], [clink=rust.Rifle]Rifle[/clink], [clink=rust.Atmosphere]Atmosphere[/clink], [clink=rust.Wind]Wind[/clink], [clink=rust.ShotParameters]ShotParameters[/clink], ...), the results ([clink=rust.TrajectoryPoint]TrajectoryPoint[/clink]) and [clink=rust.Error]Error[/clink]. See [link=rust.calculation]Calculation[/link] and [link=rust.data]Data model[/link].|
+    |`drag`|Drag tables and ballistic coefficients: [clink=rust.BallisticCoefficient]BallisticCoefficient[/clink], [clink=rust.DragTableId]DragTableId[/clink], [clink=rust.DragTable]DragTable[/clink], [clink=rust.DrgDragTable]DrgDragTable[/clink] (re-exported at the crate root). See [link=rust.drag]Drag tables[/link].|
+    |`tools`|The analysis tools: ballistic coefficient conversion, barrel twist, moving target lead, point-blank range, hit probability, radar drag tables. See [link=rust.tools]Tools[/link].|
+    |`xml`|Ammunition (`.ammo`, `.ammox`) and reticle (`.reticle`) files: [clink=rust.xml]xml[/clink].|
+    |`dictionary`|The standard caliber and bullet type dictionaries: [clink=rust.AmmunitionCaliberDictionary]AmmunitionCaliberDictionary[/clink], [clink=rust.AmmunitionTypeDictionary]AmmunitionTypeDictionary[/clink].|
+    |`reticle`|Reticles: the model (`reticle::data`), the Mil-Dot reticle, drawing and SVG (`reticle::draw`). See [link=rust.reticle]Reticles[/link].|
+    |`time`|The .NET `TimeSpan` tick arithmetic of the time of flight and its JSON text form; rarely needed directly.|
+
+    The Rust samples are `crates/ballistic-calculator/examples/*.rs` of the repository
+    (`cargo run -p ballistic-calculator --example trajectory`); see [link=guide.samples]Samples[/link].
+    The complete list of items, with every method and trait implementation, is the rustdoc of the
+    crate (`cargo doc --open`); these pages describe the API that applications use.
+@end
+
+@article
+    @key=rust.install
+    @title=Adding the crate
+    @ingroup=rust
+    @brief=The Cargo dependency, the toolchain, the features and the error type.
+
+    Until the crates are published on crates.io, depend on the git repositories with a tag. The
+    calculator needs the units crate as well: the measurements in its API are of that crate.
+
+    ```toml
+    [dependencies]
+    ballistic-calculator = { git = "https://github.com/nikolaygekht/BallisticCalculator.Rust", tag = "v0.1.0" }
+    gehtsoft-measurements = { git = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust", tag = "v0.1.0" }
+    ```
+
+    The crates use the Rust 2024 edition and need Rust 1.100 or newer. They contain no `unsafe`
+    code.
+
+    **Features.** `gehtsoft-measurements` has the feature `serde` (on by default): a measurement
+    is serialized as its text, `"100yd"`. The data model of the calculator derives `Serialize`
+    and `Deserialize` with camelCase names, which is the JSON the JavaScript and C APIs exchange
+    as well (see [link=guide.files]Files[/link]).
+
+    **Errors.** Every operation that can fail returns `Result<_, Error>` with the crate's
+    [clink=rust.Error]Error[/clink]; bad input never panics. The measurements crate has its own
+    error type for parsing text (`gehtsoft_measurements::Error`).
+
+    **Threads.** [clink=rust.TrajectoryCalculator]TrajectoryCalculator[/clink] keeps no state
+    between calls (its methods take `&amp;self`), so one instance can be shared between threads.
+
+    **Documentation of every item.** `cargo doc --open` in a project that depends on the crate
+    shows the rustdoc: every type, method and trait implementation, with doctests.
+
+    @example
+        @title=A first trajectory
+        @highlight=rust
+        @show=yes
+        !use ballistic_calculator::*;
+        !use gehtsoft_measurements::*;
+        !
+        !let ammunition = Ammunition::new(
+        !    WeightUnit::Grain.new(168.0),
+        !    BallisticCoefficient::new(0.223, DragTableId::G7),
+        !    VelocityUnit::FeetPerSecond.new(2700.0),
+        !);
+        !let rifle = Rifle::new(
+        !    Sight::new(DistanceUnit::Inch.new(1.5)),
+        !    ZeroingParameters::new(DistanceUnit::Yard.new(100.0)),
+        !);
+        !let calculator = TrajectoryCalculator::default();
+        !let zero = calculator.calculate_zero_parameters(
+        !    &amp;ammunition, None, &amp;rifle, &amp;rifle.zero, None, &amp;[], None, None)?;
+        !let mut shot = ShotParameters::new(DistanceUnit::Yard.new(100.0), DistanceUnit::Yard.new(1000.0));
+        !shot.apply(&amp;zero);
+        !let trajectory = calculator.calculate(&amp;ammunition, &amp;rifle, None, &amp;shot, &amp;[], None)?;
+        !for point in &amp;trajectory {
+        !    println!("{:.0} yd: {:.1} in", point.distance.value_in(DistanceUnit::Yard),
+        !        point.drop.value_in(DistanceUnit::Inch));
+        !}
+    @end
+@end
+
+@article
+    @key=rust.measurements
+    @title=Measurements in Rust
+    @ingroup=rust
+    @brief=Values that keep their unit: the units crate gehtsoft-measurements in short.
+
+    Every physical value of the API is a `Measurement<U>` of the crate `gehtsoft-measurements`: a
+    number and a unit of the kind `U`. A measurement stays in the unit it was created in until it
+    is converted; the calculation converts internally as it needs.
+
+    The unit kinds are enums: `DistanceUnit`, `VelocityUnit`, `AngularUnit`, `WeightUnit`,
+    `EnergyUnit`, `PressureUnit`, `TemperatureUnit`, `TimeUnit`, `DensityUnit` and others. The
+    crate names the measurement types after them: `Distance`, `Velocity`, `Angle`, `Weight`,
+    `Energy`, `Pressure`, `Temperature`, `Time`, `Density`, ...
+
+    |!35%,Operation|65%,Code| >
+    |Create|`DistanceUnit::Yard.new(100.0)`, `Measurement::new(100.0, DistanceUnit::Yard)`|
+    |The number in a unit|`range.value_in(DistanceUnit::Meter)`, `91.44`|
+    |Convert|`range.to(DistanceUnit::Meter)`, a measurement in meters|
+    |Arithmetic|`a + b`, `a - b`, `a * 2.0`, `a / 2.0`, `a / b` (a number); units of one kind mix|
+    |Compare|`==`, `<`, `>` across units: `DistanceUnit::Yard.new(1.0) == DistanceUnit::Inch.new(36.0)`|
+    |Angles|`angle.sin()`, `angle.cos()`, `angle.tan()`, `Measurement::<AngularUnit>::atan(x)`|
+    |Text|`"100yd".parse::<Distance>()`, `Measurement::<DistanceUnit>::parse("1,000.5yd")`; `to_string()` writes the full-precision text, `"100yd"`|
+    |Formatting|`m.format(Format::Fixed(2))` (`709.36yd`), `Format::Number(2)` (`1,000.50yd`), `Format::DefaultAccuracy`, `Format::Full`|
+    |Unit names|`Measurement::<DistanceUnit>::unit_name(DistanceUnit::Yard)`, `parse_unit_name("yd")`, `unit_names()`|
+
+    The text form is the one the JavaScript and C APIs use; the unit names are listed in
+    [link=guide.units]Measurements and units[/link]. Comparison and equality are in the base unit
+    with the relative tolerance of the C# library, so `1yd == 36in`; `+` and `-` give a result in
+    the unit of the left operand.
+
+    @example
+        @title=Measurements
+        @highlight=rust
+        @show=yes
+        !use gehtsoft_measurements::{AngularUnit, Distance, DistanceUnit, Format};
+        !
+        !let range = DistanceUnit::Yard.new(600.0);
+        !println!("{}", range.to(DistanceUnit::Meter));                  // 548.64m
+        !let total: Distance = range + DistanceUnit::Meter.new(100.0);
+        !println!("{}", total.format(Format::Fixed(2)));                 // 709.36yd
+        !let click = AngularUnit::MOA.new(0.25);
+        !println!("{}", click.to(AngularUnit::MRad).format(Format::Fixed(4)));  // 0.0727mrad
+        !let parsed: Distance = "1,000.5yd".parse()?;
+        !assert_eq!(parsed.value_in(DistanceUnit::Yard), 1000.5);
+    @end
+@end

@@ -1,0 +1,196 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Reticles</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Reticles</h1>
+<h2>Brief</h2>
+<p>The reticle model, the Mil-Dot reticle, and drawing reticles as SVG.</p>
+<h2>Details</h2><p>The module <code class="ctag">ballistic_calculator::reticle</code>: <code class="ctag">reticle::data</code> is the model
+(<a href="rust.ReticleDefinition.html"><code>ReticleDefinition</code></a> and its elements), <code class="ctag">reticle::draw</code> draws a
+reticle with its bullet drop compensator (BDC) labels and targets on a canvas
+(<a href="rust.ReticleDrawController.html"><code>ReticleDrawController</code></a>), and
+<a href="rust.SvgCanvas.html"><code>SvgCanvas</code></a> renders it as an SVG document. <code class="ctag">.reticle</code> files:
+<a href="rust.xml.html"><code>xml</code></a>. See <a href="guide.reticles.html">Reticles</a>; the Rust sample is
+<code class="ctag">crates/ballistic-calculator/examples/reticle.rs</code>.</p>
+<p>All the coordinates of a reticle are angles relative to its zero point: X grows to the right,
+Y grows upwards.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Classes</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticleDefinition.html">ReticleDefinition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A reticle: graphic elements in a 2D space measured in angles.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticlePosition.html">ReticlePosition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A point (or a size) of a reticle in angular coordinates.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticleLine.html">ReticleLine</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A line of a reticle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticleCircle.html">ReticleCircle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A circle of a reticle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticleRectangle.html">ReticleRectangle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A rectangle of a reticle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticleText.html">ReticleText</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A text of a reticle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticlePath.html">ReticlePath</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A path of a reticle: moves, lines and arcs.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticleBulletDropCompensatorPoint.html">ReticleBulletDropCompensatorPoint</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A bullet drop compensator point: a mark labelled with the distance the trajectory crosses it at.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticleDrawController.html">ReticleDrawController</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Draws a reticle, its BDC labels and targets on a canvas.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.SvgCanvas.html">SvgCanvas</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A canvas that renders into an SVG document.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticleCanvas.html">ReticleCanvas</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A surface a reticle is drawn on.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticleCanvasPath.html">ReticleCanvasPath</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A path on a reticle canvas.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.CoordinateTranslator.html">CoordinateTranslator</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Translates reticle coordinates into canvas coordinates.</p>
+    </td>
+  </tr>
+</table>
+<p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Enumerations</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticleElement.html">ReticleElement</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A graphic element of a reticle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticlePathElement.html">ReticlePathElement</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A step of a reticle path.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ReticleLineStyle.html">ReticleLineStyle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The style of a line.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.TextAnchor.html">TextAnchor</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Which point of a text is at its position.</p>
+    </td>
+  </tr>
+</table>
+<p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.reticle.functions.html">reticle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The free functions and constants of the reticle modules.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

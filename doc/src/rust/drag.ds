@@ -1,0 +1,543 @@
+@group
+    @key=rust.drag
+    @title=Drag tables
+    @ingroup=rust
+    @brief=Ballistic coefficients, the standard drag tables and custom (.drg) tables.
+    @sortclasses=no
+
+    The module `ballistic_calculator::drag`; its types are re-exported at the crate root. A
+    [clink=rust.BallisticCoefficient]BallisticCoefficient[/clink] refers to a standard table by its
+    [clink=rust.DragTableId]DragTableId[/clink]; the custom table `GC` is a
+    [clink=rust.DragTable]DragTable[/clink] passed to the calculation, usually from a
+    [clink=rust.DrgDragTable]DrgDragTable[/clink]. See [link=guide.drag]Drag tables and ballistic
+    coefficients[/link].
+@end
+
+@class
+    @name=BallisticCoefficient
+    @key=rust.BallisticCoefficient
+    @ingroup=rust.drag
+    @brief=A ballistic coefficient: a value, the drag table it refers to, and what the value means.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::BallisticCoefficient` (`Copy`). The text form is the value followed by the
+    table name, with a leading `F` for a form factor: `"0.325G7"`, `"F1GC"`, `"0.132RA4"`. It
+    implements `FromStr` and `Display` (the full-precision text, so it reads back exactly); JSON is
+    the text form. Two coefficients are equal when the table and the value type are and the values
+    are closer than 1e-7.
+
+    The value type, `BallisticCoefficientValueType` (JSON `"coefficient"`, `"formFactor"`):
+
+    |!25%,Variant|75%,Meaning| >
+    |`Coefficient`|The usual BC: the bullet's sectional density relative to the reference bullet of the table.|
+    |`FormFactor`|The form factor: how the bullet behaves relative to the reference bullet. The bullet weight and diameter must be known to use it.|
+
+    @example
+        @title=Parsing and writing
+        @highlight=rust
+        @show=yes
+        !let bc: BallisticCoefficient = "0.325G7".parse()?;
+        !assert_eq!(bc, BallisticCoefficient::new(0.325, DragTableId::G7));
+        !assert_eq!(bc.to_string(), "0.325G7");
+        !let custom = BallisticCoefficient::form_factor(1.0, DragTableId::GC);
+        !assert_eq!(custom.to_string(), "F1GC");
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A coefficient (the usual BC).
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=new
+            @params=value: f64, table: DragTableId
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=form_factor
+        @key=form_factor
+        @scope=class
+        @visibility=public
+        @brief=A form factor.
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=form_factor
+            @params=value: f64, table: DragTableId
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=with_type
+        @key=with_type
+        @scope=class
+        @visibility=public
+        @brief=A value of the given type.
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=with_type
+            @params=value: f64, table: DragTableId, value_type: BallisticCoefficientValueType
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=parse
+        @key=parse
+        @scope=class
+        @visibility=public
+        @brief=Parses the text form: an optional F, a number, and the table name.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=parse
+            @params=text: &amp;str
+            @return=Result<Self, Error>
+        @end
+
+        Errors: `Error::InvalidBallisticCoefficient`. Same as `text.parse()`.
+    @end
+
+    @member
+        @type=method
+        @name=format_number
+        @key=format_number
+        @scope=instance
+        @visibility=public
+        @brief=The text form with the value formatted with a number of decimals: "0.766GS".
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=format_number
+            @params=&amp;self, decimals: usize
+            @return=String
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=value
+        @key=value
+        @scope=instance
+        @visibility=public
+        @brief=The value.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=value
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=table
+        @key=table
+        @scope=instance
+        @visibility=public
+        @brief=The drag table the value refers to.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=table
+            @return=[clink=rust.DragTableId]DragTableId[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=value_type
+        @key=value_type
+        @scope=instance
+        @visibility=public
+        @brief=What the value means.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=value_type
+            @return=BallisticCoefficientValueType
+        @end
+    @end
+@end
+
+@class
+    @name=DragTableId
+    @key=rust.DragTableId
+    @ingroup=rust.drag
+    @brief=The identifier of a drag table.
+    @type=enum
+    @sort=no
+
+    `ballistic_calculator::DragTableId` (`Copy`). `FromStr` and `Display` use the name (`"G7"`,
+    exact case); `DragTableId::ALL` lists every identifier and `name()` gives the name as a
+    `&amp;'static str`.
+
+    |!15%,Variant|85%,Reference projectile| >
+    |`G1`|Ingalls: flat base, 2 caliber nose ogive; the most common bullet type.|
+    |`G2`|Aberdeen J projectiles.|
+    |`G5`|Short 7.5° boat tail, 6.19 caliber long tangent ogive.|
+    |`G6`|Flat base, 6 caliber secant ogive.|
+    |`G7`|Long 7.5° boat tail, 10 caliber tangent ogive; low-drag long-range bullets.|
+    |`G8`|Flat base, 10 caliber secant ogive.|
+    |`GI`|GI.|
+    |`GS`|Sphere.|
+    |`GC`|A custom table, passed directly to the calculation.|
+    |`RA4`|Slugs, rimfire and airgun pellets.|
+@end
+
+@class
+    @name=DragTable
+    @key=rust.DragTable
+    @ingroup=rust.drag
+    @brief=A drag table: drag coefficients against Mach numbers.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::DragTable`: nodes in ascending Mach order, each with the quadratic
+    approximation of the drag coefficient used up to the next node. The standard tables are built
+    once and shared; a custom (`GC`) table is built from measured points
+    (`DragTablePoint { mach, drag_coefficient }`, `DragTablePoint::new(mach, drag_coefficient)`)
+    and passed to the calculation as its `drag_table` argument.
+
+    @member
+        @type=method
+        @name=standard
+        @key=standard
+        @scope=class
+        @visibility=public
+        @brief=The standard table.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=standard
+            @params=id: DragTableId
+            @return=Result<&amp;'static DragTable, Error>
+        @end
+
+        `GC` has no standard table: `Error::CustomDragTableRequired`.
+    @end
+
+    @member
+        @type=method
+        @name=custom
+        @key=custom
+        @scope=class
+        @visibility=public
+        @brief=A custom (GC) table from measured points, for example radar data.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=custom
+            @params=points: &amp;[DragTablePoint]
+            @return=Result<DragTable, Error>
+        @end
+
+        At least two points in strictly ascending Mach order; otherwise `Error::InvalidDragTable`.
+    @end
+
+    @member
+        @type=method
+        @name=id
+        @key=id
+        @scope=instance
+        @visibility=public
+        @brief=The identifier (GC for a custom table).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=id
+            @params=&amp;self
+            @return=DragTableId
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=nodes
+        @key=nodes
+        @scope=instance
+        @visibility=public
+        @brief=The nodes, in ascending Mach order.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=nodes
+            @params=&amp;self
+            @return=&amp;[DragTableNode]
+        @end
+
+        A node has `mach()`, `drag_coefficient()` (of its source point) and `calculate_drag(mach)` (its approximation).
+    @end
+
+    @member
+        @type=method
+        @name=len
+        @key=len
+        @scope=instance
+        @visibility=public
+        @brief=The number of nodes.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=len
+            @params=&amp;self
+            @return=usize
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=find
+        @key=find
+        @scope=instance
+        @visibility=public
+        @brief=The index of the node nearest to a Mach number.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=find
+            @params=&amp;self, mach: f64
+            @return=usize
+        @end
+    @end
+@end
+
+@class
+    @name=DrgDragTable
+    @key=rust.DrgDragTable
+    @ingroup=rust.drag
+    @brief=A custom drag table with the projectile it was measured for: a .drg file.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::DrgDragTable`. The table holds the projectile's **physical** drag
+    coefficients, so it is run with `ammunition.ammunition`, whose ballistic coefficient is the form
+    factor 1 of `GC` (`"F1GC"`). The `.drg` format has no muzzle velocity: a table read from a file
+    has a 500 m/s placeholder, set the real one before calculating.
+
+    The `.drg` format: a header line `CFM|BRL, name, weight (kg), diameter (m)[, length (m)[, source]]`,
+    then one `"<Cd> <Mach>"` line per point. Tables built from radar readings:
+    [clink=rust.tools.radar_drag_table_factory]radar_drag_table_factory[/clink].
+
+    @example
+        @title=Reading a .drg file and calculating with it
+        @highlight=rust
+        @show=yes
+        !let drg = DrgDragTable::parse(&amp;std::fs::read_to_string("sierra-168gr-smk.drg")?)?;
+        !let mut ammunition = drg.ammunition.ammunition.clone();
+        !ammunition.muzzle_velocity = VelocityUnit::FeetPerSecond.new(2650.0);
+        !let trajectory = calculator.calculate(&amp;ammunition, &amp;rifle, None, &amp;shot, &amp;[], Some(&amp;drg.table))?;
+    @end
+
+    @member
+        @type=method
+        @name=from_bc_curve
+        @key=from_bc_curve
+        @scope=class
+        @visibility=public
+        @brief=Builds a custom table by scaling a standard curve with a BC-vs-Mach profile.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=from_bc_curve
+            @params=entry: AmmunitionLibraryEntry, base_table: DragTableId, bc_curve: &amp;[BcAtMach]
+            @return=Result<Self, Error>
+        @end
+
+        The banded BCs a bullet maker publishes (a coefficient for each velocity band) become a
+        drag table: the base curve divided by the interpolated BC(M) (linear between the
+        knots, flat beyond the ends), scaled by the sectional density. The table holds the
+        projectile's physical drag coefficient, so the entry's weight and diameter are required;
+        its ballistic coefficient is replaced by the form factor 1 of `GC`. An empty source
+        becomes `"bc curve"`. Errors: `Error::InvalidArgument` (the base table is `GC`, no knots,
+        no weight or diameter). See [clink=rust.BcAtMach]BcAtMach[/clink] and
+        [link=howwecalculate.bc]The ballistic coefficient[/link]. The JavaScript and C APIs do not
+        have this function.
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A table from points and the projectile's data.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=points: &amp;[DragTablePoint], name: &amp;str, bullet_weight: Weight, bullet_diameter: Distance, bullet_length: Option<Distance>, source: Option<&amp;str>, muzzle_velocity: Option<Velocity>
+            @return=Result<Self, Error>
+        @end
+
+        At least two points in strictly ascending Mach order. The muzzle velocity defaults to 500 m/s (a placeholder), the source to "drg file".
+    @end
+
+    @member
+        @type=method
+        @name=parse
+        @key=parse
+        @scope=class
+        @visibility=public
+        @brief=Reads the text of a .drg file.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=parse
+            @params=text: &amp;str
+            @return=Result<Self, Error>
+        @end
+
+        A leading byte order mark is ignored; lines end with `\n` or `\r\n`. Errors: `Error::InvalidDrgFile`.
+    @end
+
+    @member
+        @type=method
+        @name=read
+        @key=read
+        @scope=class
+        @visibility=public
+        @brief=Reads a .drg file from a reader (UTF-8).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=read
+            @params=reader: impl std::io::Read
+            @return=Result<Self, Error>
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=to_drg_text
+        @key=to_drg_text
+        @scope=instance
+        @visibility=public
+        @brief=The text of the .drg file, as the C# library writes it.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to_drg_text
+            @params=&amp;self
+            @return=String
+        @end
+
+        The header `CFM,name,weight kg,diameter m,length m,source`, then one `"<Cd> <Mach>"` line per point; numbers in their shortest exact form (the curve reads back bit for bit); `\r\n` line ends.
+    @end
+
+    @member
+        @type=method
+        @name=write
+        @key=write
+        @scope=instance
+        @visibility=public
+        @brief=Writes the .drg file in ASCII, as the C# library saves it (non-ASCII characters become ?).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=write
+            @params=&amp;self, writer: impl std::io::Write
+            @return=std::io::Result<()>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=table
+        @key=table
+        @scope=instance
+        @visibility=public
+        @brief=The drag table (GC).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=table
+            @return=[clink=rust.DragTable]DragTable[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The projectile.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=ammunition
+            @return=[clink=rust.AmmunitionLibraryEntry]AmmunitionLibraryEntry[/clink]
+        @end
+    @end
+@end
+
+@class
+    @name=BcAtMach
+    @key=rust.BcAtMach
+    @ingroup=rust.drag
+    @brief=One knot of a BC-vs-Mach profile: the ballistic coefficient at a Mach number.
+    @type=struct
+    @sort=no
+
+    The input of [clink=rust.DrgDragTable.from_bc_curve]DrgDragTable::from_bc_curve[/clink]. The
+    knots may be given in any order; they are sorted by Mach.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=Creates a knot.
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=new
+            @params=mach: f64, bc: f64
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=mach
+        @key=mach
+        @scope=instance
+        @visibility=public
+        @brief=The Mach number.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=mach
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=bc
+        @key=bc
+        @scope=instance
+        @visibility=public
+        @brief=The ballistic coefficient (relative to the base table) at that Mach number.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=bc
+            @return=f64
+        @end
+    @end
+@end

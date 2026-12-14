@@ -1,0 +1,71 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>ConvertBallisticCoefficientInput</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>interface <b>ConvertBallisticCoefficientInput</b></code></h1>
+<h2>Brief</h2>
+<p>The input of convertBallisticCoefficient: give exactly one of referenceVelocity and referenceMach</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Properties</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ConvertBallisticCoefficientInput.ballisticCoefficient.html">ballisticCoefficient</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The coefficient to convert, e.g. &quot;0.325G7&quot; (a coefficient, not a form factor, of a standard table)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ConvertBallisticCoefficientInput.targetTable.html">targetTable</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The standard table to convert to, e.g. &quot;G1&quot;</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ConvertBallisticCoefficientInput.referenceVelocity.html">referenceVelocity</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The velocity the conversion is exact at (the drag curves differ in shape); its Mach number is taken in atmosphere</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ConvertBallisticCoefficientInput.referenceMach.html">referenceMach</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The Mach number the conversion is exact at, instead of referenceVelocity</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ConvertBallisticCoefficientInput.atmosphere.html">atmosphere</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The atmosphere of referenceVelocity; omitted: the engine default</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="js.types.tools.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

@@ -1,0 +1,87 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>The inputs</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>The inputs</h1>
+<h2>Brief</h2>
+<p>Ammunition, rifle, atmosphere, wind and the options of the calculation.</p>
+<h2>Details</h2><p>The calculation takes the ammunition, the rifle, the atmosphere, the winds and the shot. The
+names below are those of the JavaScript and C APIs (camelCase); in Rust the same fields are
+snake_case.</p>
+<p></p>
+<h1>Ammunition</h1><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="25%"><p>Property</p></td>
+    <td class="thdr" width="75%"><p>Meaning</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">weight</code></p></td>
+    <td class="tmain"><p>The bullet weight (<code class="ctag">&quot;168gr&quot;</code>).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">ballisticCoefficient</code></p></td>
+    <td class="tmain"><p>The ballistic coefficient with its drag table: <code class="ctag">&quot;0.223G7&quot;</code>, <code class="ctag">&quot;0.475G1&quot;</code>; <code class="ctag">&quot;F1GC&quot;</code> is a form factor of 1 on a custom table. See <a href="guide.drag.html">Drag tables</a>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">muzzleVelocity</code></p></td>
+    <td class="tmain"><p>The muzzle velocity (<code class="ctag">&quot;2700ft/s&quot;</code>). The trajectory velocities are reported in its unit unless an output unit is set.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">bulletDiameter</code>, <code class="ctag">bulletLength</code></p></td>
+    <td class="tmain"><p>Optional. Needed for the spin drift, the aerodynamic jump and the stability factor (together with the rifling), and for a form factor.</p></td>
+  </tr>
+</table><p></p>
+<h1>Rifle</h1><ul class="main">
+  <li><p><code class="ctag">sight</code>: <code class="ctag">sightHeight</code>, the height of the line of sight above the bore axis; optional
+<code class="ctag">verticalClick</code>, <code class="ctag">horizontalClick</code>, the click values of the scope.</p></li>
+  <li><p><code class="ctag">zero</code>: <code class="ctag">distance</code>, the zero distance; optional <code class="ctag">ammunition</code> and <code class="ctag">atmosphere</code> used for the
+zero only (when the rifle was zeroed with another load or in other weather);
+<code class="ctag">verticalOffset</code>, <code class="ctag">horizontalOffset</code> for a zero that is not on the point of aim.</p></li>
+  <li><p><code class="ctag">rifling</code> (optional): <code class="ctag">riflingStep</code>, the twist (<code class="ctag">&quot;10in&quot;</code> for 1:10), and <code class="ctag">direction</code>,
+<code class="ctag">&quot;left&quot;</code> or <code class="ctag">&quot;right&quot;</code>. With the bullet dimensions it enables the spin drift, the
+aerodynamic jump and the stability factor.</p></li>
+</ul><p></p>
+<h1>Atmosphere</h1>
+<p><code class="ctag">altitude</code>, <code class="ctag">pressure</code>, <code class="ctag">temperature</code>, <code class="ctag">humidity</code> (a fraction 0 to 1, not percent). The
+pressure is the <b>station</b> pressure, as measured at the altitude; with
+<code class="ctag">pressureAtSeaLevel: true</code> it is the pressure reduced to sea level, as weather reports give
+it. Omitted: the default atmosphere of the C# library (sea level, 29.95 inHg, 15 °C, 78 % humidity). The
+zero may have its own atmosphere (<code class="ctag">rifle.zero.atmosphere</code>).</p>
+<p></p>
+<h1>Wind</h1>
+<p>A list of winds: <code class="ctag">velocity</code>, <code class="ctag">direction</code> (the direction the wind blows <b>from</b>, see
+<a href="guide.conventions.html">Conventions</a>) and <code class="ctag">maximumRange</code>, the distance up to which the
+wind applies. The winds apply one after another and must be sorted by <code class="ctag">maximumRange</code>; the
+last one may have none (it applies to the rest of the trajectory).</p>
+<p></p>
+<h1>The shot</h1>
+<p><code class="ctag">step</code>, <code class="ctag">maximumDistance</code>, the zero adjustments and the optional shot angle, cant, barrel
+azimuth and latitude: see <a href="guide.zeroing.html">Zeroing and the shot</a>.</p>
+<p></p>
+<h1>Options</h1>
+<p><code class="ctag">options</code> (Rust: the fields of <a href="rust.TrajectoryCalculator.html"><code>TrajectoryCalculator</code></a>):</p><ul class="main">
+  <li><p><code class="ctag">integrator</code>: <code class="ctag">&quot;midpointRK2&quot;</code> (the default, second-order) or <code class="ctag">&quot;euler&quot;</code> (the original
+semi-implicit Euler scheme); see <a href="howwecalculate.integration.html">Integration modes</a>.</p></li>
+  <li><p><code class="ctag">maximumCalculationStepSize</code>: the largest integration step, default <code class="ctag">&quot;1m&quot;</code>.</p></li>
+  <li><p><code class="ctag">outputUnits</code> (JavaScript and C only): the units of the results; see
+<a href="guide.output.html">The trajectory</a>.</p></li>
+</ul><p>A custom drag table, when the coefficient refers to one (<code class="ctag">GC</code>), is passed as <code class="ctag">dragTable</code>.</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

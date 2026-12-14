@@ -1,0 +1,190 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>String and union types</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>String and union types</h1>
+<h2>Brief</h2>
+<p>The string types of the package: measurements, unit names, ballistic coefficients and enumerations.</p>
+<h2>Details</h2><p></p>
+<h2>Measurements</h2>
+<p>A measurement is a string: a number followed by a unit name, without a space: <code class="ctag">&quot;100yd&quot;</code>,
+<code class="ctag">&quot;2600ft/s&quot;</code>, <code class="ctag">&quot;68°F&quot;</code>, <code class="ctag">&quot;0.25moa&quot;</code>. The number follows the invariant .NET grammar: a sign,
+<code class="ctag">,</code> as a group separator, <code class="ctag">.</code> as the decimal point, an exponent (<code class="ctag">&quot;1,000.5yd&quot;</code>, <code class="ctag">&quot;1e3m&quot;</code>).</p>
+<p>For every kind of measurement the package declares two types: the unit names
+(<code class="ctag">DistanceUnitName = &quot;in&quot; | &quot;ft&quot; | &quot;yd&quot; | ...</code>) and the measurement, a template-literal
+type: <code class="ctag">DistanceString</code> is a number followed by a <code class="ctag">DistanceUnitName</code>. <code class="ctag">MeasurementString</code> and <code class="ctag">UnitName</code>
+are the unions of all kinds; <a href="js.functions.convertMeasurement.html"><code>convertMeasurement</code></a>
+and <a href="js.functions.measurementValue.html"><code>measurementValue</code></a> take them.</p>
+<p>The results are measurements in full precision (they read back as exactly the same value),
+in the units of <code class="ctag">options.outputUnits</code> or else in the engine's units.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="25%"><p>Measurement type</p></td>
+    <td class="thdr" width="25%"><p>Unit name type</p></td>
+    <td class="thdr" width="50%"><p>Some of the units (all: <a href="guide.units.html">Measurements and units</a>)</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">DistanceString</code></p></td>
+    <td class="tmain"><p><code class="ctag">DistanceUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">in</code> or <code class="ctag">&quot;</code>, <code class="ctag">ft</code>, <code class="ctag">yd</code>, <code class="ctag">mi</code>, <code class="ctag">mm</code>, <code class="ctag">cm</code>, <code class="ctag">m</code>, <code class="ctag">km</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">VelocityString</code></p></td>
+    <td class="tmain"><p><code class="ctag">VelocityUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">ft/s</code> or <code class="ctag">fps</code>, <code class="ctag">m/s</code> or <code class="ctag">mps</code>, <code class="ctag">km/h</code>, <code class="ctag">mph</code>, <code class="ctag">kt</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">AngleString</code></p></td>
+    <td class="tmain"><p><code class="ctag">AngleUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">rad</code>, <code class="ctag">°</code> or <code class="ctag">deg</code>, <code class="ctag">moa</code>, <code class="ctag">mrad</code>, <code class="ctag">mil</code> (NATO, 6400 per turn), <code class="ctag">ths</code>, <code class="ctag">in/100yd</code>, <code class="ctag">cm/100m</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">WeightString</code></p></td>
+    <td class="tmain"><p><code class="ctag">WeightUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">gr</code>, <code class="ctag">g</code>, <code class="ctag">kg</code>, <code class="ctag">oz</code>, <code class="ctag">lb</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">EnergyString</code></p></td>
+    <td class="tmain"><p><code class="ctag">EnergyUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">ft·lb</code> or <code class="ctag">ft-lb</code>, <code class="ctag">J</code>, <code class="ctag">kJ</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">PressureString</code></p></td>
+    <td class="tmain"><p><code class="ctag">PressureUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">inHg</code>, <code class="ctag">mmHg</code>, <code class="ctag">hPa</code>, <code class="ctag">mbar</code>, <code class="ctag">kPa</code>, <code class="ctag">atm</code>, <code class="ctag">psi</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">TemperatureString</code></p></td>
+    <td class="tmain"><p><code class="ctag">TemperatureUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">°F</code> or <code class="ctag">F</code>, <code class="ctag">°C</code> or <code class="ctag">C</code>, <code class="ctag">°K</code> or <code class="ctag">K</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">TimeString</code></p></td>
+    <td class="tmain"><p><code class="ctag">TimeUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">ns</code>, <code class="ctag">µs</code> or <code class="ctag">us</code>, <code class="ctag">ms</code>, <code class="ctag">s</code>, <code class="ctag">min</code>, <code class="ctag">h</code>, <code class="ctag">d</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">AccelerationString</code></p></td>
+    <td class="tmain"><p><code class="ctag">AccelerationUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">m/s²</code> or <code class="ctag">m/s2</code>, <code class="ctag">ft/s²</code> or <code class="ctag">ft/s2</code>, <code class="ctag">g0</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">AreaString</code></p></td>
+    <td class="tmain"><p><code class="ctag">AreaUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">mm²</code>, <code class="ctag">cm²</code>, <code class="ctag">m²</code>, <code class="ctag">in²</code>, <code class="ctag">ft²</code>, <code class="ctag">ha</code>, <code class="ctag">ac</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">DensityString</code></p></td>
+    <td class="tmain"><p><code class="ctag">DensityUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">kg/m³</code>, <code class="ctag">g/cm³</code>, <code class="ctag">lb/ft³</code>, <code class="ctag">gr/in³</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">ForceString</code></p></td>
+    <td class="tmain"><p><code class="ctag">ForceUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">N</code>, <code class="ctag">kp</code>, <code class="ctag">lbf</code>, <code class="ctag">dyn</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">GasConsumptionString</code></p></td>
+    <td class="tmain"><p><code class="ctag">GasConsumptionUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">l/100km</code>, <code class="ctag">mpg</code>, <code class="ctag">km/l</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">PowerString</code></p></td>
+    <td class="tmain"><p><code class="ctag">PowerUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">w</code>, <code class="ctag">kw</code>, <code class="ctag">hp</code>, <code class="ctag">ps</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">RotationalSpeedString</code></p></td>
+    <td class="tmain"><p><code class="ctag">RotationalSpeedUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">rad/s</code>, <code class="ctag">rpm</code>, <code class="ctag">Hz</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">SolidAngleString</code></p></td>
+    <td class="tmain"><p><code class="ctag">SolidAngleUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">sr</code>, <code class="ctag">deg2</code>, <code class="ctag">moa2</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">TorqueString</code></p></td>
+    <td class="tmain"><p><code class="ctag">TorqueUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">N·m</code> or <code class="ctag">N-m</code>, <code class="ctag">ft·lbf</code> or <code class="ctag">ft-lbf</code>, <code class="ctag">in·lbf</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">VolumeString</code></p></td>
+    <td class="tmain"><p><code class="ctag">VolumeUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">ml</code>, <code class="ctag">l</code>, <code class="ctag">m³</code>, <code class="ctag">in³</code>, <code class="ctag">gal</code>, <code class="ctag">cc</code></p></td>
+  </tr>
+</table><p></p>
+<h2>Ballistic coefficients and drag tables</h2><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="25%"><p>Type</p></td>
+    <td class="thdr" width="75%"><p>Values</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">DragTableName</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;G1&quot;</code>, <code class="ctag">&quot;G2&quot;</code>, <code class="ctag">&quot;G5&quot;</code>, <code class="ctag">&quot;G6&quot;</code>, <code class="ctag">&quot;G7&quot;</code>, <code class="ctag">&quot;G8&quot;</code>, <code class="ctag">&quot;GI&quot;</code>, <code class="ctag">&quot;GS&quot;</code>, <code class="ctag">&quot;RA4&quot;</code>: the standard drag tables; <code class="ctag">&quot;GC&quot;</code>: a custom table passed as <code class="ctag">dragTable</code>. See <a href="guide.drag.html">Drag tables and ballistic coefficients</a>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BallisticCoefficientString</code></p></td>
+    <td class="tmain"><p>A coefficient and its table: <code class="ctag">&quot;0.325G7&quot;</code>, <code class="ctag">&quot;0.475G1&quot;</code>; with the prefix <code class="ctag">F</code> a form factor instead of a coefficient: <code class="ctag">&quot;F1GC&quot;</code> (the custom table is the bullet's own drag), <code class="ctag">&quot;F0.98G7&quot;</code>.</p></td>
+  </tr>
+</table><p></p>
+<h2>Enumerations</h2><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="25%"><p>Type</p></td>
+    <td class="thdr" width="75%"><p>Values</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">TwistDirection</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;left&quot;</code>, <code class="ctag">&quot;right&quot;</code>: the direction of the rifling twist.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Integrator</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;euler&quot;</code>, <code class="ctag">&quot;midpointRK2&quot;</code>: the integration scheme of the calculator (<a href="js.CalculatorOptions.html"><code>CalculatorOptions</code></a>).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">PointBlankAim</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;center&quot;</code> (the line of sight goes through the center of the vital zone), <code class="ctag">&quot;bottom&quot;</code> (it rests at the bottom of the zone).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">AmmunitionCaliberType</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;pistol&quot;</code>, <code class="ctag">&quot;rifle&quot;</code>, <code class="ctag">&quot;shotgun&quot;</code>, <code class="ctag">&quot;cannon&quot;</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">ReticleLineStyle</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;solid&quot;</code>, <code class="ctag">&quot;dashed&quot;</code>, <code class="ctag">&quot;dotted&quot;</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">TextAnchor</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;left&quot;</code>, <code class="ctag">&quot;right&quot;</code>, <code class="ctag">&quot;center&quot;</code>: where the position of a reticle text is.</p></td>
+  </tr>
+</table><p></p>
+<h2>Reticle elements</h2>
+<p><code class="ctag">ReticleElement</code> is a union tagged by <code class="ctag">type</code>: <code class="ctag">{ type: &quot;line&quot; }</code> and the properties of
+<a href="js.ReticleLine.html"><code>ReticleLine</code></a>, <code class="ctag">&quot;circle&quot;</code> and
+<a href="js.ReticleCircle.html"><code>ReticleCircle</code></a>, <code class="ctag">&quot;rectangle&quot;</code> and
+<a href="js.ReticleRectangle.html"><code>ReticleRectangle</code></a>, <code class="ctag">&quot;text&quot;</code> and
+<a href="js.ReticleText.html"><code>ReticleText</code></a>, <code class="ctag">&quot;path&quot;</code> and
+<a href="js.ReticlePath.html"><code>ReticlePath</code></a>.</p>
+<p><code class="ctag">ReticlePathElement</code> is a step of a path: <code class="ctag">{ type: &quot;moveTo&quot;, position }</code>,
+<code class="ctag">{ type: &quot;lineTo&quot;, position }</code> or
+<code class="ctag">{ type: &quot;arc&quot;, position, radius, clockwise, majorArc }</code> (an arc to <code class="ctag">position</code> like the SVG
+<code class="ctag">A</code> command: <code class="ctag">radius</code> is an <code class="ctag">AngleString</code>, <code class="ctag">clockwise</code> and <code class="ctag">majorArc</code> are booleans).
+<code class="ctag">position</code> is a <a href="js.ReticlePosition.html"><code>ReticlePosition</code></a>.</p><p>
+  <center><a href="js.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

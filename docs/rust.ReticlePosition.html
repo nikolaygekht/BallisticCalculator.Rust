@@ -1,0 +1,69 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>ReticlePosition</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>ReticlePosition</b></code></h1>
+<h2>Brief</h2>
+<p>A point (or a size) of a reticle in angular coordinates.</p>
+<h2>Details</h2><p><code class="ctag">reticle::data::ReticlePosition</code> (<code class="ctag">Copy</code>). X grows to the right of the zero point, Y upwards. JSON: <code class="ctag">{&quot;x&quot;:&quot;1mil&quot;,&quot;y&quot;:&quot;-2mil&quot;}</code>.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticlePosition.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A position from two measurements.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticlePosition.from_values.html">from_values</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A position from two values in one unit.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticlePosition.x.html">x</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The horizontal coordinate; positive is to the right of the zero point.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticlePosition.y.html">y</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The vertical coordinate; positive is above the zero point.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.reticle.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

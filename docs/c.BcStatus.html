@@ -1,0 +1,150 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>BcStatus</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>enum <b>BcStatus</b></code></h1>
+<h2>Brief</h2>
+<p>The result of a C function: 0 or an error code.</p>
+<h2>Details</h2><p><code class="ctag">typedef int32_t BcStatus;</code> with the <code class="ctag">BC_STATUS_</code> constants. The numbers are stable: new
+codes may be added, existing ones never change. The codes are those of the JavaScript errors;
+see <a href="guide.errors.html">Errors</a> for when each one occurs.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="20%"><p>Constant</p></td>
+    <td class="thdr" width="5%"><p>Value</p></td>
+    <td class="thdr" width="20%"><p>Code (JavaScript)</p></td>
+    <td class="thdr" width="55%"><p>Meaning</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_OK</code></p></td>
+    <td class="tmain"><p>0</p></td>
+    <td class="tmain"><p>-</p></td>
+    <td class="tmain"><p>Success.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_INPUT</code></p></td>
+    <td class="tmain"><p>1</p></td>
+    <td class="tmain"><p><code class="ctag">INVALID_INPUT</code></p></td>
+    <td class="tmain"><p>An argument is not of the declared shape: <code class="ctag">NULL</code>, not UTF-8, not valid JSON, a missing property, a wrong type, a bad enumeration value.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_MEASUREMENT</code></p></td>
+    <td class="tmain"><p>2</p></td>
+    <td class="tmain"><p><code class="ctag">INVALID_MEASUREMENT</code></p></td>
+    <td class="tmain"><p>A measurement string cannot be read as a measurement of the required kind.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_UNKNOWN_UNIT</code></p></td>
+    <td class="tmain"><p>3</p></td>
+    <td class="tmain"><p><code class="ctag">UNKNOWN_UNIT</code></p></td>
+    <td class="tmain"><p>A unit name is not a unit of the required kind.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_FORMAT</code></p></td>
+    <td class="tmain"><p>4</p></td>
+    <td class="tmain"><p><code class="ctag">INVALID_FORMAT</code></p></td>
+    <td class="tmain"><p>A format specification is not valid.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_BALLISTIC_COEFFICIENT</code></p></td>
+    <td class="tmain"><p>5</p></td>
+    <td class="tmain"><p><code class="ctag">INVALID_BALLISTIC_COEFFICIENT</code></p></td>
+    <td class="tmain"><p>A ballistic coefficient text such as <code class="ctag">0.325G7</code> cannot be read.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_UNKNOWN_DRAG_TABLE</code></p></td>
+    <td class="tmain"><p>6</p></td>
+    <td class="tmain"><p><code class="ctag">UNKNOWN_DRAG_TABLE</code></p></td>
+    <td class="tmain"><p>The drag table name is unknown.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_CUSTOM_DRAG_TABLE_REQUIRED</code></p></td>
+    <td class="tmain"><p>7</p></td>
+    <td class="tmain"><p><code class="ctag">CUSTOM_DRAG_TABLE_REQUIRED</code></p></td>
+    <td class="tmain"><p>A <code class="ctag">GC</code> coefficient without a <code class="ctag">dragTable</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_DRAG_TABLE</code></p></td>
+    <td class="tmain"><p>8</p></td>
+    <td class="tmain"><p><code class="ctag">INVALID_DRAG_TABLE</code></p></td>
+    <td class="tmain"><p>A drag table with fewer than 2 points or Mach numbers not strictly ascending.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_DRG_FILE</code></p></td>
+    <td class="tmain"><p>9</p></td>
+    <td class="tmain"><p><code class="ctag">INVALID_DRG_FILE</code></p></td>
+    <td class="tmain"><p>The text of a <code class="ctag">.drg</code> file cannot be read.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_ARGUMENT</code></p></td>
+    <td class="tmain"><p>10</p></td>
+    <td class="tmain"><p><code class="ctag">INVALID_ARGUMENT</code></p></td>
+    <td class="tmain"><p>An unusable argument: a form factor without the bullet diameter, a zero step, a non-positive target size, ...</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_UNUSABLE_BALLISTIC_COEFFICIENT</code></p></td>
+    <td class="tmain"><p>11</p></td>
+    <td class="tmain"><p><code class="ctag">UNUSABLE_BALLISTIC_COEFFICIENT</code></p></td>
+    <td class="tmain"><p>The ballistic coefficient is not a positive finite number.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_TRAJECTORY_CANNOT_BE_CALCULATED</code></p></td>
+    <td class="tmain"><p>12</p></td>
+    <td class="tmain"><p><code class="ctag">TRAJECTORY_CANNOT_BE_CALCULATED</code></p></td>
+    <td class="tmain"><p>The calculation cannot go on: a step does not move the bullet downrange, or the velocity is no longer finite.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_ZERO_RANGE_CANNOT_BE_REACHED</code></p></td>
+    <td class="tmain"><p>13</p></td>
+    <td class="tmain"><p><code class="ctag">ZERO_RANGE_CANNOT_BE_REACHED</code></p></td>
+    <td class="tmain"><p>The rifle cannot be zeroed at the zero distance.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_NO_SOLUTION</code></p></td>
+    <td class="tmain"><p>14</p></td>
+    <td class="tmain"><p><code class="ctag">NO_SOLUTION</code></p></td>
+    <td class="tmain"><p>The input is valid but has no answer: the trajectory never enters or never leaves the point-blank corridor.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_XML</code></p></td>
+    <td class="tmain"><p>15</p></td>
+    <td class="tmain"><p><code class="ctag">INVALID_XML</code></p></td>
+    <td class="tmain"><p>An ammunition or reticle file that is not well-formed XML or not of the expected kind.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_DATA</code></p></td>
+    <td class="tmain"><p>16</p></td>
+    <td class="tmain"><p><code class="ctag">INVALID_DATA</code></p></td>
+    <td class="tmain"><p>An invalid line of a data list (the built-in dictionaries never fail).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_ERROR</code></p></td>
+    <td class="tmain"><p>98</p></td>
+    <td class="tmain"><p><code class="ctag">ERROR</code></p></td>
+    <td class="tmain"><p>Another error (a code of a later version of the engine).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INTERNAL</code></p></td>
+    <td class="tmain"><p>99</p></td>
+    <td class="tmain"><p><code class="ctag">INTERNAL</code></p></td>
+    <td class="tmain"><p>A bug in the library; a caught panic is reported as this code.</p></td>
+  </tr>
+</table><p>
+  <center><a href="c.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

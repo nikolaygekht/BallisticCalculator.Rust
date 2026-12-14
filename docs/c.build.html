@@ -1,0 +1,41 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Building and linking</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Building and linking</h1>
+<h2>Brief</h2>
+<p>How to build the C library and link a program with it.</p>
+<h2>Details</h2><p>The library is built from the repository with Cargo (Rust 1.100 or newer):</p><pre class="example" id="example32"><code class="bash">cargo build -p ballistic-calculator-ffi --release
+# target/release/libballistic_calculator_ffi.so  (shared)
+# target/release/libballistic_calculator_ffi.a   (static)</code></pre><p>Build it with <code class="ctag">-p ballistic-calculator-ffi</code>, not as part of the whole workspace: a workspace
+build also turns on the JavaScript side of the facade crate it is built on, and the library
+would then carry an unused WebAssembly runtime and export its symbols.</p>
+<p>The header is <code class="ctag">crates/ballistic-calculator-ffi/include/ballistic_calculator.h</code>. It is
+plain C (C99 or newer) and compiles as C++ as well (<code class="ctag">extern &quot;C&quot;</code>).</p>
+<p>Linking with the shared library (the program finds the library through its <code class="ctag">rpath</code>):</p><pre class="example" id="example33"><code class="bash">gcc app.c -I crates/ballistic-calculator-ffi/include \
+    -L target/release -lballistic_calculator_ffi -Wl,-rpath,target/release -lm</code></pre><p>Linking with the static library (the system libraries are those that
+<code class="ctag">cargo rustc -p ballistic-calculator-ffi --release --lib --crate-type staticlib -- --print native-static-libs</code>
+lists for the target):</p><pre class="example" id="example34"><code class="bash">gcc app.c -I crates/ballistic-calculator-ffi/include \
+    target/release/libballistic_calculator_ffi.a -lgcc_s -lutil -lrt -lpthread -lm -ldl -lc</code></pre><p>The library exports only the 25 <code class="ctag">bc_</code> functions.</p>
+<p>The C API exchanges JSON text, so a program needs some JSON library to build its inputs and
+read the results. The samples use <a href="https://github.com/DaveGamble/cJSON" target="_blank">cJSON</a>
+(a copy is in <code class="ctag">examples/c/third_party/cjson/</code>); any other works as well.</p><p>
+  <center><a href="c.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

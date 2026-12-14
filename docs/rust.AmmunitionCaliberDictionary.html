@@ -1,0 +1,106 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>AmmunitionCaliberDictionary</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>AmmunitionCaliberDictionary</b></code></h1>
+<h2>Brief</h2>
+<p>The calibers: type, group, bullet diameter and names.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::dictionary::AmmunitionCaliberDictionary</code>. A caliber name is the value of
+<a href="rust.AmmunitionLibraryEntry.caliber.html"><code>AmmunitionLibraryEntry::caliber</code></a>.
+<code class="ctag">standard()</code> is a shared copy of the default list (the C# <code class="ctag">Calibers.csv</code>,
+<code class="ctag">dictionary::DEFAULT_CALIBERS_CSV</code>); <code class="ctag">create()</code> returns a new, modifiable one. It also has
+<code class="ctag">len</code>, <code class="ctag">is_empty</code>, <code class="ctag">get</code>, <code class="ctag">as_slice</code>, <code class="ctag">iter</code>, <code class="ctag">add</code>, <code class="ctag">remove_at</code> and indexing.</p><div id="open16" style="display:none">
+  <p>Looking a caliber up&nbsp;<a href="javascript: showdiv('close16'); hidediv('open16');" onclick="javascript: showdiv('close16'); hidediv('open16');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close16" style="display:inline">
+  <p>Looking a caliber up&nbsp;<a href="javascript: showdiv('open16'); hidediv('close16');" onclick="javascript: showdiv('open16'); hidediv('close16');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example16"><code class="rust">use ballistic_calculator::dictionary::AmmunitionCaliberDictionary;
+if let Some(c) = AmmunitionCaliberDictionary::standard().find(|c| c.is(&quot;7.62x51mm NATO&quot;)) {
+    println!(&quot;{} {}&quot;, c.name, c.bullet_diameter);
+}</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionCaliberDictionary.standard.html">standard</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The shared default dictionary, built on the first use.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionCaliberDictionary.create.html">create</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A new dictionary filled with the default calibers.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionCaliberDictionary.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>An empty dictionary.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionCaliberDictionary.from_text.html">from_text</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A new dictionary filled from a text in the format of read_text.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionCaliberDictionary.read_text.html">read_text</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads calibers from a semicolon-separated text and appends them.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionCaliberDictionary.find.html">find</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The first caliber that matches the predicate.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionCaliberDictionary.index_of.html">index_of</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The index of the first caliber that matches the predicate.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.files.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

@@ -1,0 +1,59 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>calculateTrajectory</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>Function <b>calculateTrajectory</b></code></h1><h2>Brief</h2>
+<p>Calculates a trajectory.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>TypeScript</td>
+  </tr>
+  <tr>
+    <td><code>export function <b>calculateTrajectory</b>(input: <a href="js.TrajectoryInput.html">TrajectoryInput</a>): <a href="js.TrajectoryPoint.html">TrajectoryPoint</a>[]</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Parameters</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>input</code></td>
+    <td class="tmain" width="69%"><p>The ammunition, the rifle, the shot (with the zero of
+<a href="js.functions.calculateZero.html"><code>calculateZero</code></a> spread in), and optionally the
+atmosphere, the winds, a custom drag table and the calculator options (the output
+units among them).</p></td>
+  </tr>
+</table><p><b>Returns</b></p><p>The rows every <code class="ctag">shot.step</code> from the muzzle up to <code class="ctag">shot.maximumDistance</code>: fewer when
+the bullet slows below 50 ft/s or drops below 10000 ft first. See
+<a href="guide.output.html">The trajectory</a>.</p><h2>Details</h2><p>The barrel is not zeroed automatically: pass the
+<a href="js.functions.calculateZero.html"><code>calculateZero</code></a> result in <code class="ctag">shot</code>. Without
+<code class="ctag">options.outputUnits</code> the measurements are in the engine's units (meters, the muzzle
+velocity's unit, joules, radians, pounds, seconds).</p>
+<p>Throws an <code class="ctag">Error</code> with a <code class="ctag">code</code>, like <a href="js.functions.calculateZero.html"><code>calculateZero</code></a>.</p>
+<p>C: <a href="c.functions.bc_calculate_trajectory.html"><code>bc_calculate_trajectory</code></a>.</p><p>
+  <center><a href="js.functions.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('js.functions');</script></body></html>

@@ -1,0 +1,98 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>AmmunitionLibraryEntry</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>AmmunitionLibraryEntry</b></code></h1>
+<h2>Brief</h2>
+<p>An entry of an ammunition library: ammunition plus descriptive data.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::AmmunitionLibraryEntry</code>: the content of an ammunition file
+(<a href="rust.xml.read_ammunition.html"><code>xml::read_ammunition</code></a>,
+<a href="rust.xml.write_ammunition.html"><code>xml::write_ammunition</code></a>) and the projectile of a
+<a href="rust.DrgDragTable.html"><code>DrgDragTable</code></a>. The <code class="ctag">caliber</code> is a name of the
+<a href="rust.AmmunitionCaliberDictionary.html"><code>caliber dictionary</code></a>, the <code class="ctag">ammunition_type</code> an
+abbreviation of the <a href="rust.AmmunitionTypeDictionary.html"><code>type dictionary</code></a>.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionLibraryEntry.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>An entry with all its data.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionLibraryEntry.ammunition.html">ammunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The ammunition.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionLibraryEntry.name.html">name</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The name.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionLibraryEntry.source.html">source</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Where the data comes from.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionLibraryEntry.caliber.html">caliber</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The caliber.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionLibraryEntry.ammunition_type.html">ammunition_type</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The ammunition (bullet) type.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AmmunitionLibraryEntry.barrel_length.html">barrel_length</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The barrel length the data was measured with.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.data.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

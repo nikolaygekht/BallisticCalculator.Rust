@@ -1,0 +1,81 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Error</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>enum <b>Error</b></code></h1>
+<h2>Brief</h2>
+<p>The error of every fallible operation of the crate.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::Error</code> (<code class="ctag">thiserror</code>, <code class="ctag">#[non_exhaustive]</code>). Each variant has its own
+code in the JavaScript and C APIs; see <a href="guide.errors.html">Errors</a>.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="30%"><p>Variant</p></td>
+    <td class="thdr" width="70%"><p>When</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">InvalidBallisticCoefficient(String)</code></p></td>
+    <td class="tmain"><p>The text is not a ballistic coefficient such as <code class="ctag">&quot;0.325G7&quot;</code> or <code class="ctag">&quot;F1GC&quot;</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">UnknownDragTable(String)</code></p></td>
+    <td class="tmain"><p>The text is not the name of a drag table (<code class="ctag">G1</code>, ..., <code class="ctag">RA4</code>, <code class="ctag">GC</code>).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">CustomDragTableRequired</code></p></td>
+    <td class="tmain"><p>A standard table was requested for <code class="ctag">GC</code>, which has none: a custom table must be passed directly.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">InvalidDragTable(&amp;'static str)</code></p></td>
+    <td class="tmain"><p>The points of a custom drag table are unusable (fewer than two, Mach not strictly ascending).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">InvalidDrgFile(String)</code></p></td>
+    <td class="tmain"><p>A <code class="ctag">.drg</code> file cannot be read.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">InvalidArgument(&amp;'static str)</code></p></td>
+    <td class="tmain"><p>An argument is unusable, for example a form factor without the bullet diameter, or a non-positive output step.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">UnusableBallisticCoefficient</code></p></td>
+    <td class="tmain"><p>The ballistic coefficient is not a positive finite number.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">TrajectoryCannotBeCalculated(&amp;'static str)</code></p></td>
+    <td class="tmain"><p>The parameters cannot be integrated: a step does not move the projectile downrange, or its velocity is no longer finite.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">ZeroRangeCannotBeReached(&amp;'static str)</code></p></td>
+    <td class="tmain"><p>The rifle cannot be zeroed at the zero distance.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">NoSolution(&amp;'static str)</code></p></td>
+    <td class="tmain"><p>The input is valid but has no answer, for example a trajectory that never enters or never leaves the point-blank corridor.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">InvalidXml(String)</code></p></td>
+    <td class="tmain"><p>An ammunition or reticle file cannot be read (not well-formed, another root, a required attribute missing, a value that cannot be read); the message starts with &quot;invalid XML: &quot;.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">InvalidData(String)</code></p></td>
+    <td class="tmain"><p>A data text (the caliber list) has an invalid line; the message names the line.</p></td>
+  </tr>
+</table><p>
+  <center><a href="rust.calculation.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

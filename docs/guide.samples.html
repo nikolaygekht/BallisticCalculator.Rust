@@ -1,0 +1,87 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Samples</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Samples</h1>
+<h2>Brief</h2>
+<p>Six programs in each language, a TypeScript sample and a calculator page for the browser.</p>
+<h2>Details</h2><p>The repository has the same six samples in Rust, JavaScript and C. Together they use every
+function of the JavaScript and C APIs and the main parts of the Rust API. Five of them print
+exactly the same text and write byte-identical files in the three languages: the APIs are
+one engine.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="16%"><p>Sample</p></td>
+    <td class="thdr" width="44%"><p>What it shows</p></td>
+    <td class="thdr" width="40%"><p>Files</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>trajectory</p></td>
+    <td class="tmain"><p>Zeroing; a trajectory table with atmosphere, two wind zones, Coriolis, spin drift, output units, clicks.</p></td>
+    <td class="tmain"><p><code class="ctag">crates/ballistic-calculator/examples/trajectory.rs</code>, <code class="ctag">examples/js/node/trajectory.mjs</code>, <code class="ctag">examples/c/trajectory.c</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>measurements</p></td>
+    <td class="tmain"><p>Units: convert, compute, parse and format, errors (Rust: also the JSON of the data model).</p></td>
+    <td class="tmain"><p><code class="ctag">.../measurements.rs</code>, <code class="ctag">.../measurements.mjs</code>, <code class="ctag">.../measurements.c</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>ammunition</p></td>
+    <td class="tmain"><p>The <code class="ctag">.ammo</code> and <code class="ctag">.ammox</code> files: read, write, the caliber and bullet type dictionaries, a calculation with an entry.</p></td>
+    <td class="tmain"><p><code class="ctag">.../ammunition.rs</code>, <code class="ctag">.../ammunition.mjs</code>, <code class="ctag">.../ammunition.c</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>drag_table</p></td>
+    <td class="tmain"><p>A custom drag table from a <code class="ctag">.drg</code> file compared with a G7 coefficient; a table from Doppler radar readings saved as <code class="ctag">.drg</code>.</p></td>
+    <td class="tmain"><p><code class="ctag">.../drag_table.rs</code>, <code class="ctag">.../drag_table.mjs</code>, <code class="ctag">.../drag_table.c</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>tools</p></td>
+    <td class="tmain"><p>Ballistic coefficient conversion, barrel twist and stability, moving target lead, point-blank range, hit probability.</p></td>
+    <td class="tmain"><p><code class="ctag">.../tools.rs</code>, <code class="ctag">.../tools.mjs</code>, <code class="ctag">.../tools.c</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>reticle</p></td>
+    <td class="tmain"><p>The Mil-Dot reticle as SVG with BDC labels and a target; a <code class="ctag">.reticle</code> file; a reticle defined in code and saved.</p></td>
+    <td class="tmain"><p><code class="ctag">.../reticle.rs</code>, <code class="ctag">.../reticle.mjs</code>, <code class="ctag">.../reticle.c</code></p></td>
+  </tr>
+</table><p>Also: <code class="ctag">examples/js/node/typescript.ts</code> (the TypeScript types: a wrong unit is a compile
+error) and <code class="ctag">examples/js/browser/index.html</code> (a calculator page: a form, an ammunition file
+loaded from the disk, the trajectory table, the Mil-Dot reticle with the BDC labels of the
+load). <code class="ctag">examples/README.md</code> describes them all.</p>
+<p></p>
+<h1>Running them</h1>
+<p>From the root of the repository:</p><pre class="example" id="example4"><code class="bash"># Rust
+cargo run -p ballistic-calculator --example trajectory
+
+# JavaScript (the package is built by js/build.sh)
+cd examples/js &amp;&amp; npm install
+node node/trajectory.mjs
+node node/typescript.ts &amp;&amp; npx tsc -p .
+
+# C
+cargo build -p ballistic-calculator-ffi --release
+make -C examples/c &amp;&amp; examples/c/build/trajectory</code></pre><p>The browser page must be opened from a web server, not as a file: browsers do not load
+JavaScript modules and WebAssembly from a <code class="ctag">file://</code> page. In <code class="ctag">examples/js</code> run
+<code class="ctag">npm run serve</code> and open <code class="ctag">http://127.0.0.1:8765/browser/</code>; <code class="ctag">examples/js/browser/README.md</code>
+explains it.</p>
+<p><code class="ctag">examples/check.sh</code> builds and runs all of them and checks that the three languages print the
+same text and write the same files.</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

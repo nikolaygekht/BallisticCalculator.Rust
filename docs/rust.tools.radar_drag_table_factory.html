@@ -1,0 +1,58 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>radar_drag_table_factory</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>functions <b>radar_drag_table_factory</b></code></h1>
+<h2>Brief</h2>
+<p>A custom drag table from downrange velocity measurements (Doppler radar data).</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::tools::radar_drag_table_factory</code>. At each interval the retardation is
+recovered from the velocity decay and turned into a drag coefficient against Mach, inverting the
+engine's drag law, so the table reproduces the measured velocities. The data is assumed to be flat
+fire in still air. A reading is <code class="ctag">RadarReading { distance, velocity }</code>
+(<code class="ctag">RadarReading::new(distance, velocity)</code>).</p><div id="open25" style="display:none">
+  <p>A table from readings&nbsp;<a href="javascript: showdiv('close25'); hidediv('open25');" onclick="javascript: showdiv('close25'); hidediv('open25');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close25" style="display:inline">
+  <p>A table from readings&nbsp;<a href="javascript: showdiv('open25'); hidediv('close25');" onclick="javascript: showdiv('open25'); hidediv('close25');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example25"><code class="rust">use ballistic_calculator::tools::radar_drag_table_factory::{self, RadarReading};
+let readings = [
+    RadarReading::new(DistanceUnit::Meter.new(0.0), VelocityUnit::MetersPerSecond.new(808.0)),
+    RadarReading::new(DistanceUnit::Meter.new(100.0), VelocityUnit::MetersPerSecond.new(766.0)),
+    RadarReading::new(DistanceUnit::Meter.new(200.0), VelocityUnit::MetersPerSecond.new(725.5)),
+];
+let table = radar_drag_table_factory::create(&amp;readings, WeightUnit::Grain.new(175.0),
+    DistanceUnit::Inch.new(0.308), None, Some(&quot;175gr SMK&quot;), Some(DistanceUnit::Inch.new(1.24)), None)?;
+std::fs::write(&quot;radar.drg&quot;, table.to_drg_text())?;</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.tools.radar_drag_table_factory.create.html">create</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Creates a custom drag table from radar readings and the bullet's weight and diameter.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.tools.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

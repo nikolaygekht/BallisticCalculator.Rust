@@ -1,0 +1,47 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Differences from the C# library</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Differences from the C# library</h1>
+<h2>Brief</h2>
+<p>What this port does differently from the C# library 1.1.13, on purpose.</p>
+<h2>Details</h2><p>The engine is a literal port: the same formulas in the same order, checked by the C# tests with
+their data and tolerances. The files are byte-compatible. These are the deliberate differences:</p><ul class="main">
+  <li><p><b>Mil-Dot BDC.</b> The Mil-Dot reticle has BDC points at -1 to -4 <b>and</b> +1 to +4 mrad; the
+C# library has only the lower four, so a near BDC could not label the dots above the center.</p></li>
+  <li><p><b>BDC labels.</b> The C# library labels nothing for a near BDC (and for a far BDC of a
+trajectory that starts at or past the zero); here the first row starts the first pair,
+except the muzzle row.</p></li>
+  <li><p><b>Target outline.</b> The C# library draws a target with a line one canvas unit wide,
+invisible on a reticle 10000 units wide; here the outline is 1/500 of the reticle wide by
+default (<code class="ctag">lineWidth</code> sets it).</p></li>
+  <li><p><b>Text color.</b> A text element without a color is black (the C# SVG writes an empty fill,
+which renders the same).</p></li>
+  <li><p><b>A reticle without a zero point</b> is drawn with the zero in the center (the C# library
+fails).</p></li>
+  <li><p><b>SVG.</b> Characters that XML does not allow are written as U+FFFD, so the document stays
+well-formed (the C# library writes character references that make it invalid).</p></li>
+  <li><p><b>Hit probability.</b> The random generator is the library's own (xoshiro256 star-star), not
+<code class="ctag">System.Random</code>: a seed reproduces a run here, not a C# run.</p></li>
+  <li><p><b>API.</b> JSON property names are camelCase; durations are measurements with a time unit;
+errors are codes and <code class="ctag">Result</code>s instead of exceptions.</p></li>
+</ul><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

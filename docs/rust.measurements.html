@@ -1,0 +1,92 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Measurements in Rust</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Measurements in Rust</h1>
+<h2>Brief</h2>
+<p>Values that keep their unit: the units crate gehtsoft-measurements in short.</p>
+<h2>Details</h2><p>Every physical value of the API is a <code class="ctag">Measurement&lt;U&gt;</code> of the crate <code class="ctag">gehtsoft-measurements</code>: a
+number and a unit of the kind <code class="ctag">U</code>. A measurement stays in the unit it was created in until it
+is converted; the calculation converts internally as it needs.</p>
+<p>The unit kinds are enums: <code class="ctag">DistanceUnit</code>, <code class="ctag">VelocityUnit</code>, <code class="ctag">AngularUnit</code>, <code class="ctag">WeightUnit</code>,
+<code class="ctag">EnergyUnit</code>, <code class="ctag">PressureUnit</code>, <code class="ctag">TemperatureUnit</code>, <code class="ctag">TimeUnit</code>, <code class="ctag">DensityUnit</code> and others. The
+crate names the measurement types after them: <code class="ctag">Distance</code>, <code class="ctag">Velocity</code>, <code class="ctag">Angle</code>, <code class="ctag">Weight</code>,
+<code class="ctag">Energy</code>, <code class="ctag">Pressure</code>, <code class="ctag">Temperature</code>, <code class="ctag">Time</code>, <code class="ctag">Density</code>, ...</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="35%"><p>Operation</p></td>
+    <td class="thdr" width="65%"><p>Code</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Create</p></td>
+    <td class="tmain"><p><code class="ctag">DistanceUnit::Yard.new(100.0)</code>, <code class="ctag">Measurement::new(100.0, DistanceUnit::Yard)</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>The number in a unit</p></td>
+    <td class="tmain"><p><code class="ctag">range.value_in(DistanceUnit::Meter)</code>, <code class="ctag">91.44</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Convert</p></td>
+    <td class="tmain"><p><code class="ctag">range.to(DistanceUnit::Meter)</code>, a measurement in meters</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Arithmetic</p></td>
+    <td class="tmain"><p><code class="ctag">a + b</code>, <code class="ctag">a - b</code>, <code class="ctag">a * 2.0</code>, <code class="ctag">a / 2.0</code>, <code class="ctag">a / b</code> (a number); units of one kind mix</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Compare</p></td>
+    <td class="tmain"><p><code class="ctag">==</code>, <code class="ctag">&lt;</code>, <code class="ctag">&gt;</code> across units: <code class="ctag">DistanceUnit::Yard.new(1.0) == DistanceUnit::Inch.new(36.0)</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Angles</p></td>
+    <td class="tmain"><p><code class="ctag">angle.sin()</code>, <code class="ctag">angle.cos()</code>, <code class="ctag">angle.tan()</code>, <code class="ctag">Measurement::&lt;AngularUnit&gt;::atan(x)</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Text</p></td>
+    <td class="tmain"><p><code class="ctag">&quot;100yd&quot;.parse::&lt;Distance&gt;()</code>, <code class="ctag">Measurement::&lt;DistanceUnit&gt;::parse(&quot;1,000.5yd&quot;)</code>; <code class="ctag">to_string()</code> writes the full-precision text, <code class="ctag">&quot;100yd&quot;</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Formatting</p></td>
+    <td class="tmain"><p><code class="ctag">m.format(Format::Fixed(2))</code> (<code class="ctag">709.36yd</code>), <code class="ctag">Format::Number(2)</code> (<code class="ctag">1,000.50yd</code>), <code class="ctag">Format::DefaultAccuracy</code>, <code class="ctag">Format::Full</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Unit names</p></td>
+    <td class="tmain"><p><code class="ctag">Measurement::&lt;DistanceUnit&gt;::unit_name(DistanceUnit::Yard)</code>, <code class="ctag">parse_unit_name(&quot;yd&quot;)</code>, <code class="ctag">unit_names()</code></p></td>
+  </tr>
+</table><p>The text form is the one the JavaScript and C APIs use; the unit names are listed in
+<a href="guide.units.html">Measurements and units</a>. Comparison and equality are in the base unit
+with the relative tolerance of the C# library, so <code class="ctag">1yd == 36in</code>; <code class="ctag">+</code> and <code class="ctag">-</code> give a result in
+the unit of the left operand.</p><div id="open9" style="display:none">
+  <p>Measurements&nbsp;<a href="javascript: showdiv('close9'); hidediv('open9');" onclick="javascript: showdiv('close9'); hidediv('open9');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close9" style="display:inline">
+  <p>Measurements&nbsp;<a href="javascript: showdiv('open9'); hidediv('close9');" onclick="javascript: showdiv('open9'); hidediv('close9');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example9"><code class="rust">use gehtsoft_measurements::{AngularUnit, Distance, DistanceUnit, Format};
+ 
+let range = DistanceUnit::Yard.new(600.0);
+println!(&quot;{}&quot;, range.to(DistanceUnit::Meter));                  // 548.64m
+let total: Distance = range + DistanceUnit::Meter.new(100.0);
+println!(&quot;{}&quot;, total.format(Format::Fixed(2)));                 // 709.36yd
+let click = AngularUnit::MOA.new(0.25);
+println!(&quot;{}&quot;, click.to(AngularUnit::MRad).format(Format::Fixed(4)));  // 0.0727mrad
+let parsed: Distance = &quot;1,000.5yd&quot;.parse()?;
+assert_eq!(parsed.value_in(DistanceUnit::Yard), 1000.5);</code></pre>
+</div><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

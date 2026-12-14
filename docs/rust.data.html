@@ -1,0 +1,113 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Data model</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Data model</h1>
+<h2>Brief</h2>
+<p>The inputs of a calculation: ammunition, rifle, atmosphere and wind.</p>
+<h2>Details</h2><p>The inputs are plain structs with public fields and a few constructors; every physical value is
+a measurement. They derive <code class="ctag">Clone</code>, <code class="ctag">Debug</code>, <code class="ctag">PartialEq</code>, <code class="ctag">Serialize</code> and <code class="ctag">Deserialize</code>
+(camelCase JSON, measurements as text, the JSON of the JavaScript and C APIs). See
+<a href="guide.conventions.html">Conventions</a> for the signs and directions.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Classes</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.Ammunition.html">Ammunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The projectile: weight, ballistic coefficient, muzzle velocity and dimensions.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.AmmunitionLibraryEntry.html">AmmunitionLibraryEntry</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>An entry of an ammunition library: ammunition plus descriptive data.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.Rifle.html">Rifle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The rifle: the sight, the zeroing and the rifling.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.Sight.html">Sight</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The sight: its height above the bore and its click values.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.Rifling.html">Rifling</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The rifling of the barrel: the twist step and direction.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ZeroingParameters.html">ZeroingParameters</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>How the rifle is zeroed: the distance and, optionally, other ammunition, air and offsets.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.Atmosphere.html">Atmosphere</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The air the projectile flies through.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.Wind.html">Wind</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A wind: its velocity, the direction it blows from, and how far it applies.</p>
+    </td>
+  </tr>
+</table>
+<p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Enumerations</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.TwistDirection.html">TwistDirection</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The direction of the rifling twist.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

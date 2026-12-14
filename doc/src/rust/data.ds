@@ -1,0 +1,950 @@
+@group
+    @key=rust.data
+    @title=Data model
+    @ingroup=rust
+    @brief=The inputs of a calculation: ammunition, rifle, atmosphere and wind.
+    @sortclasses=no
+
+    The inputs are plain structs with public fields and a few constructors; every physical value is
+    a measurement. They derive `Clone`, `Debug`, `PartialEq`, `Serialize` and `Deserialize`
+    (camelCase JSON, measurements as text, the JSON of the JavaScript and C APIs). See
+    [link=guide.conventions]Conventions[/link] for the signs and directions.
+@end
+
+@class
+    @name=Ammunition
+    @key=rust.Ammunition
+    @ingroup=rust.data
+    @brief=The projectile: weight, ballistic coefficient, muzzle velocity and dimensions.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::Ammunition`. The bullet diameter and length are optional; with them (and
+    the rifling of the rifle) the calculation adds spin drift, the gyroscopic stability and the
+    aerodynamic jump.
+
+    @example
+        @title=Ammunition with the bullet dimensions
+        @highlight=rust
+        @show=yes
+        !let ammunition = Ammunition::with_dimensions(
+        !    WeightUnit::Grain.new(175.0),
+        !    BallisticCoefficient::new(0.243, DragTableId::G7),
+        !    VelocityUnit::FeetPerSecond.new(2600.0),
+        !    DistanceUnit::Inch.new(0.308),
+        !    DistanceUnit::Inch.new(1.24),
+        !);
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=Ammunition without the bullet dimensions.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=weight: Weight, ballistic_coefficient: BallisticCoefficient, muzzle_velocity: Velocity
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=with_dimensions
+        @key=with_dimensions
+        @scope=class
+        @visibility=public
+        @brief=Ammunition with the bullet diameter and length.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=with_dimensions
+            @params=weight: Weight, ballistic_coefficient: BallisticCoefficient, muzzle_velocity: Velocity, bullet_diameter: Distance, bullet_length: Distance
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=ballistic_coefficient_value
+        @key=ballistic_coefficient_value
+        @scope=instance
+        @visibility=public
+        @brief=The ballistic coefficient as a number.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=ballistic_coefficient_value
+            @params=&amp;self
+            @return=Result<f64, Error>
+        @end
+
+        The value itself, or for a form factor `weight_gr / 7000 / diameter_in² / form_factor`, which needs a positive diameter, weight and form factor (`Error::InvalidArgument` otherwise).
+    @end
+
+    @member
+        @type=field
+        @name=weight
+        @key=weight
+        @scope=instance
+        @visibility=public
+        @brief=The bullet weight.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=weight
+            @return=Weight
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=ballistic_coefficient
+        @key=ballistic_coefficient
+        @scope=instance
+        @visibility=public
+        @brief=The ballistic coefficient.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=ballistic_coefficient
+            @return=[clink=rust.BallisticCoefficient]BallisticCoefficient[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=muzzle_velocity
+        @key=muzzle_velocity
+        @scope=instance
+        @visibility=public
+        @brief=The muzzle velocity; its unit is the unit the trajectory velocities come in.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=muzzle_velocity
+            @return=Velocity
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=bullet_diameter
+        @key=bullet_diameter
+        @scope=instance
+        @visibility=public
+        @brief=The bullet diameter; needed for spin drift, stability, aerodynamic jump and a form-factor BC.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=bullet_diameter
+            @return=Option<Distance>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=bullet_length
+        @key=bullet_length
+        @scope=instance
+        @visibility=public
+        @brief=The bullet length; needed for spin drift, stability and the aerodynamic jump.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=bullet_length
+            @return=Option<Distance>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=custom_table_file_name
+        @key=custom_table_file_name
+        @scope=instance
+        @visibility=public
+        @brief=The file name of the custom drag table the ammunition is used with.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=custom_table_file_name
+            @return=Option<String>
+        @end
+
+        Kept for the ammunition files only (the `custom-table` attribute): the calculation does not read it; the table is passed to it directly.
+    @end
+@end
+
+@class
+    @name=AmmunitionLibraryEntry
+    @key=rust.AmmunitionLibraryEntry
+    @ingroup=rust.data
+    @brief=An entry of an ammunition library: ammunition plus descriptive data.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::AmmunitionLibraryEntry`: the content of an ammunition file
+    ([clink=rust.xml.read_ammunition]xml::read_ammunition[/clink],
+    [clink=rust.xml.write_ammunition]xml::write_ammunition[/clink]) and the projectile of a
+    [clink=rust.DrgDragTable]DrgDragTable[/clink]. The `caliber` is a name of the
+    [clink=rust.AmmunitionCaliberDictionary]caliber dictionary[/clink], the `ammunition_type` an
+    abbreviation of the [clink=rust.AmmunitionTypeDictionary]type dictionary[/clink].
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=An entry with all its data.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=ammunition: Ammunition, name: impl Into<String>, source: Option<&amp;str>, caliber: Option<&amp;str>, ammunition_type: Option<&amp;str>, barrel_length: Option<Distance>
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The ammunition.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=ammunition
+            @return=[clink=rust.Ammunition]Ammunition[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The name.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=name
+            @return=String
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=source
+        @key=source
+        @scope=instance
+        @visibility=public
+        @brief=Where the data comes from.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=source
+            @return=Option<String>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=caliber
+        @key=caliber
+        @scope=instance
+        @visibility=public
+        @brief=The caliber.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=caliber
+            @return=Option<String>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=ammunition_type
+        @key=ammunition_type
+        @scope=instance
+        @visibility=public
+        @brief=The ammunition (bullet) type.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=ammunition_type
+            @return=Option<String>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=barrel_length
+        @key=barrel_length
+        @scope=instance
+        @visibility=public
+        @brief=The barrel length the data was measured with.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=barrel_length
+            @return=Option<Distance>
+        @end
+    @end
+@end
+
+@class
+    @name=Rifle
+    @key=rust.Rifle
+    @ingroup=rust.data
+    @brief=The rifle: the sight, the zeroing and the rifling.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::Rifle`.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A rifle without the rifling data.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=sight: Sight, zero: ZeroingParameters
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=with_rifling
+        @key=with_rifling
+        @scope=class
+        @visibility=public
+        @brief=A rifle with the rifling data.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=with_rifling
+            @params=sight: Sight, zero: ZeroingParameters, rifling: Rifling
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=sight
+        @key=sight
+        @scope=instance
+        @visibility=public
+        @brief=The sight.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=sight
+            @return=[clink=rust.Sight]Sight[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=zero
+        @key=zero
+        @scope=instance
+        @visibility=public
+        @brief=The zeroing.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=zero
+            @return=[clink=rust.ZeroingParameters]ZeroingParameters[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=rifling
+        @key=rifling
+        @scope=instance
+        @visibility=public
+        @brief=The rifling; needed for spin drift, the gyroscopic stability and the aerodynamic jump.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=rifling
+            @return=Option<[clink=rust.Rifling]Rifling[/clink]>
+        @end
+    @end
+@end
+
+@class
+    @name=Sight
+    @key=rust.Sight
+    @ingroup=rust.data
+    @brief=The sight: its height above the bore and its click values.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::Sight`.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A sight of the given height, without click values.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=sight_height: Distance
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=sight_height
+        @key=sight_height
+        @scope=instance
+        @visibility=public
+        @brief=The height of the line of sight above the bore axis.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=sight_height
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=vertical_click
+        @key=vertical_click
+        @scope=instance
+        @visibility=public
+        @brief=The vertical click value.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=vertical_click
+            @return=Option<Angle>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=horizontal_click
+        @key=horizontal_click
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal click value.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=horizontal_click
+            @return=Option<Angle>
+        @end
+    @end
+@end
+
+@class
+    @name=Rifling
+    @key=rust.Rifling
+    @ingroup=rust.data
+    @brief=The rifling of the barrel: the twist step and direction.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::Rifling`.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=Creates the rifling.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=rifling_step: Distance, direction: TwistDirection
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=rifling_step
+        @key=rifling_step
+        @scope=instance
+        @visibility=public
+        @brief=The distance per one full turn (a 1:10 inch twist is 10 inches).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=rifling_step
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=direction
+        @key=direction
+        @scope=instance
+        @visibility=public
+        @brief=The twist direction.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=direction
+            @return=[clink=rust.TwistDirection]TwistDirection[/clink]
+        @end
+    @end
+@end
+
+@class
+    @name=TwistDirection
+    @key=rust.TwistDirection
+    @ingroup=rust.data
+    @brief=The direction of the rifling twist.
+    @type=enum
+    @sort=no
+
+    `ballistic_calculator::TwistDirection`. JSON: `"left"`, `"right"`.
+
+    |!25%,Variant|75%,Meaning| >
+    |`Left`|Left twist: the bullet drifts to the left.|
+    |`Right`|Right twist: the bullet drifts to the right.|
+@end
+
+@class
+    @name=ZeroingParameters
+    @key=rust.ZeroingParameters
+    @ingroup=rust.data
+    @brief=How the rifle is zeroed: the distance and, optionally, other ammunition, air and offsets.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::ZeroingParameters`. See [link=guide.zeroing]Zeroing and the shot[/link].
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=Zeroing at the distance, with the shot's ammunition and atmosphere and no offsets.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=distance: Distance
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=distance
+        @key=distance
+        @scope=instance
+        @visibility=public
+        @brief=The zero distance.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=distance
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The ammunition the rifle was zeroed with, when it differs from the shot's.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=ammunition
+            @return=Option<[clink=rust.Ammunition]Ammunition[/clink]>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=atmosphere
+        @key=atmosphere
+        @scope=instance
+        @visibility=public
+        @brief=The atmosphere the rifle was zeroed in, when it differs from the shot's.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=atmosphere
+            @return=Option<[clink=rust.Atmosphere]Atmosphere[/clink]>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=vertical_offset
+        @key=vertical_offset
+        @scope=instance
+        @visibility=public
+        @brief=The vertical offset of the zero impact from the aim point (+ up).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=vertical_offset
+            @return=Option<Distance>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=horizontal_offset
+        @key=horizontal_offset
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal offset of the zero impact from the aim point (+ left, - right, like the windage).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=horizontal_offset
+            @return=Option<Distance>
+        @end
+    @end
+@end
+
+@class
+    @name=Atmosphere
+    @key=rust.Atmosphere
+    @ingroup=rust.data
+    @brief=The air the projectile flies through.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::Atmosphere`. Immutable: it is built from the altitude, the pressure, the
+    temperature and the relative humidity, and the derived values (density, speed of sound, density
+    altitude) are computed on construction. The humidity is a **fraction** from 0 to 1, not percent.
+    Use [clink=rust.Atmosphere.new]new[/clink] with the station pressure (what a weather meter at the
+    shooting place shows) and [clink=rust.Atmosphere.with_sea_level_pressure]with_sea_level_pressure[/clink]
+    with the pressure of a weather report. `Atmosphere::default()` is sea level, 29.95 inHg, 15 °C,
+    78 % humidity (the C# default); `None` in the calculation means that atmosphere.
+
+    JSON: only the inputs are written, `{"altitude":"1234ft","pressure":"31.02inHg","temperature":"21°C","humidity":0.65}`
+    (the station pressure).
+
+    @example
+        @title=An atmosphere
+        @highlight=rust
+        @show=yes
+        !let air = Atmosphere::new(
+        !    DistanceUnit::Foot.new(1500.0),
+        !    PressureUnit::InchesOfMercury.new(29.53),
+        !    TemperatureUnit::Fahrenheit.new(68.0),
+        !    0.5,
+        !);
+        !println!("density altitude {:.0} ft", air.density_altitude().value_in(DistanceUnit::Foot));
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=An atmosphere with the station pressure (the pressure measured at the altitude).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=altitude: Distance, pressure: Pressure, temperature: Temperature, humidity: f64
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=with_sea_level_pressure
+        @key=with_sea_level_pressure
+        @scope=class
+        @visibility=public
+        @brief=An atmosphere with the pressure reduced to sea level, as weather reports give it.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=with_sea_level_pressure
+            @params=altitude: Distance, sea_level_pressure: Pressure, temperature: Temperature, humidity: f64
+            @return=Self
+        @end
+
+        The station pressure at `altitude` is derived by the barometric formula when the altitude is above zero.
+    @end
+
+    @member
+        @type=method
+        @name=icao
+        @key=icao
+        @scope=class
+        @visibility=public
+        @brief=The ICAO standard atmosphere at the altitude (29.92 inHg and 59 °F at sea level, lapse 6.5 K/km).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=icao
+            @params=altitude: Distance, humidity: f64
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=altitude
+        @key=altitude
+        @scope=instance
+        @visibility=public
+        @brief=The altitude above sea level.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=altitude
+            @params=&amp;self
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=pressure
+        @key=pressure
+        @scope=instance
+        @visibility=public
+        @brief=The station pressure (at the altitude).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=pressure
+            @params=&amp;self
+            @return=Pressure
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=temperature
+        @key=temperature
+        @scope=instance
+        @visibility=public
+        @brief=The temperature.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=temperature
+            @params=&amp;self
+            @return=Temperature
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=humidity
+        @key=humidity
+        @scope=instance
+        @visibility=public
+        @brief=The relative humidity, a fraction 0 to 1.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=humidity
+            @params=&amp;self
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=sound_velocity
+        @key=sound_velocity
+        @scope=instance
+        @visibility=public
+        @brief=The speed of sound (Mach 1) in this air.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=sound_velocity
+            @params=&amp;self
+            @return=Velocity
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=density
+        @key=density
+        @scope=instance
+        @visibility=public
+        @brief=The air density (humid air).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=density
+            @params=&amp;self
+            @return=Density
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=density_altitude
+        @key=density_altitude
+        @scope=instance
+        @visibility=public
+        @brief=The altitude of the standard atmosphere with the same air density.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=density_altitude
+            @params=&amp;self
+            @return=Distance
+        @end
+
+        One number that summarizes the effect of the air on the drag; negative in air denser than the standard sea level air.
+    @end
+
+    @member
+        @type=method
+        @name=at_altitude
+        @key=at_altitude
+        @scope=instance
+        @visibility=public
+        @brief=The density factor and the speed of sound at another altitude, as used along the trajectory.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=at_altitude
+            @params=&amp;self, altitude: Distance
+            @return=(f64, Velocity)
+        @end
+    @end
+@end
+
+@class
+    @name=Wind
+    @key=rust.Wind
+    @ingroup=rust.data
+    @brief=A wind: its velocity, the direction it blows from, and how far it applies.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::Wind`. The direction: 0° blows toward the target (a tailwind), 90° from
+    the right, 180° toward the shooter, 270° (-90°) from the left. Several winds apply one after
+    another, each up to its `maximum_range` (the last one usually has none); they must be sorted by
+    it.
+
+    @example
+        @title=Two wind zones
+        @highlight=rust
+        @show=yes
+        !let wind = [
+        !    Wind::up_to(VelocityUnit::MilesPerHour.new(10.0), AngularUnit::Degree.new(90.0), DistanceUnit::Yard.new(500.0)),
+        !    Wind::new(VelocityUnit::MilesPerHour.new(15.0), AngularUnit::Degree.new(60.0)),
+        !];
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A wind for the whole trajectory.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=velocity: Velocity, direction: Angle
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=up_to
+        @key=up_to
+        @scope=class
+        @visibility=public
+        @brief=A wind up to a range.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=up_to
+            @params=velocity: Velocity, direction: Angle, maximum_range: Distance
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=velocity
+        @key=velocity
+        @scope=instance
+        @visibility=public
+        @brief=The wind speed.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=velocity
+            @return=Velocity
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=direction
+        @key=direction
+        @scope=instance
+        @visibility=public
+        @brief=The direction the wind blows from.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=direction
+            @return=Angle
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=maximum_range
+        @key=maximum_range
+        @scope=instance
+        @visibility=public
+        @brief=The range up to which this wind applies; None for the rest of the trajectory.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=maximum_range
+            @return=Option<Distance>
+        @end
+    @end
+@end

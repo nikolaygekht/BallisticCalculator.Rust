@@ -1,0 +1,168 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Trajectory calculation</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Trajectory calculation</h1>
+<h2>Brief</h2>
+<p>The inputs and results of calculateZero and calculateTrajectory.</p>
+<h2>Details</h2><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Classes</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.AmmunitionInput.html">AmmunitionInput</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The projectile (engine Ammunition)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.AtmosphereInput.html">AtmosphereInput</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The atmosphere (engine Atmosphere)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.CalculatorOptions.html">CalculatorOptions</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The calculator settings and the units of the results</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.DragTableInput.html">DragTableInput</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A custom (GC) drag table: at least two points in strictly ascending Mach order</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.DragTablePoint.html">DragTablePoint</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A point of a drag curve: the drag coefficient at a Mach number (engine DragTablePoint)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.OutputUnits.html">OutputUnits</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The units of the results; each omitted unit leaves the engine's unit (meters for distances, the muzzle velocity's unit, joules, radians, pounds, seconds)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.RifleInput.html">RifleInput</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The rifle (engine Rifle)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.RiflingInput.html">RiflingInput</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The rifling of the barrel (engine Rifling)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.ShotInput.html">ShotInput</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The parameters of a shot (engine ShotParameters)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.SightInput.html">SightInput</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The sight (engine Sight)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.TrajectoryInput.html">TrajectoryInput</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The input of calculateTrajectory</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.TrajectoryPoint.html">TrajectoryPoint</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>One row of a calculated trajectory (engine TrajectoryPoint)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.WindInput.html">WindInput</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A wind (engine Wind)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.ZeroingInput.html">ZeroingInput</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>How the rifle is zeroed (engine ZeroingParameters)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.ZeroInput.html">ZeroInput</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The input of calculateZero</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.ZeroResult.html">ZeroResult</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The result of calculateZero (engine ZeroCalculatedParameters)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="js.ZeroShotInput.html">ZeroShotInput</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The shot geometry used by calculateZero: of a shot only shotAngle, barrelAzimuth and latitude affect the zero</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="js.types.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

@@ -1,0 +1,73 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>TrajectoryCalculator.calculate</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>public method <b>TrajectoryCalculator.calculate</b></code></h1><h2>Brief</h2>
+<p>Calculates the trajectory of a shot.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>calculate</b>(&amp;self, ammunition: &amp;Ammunition, rifle: &amp;Rifle, atmosphere: Option&lt;&amp;Atmosphere&gt;, shot: &amp;ShotParameters, wind: &amp;[Wind], drag_table: Option&lt;&amp;DragTable&gt;) -&gt; Result&lt;Vec&lt;TrajectoryPoint&gt;, Error&gt;</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Parameters</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>ammunition</code></td>
+    <td class="tmain" width="69%"><p>The ammunition.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>rifle</code></td>
+    <td class="tmain" width="69%"><p>The rifle.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>atmosphere</code></td>
+    <td class="tmain" width="69%"><p>The atmosphere; <code class="ctag">None</code> is the default atmosphere.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>shot</code></td>
+    <td class="tmain" width="69%"><p>The shot: the rows and the barrel adjustments.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>wind</code></td>
+    <td class="tmain" width="69%"><p>The winds, sorted by their maximum range; may be empty.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>drag_table</code></td>
+    <td class="tmain" width="69%"><p>The custom drag table; required (only) for a <code class="ctag">GC</code> ballistic coefficient.</p></td>
+  </tr>
+</table><p><b>Returns</b></p><p>One row every <code class="ctag">shot.step</code> from the muzzle up to <code class="ctag">shot.maximum_distance</code>; fewer when
+the projectile slows below <code class="ctag">MINIMUM_VELOCITY</code> or drops below <code class="ctag">MAXIMUM_DROP</code> first.
+Errors: <code class="ctag">InvalidArgument</code> (a non-positive step), <code class="ctag">CustomDragTableRequired</code>,
+<code class="ctag">UnusableBallisticCoefficient</code>, <code class="ctag">TrajectoryCannotBeCalculated</code>.</p><p>Declared in <a href="rust.TrajectoryCalculator.html">TrajectoryCalculator</a></p>
+<p>
+  <center><a href="rust.TrajectoryCalculator.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.TrajectoryCalculator');</script></body></html>

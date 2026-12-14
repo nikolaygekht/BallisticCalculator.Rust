@@ -1,0 +1,109 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Measurements and units</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Measurements and units</h1>
+<h2>Brief</h2>
+<p>Every value carries its unit, and any unit of the right kind is accepted.</p>
+<h2>Details</h2><p>The calculator never takes a bare number for a physical value: a distance is &quot;100 yards&quot; or
+&quot;91.44 meters&quot;, never &quot;100&quot;. A value keeps the unit it was given until it is converted, so
+metric and US units can be mixed freely in one calculation.</p>
+<p></p>
+<h1>In JavaScript and C: text</h1>
+<p>A measurement is a string: a number followed by a unit name, <code class="ctag">&quot;100yd&quot;</code>, <code class="ctag">&quot;2600ft/s&quot;</code>,
+<code class="ctag">&quot;68°F&quot;</code>, <code class="ctag">&quot;0.25moa&quot;</code>. Spaces between the number and the unit are allowed. The number follows
+the .NET invariant grammar: an optional sign, <code class="ctag">,</code> group separators, <code class="ctag">.</code> as the decimal point,
+an exponent (<code class="ctag">&quot;1,000.5yd&quot;</code>, <code class="ctag">&quot;1e3m&quot;</code>). The unit must end the text; when several unit names
+could end it, the longest one that leaves a number in front wins (<code class="ctag">&quot;1.5mrad&quot;</code> is 1.5
+milliradians, <code class="ctag">&quot;2in/100yd&quot;</code> is 2 inches per 100 yards).</p>
+<p>Results are strings too, in full precision: they read back as exactly the same value. Use
+<code class="ctag">convertMeasurement</code> (<code class="ctag">bc_convert_measurement</code>) to convert one to another unit and
+<code class="ctag">measurementValue</code> (<code class="ctag">bc_measurement_value</code>) to get its number in a unit:</p><div id="open1" style="display:none">
+  <p>Converting&nbsp;<a href="javascript: showdiv('close1'); hidediv('open1');" onclick="javascript: showdiv('close1'); hidediv('open1');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close1" style="display:inline">
+  <p>Converting&nbsp;<a href="javascript: showdiv('open1'); hidediv('close1');" onclick="javascript: showdiv('open1'); hidediv('close1');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <div id="tab1_1" style="display:inline">
+    <pre class="example" id="example1_1"><a href="javascript: hidediv(&quot;tab1_1&quot;);hidediv(&quot;tab1_2&quot;);showdiv(&quot;tab1_1&quot;);" onclick="javascript: hidediv(&quot;tab1_1&quot;);hidediv(&quot;tab1_2&quot;);showdiv(&quot;tab1_1&quot;);" class="actiontab"><b>JavaScript</b></a><a href="javascript: hidediv(&quot;tab1_1&quot;);hidediv(&quot;tab1_2&quot;);showdiv(&quot;tab1_2&quot;);" onclick="javascript: hidediv(&quot;tab1_1&quot;);hidediv(&quot;tab1_2&quot;);showdiv(&quot;tab1_2&quot;);" class="actiontab">C</a><hr><code class="javascript">convertMeasurement(&quot;100yd&quot;, &quot;m&quot;);      // &quot;91.44m&quot;
+measurementValue(&quot;100yd&quot;, &quot;m&quot;);        // 91.44
+measurementValue(&quot;0.25moa&quot;, &quot;mrad&quot;);   // 0.0727...</code></pre>
+  </div>
+  <div id="tab1_2" style="display:none">
+    <pre class="example" id="example1_2"><a href="javascript: hidediv(&quot;tab1_1&quot;);hidediv(&quot;tab1_2&quot;);showdiv(&quot;tab1_1&quot;);" onclick="javascript: hidediv(&quot;tab1_1&quot;);hidediv(&quot;tab1_2&quot;);showdiv(&quot;tab1_1&quot;);" class="actiontab">JavaScript</a><a href="javascript: hidediv(&quot;tab1_1&quot;);hidediv(&quot;tab1_2&quot;);showdiv(&quot;tab1_2&quot;);" onclick="javascript: hidediv(&quot;tab1_1&quot;);hidediv(&quot;tab1_2&quot;);showdiv(&quot;tab1_2&quot;);" class="actiontab"><b>C</b></a><hr><code class="c">char *text = NULL;
+double number = 0;
+bc_convert_measurement(&quot;100yd&quot;, &quot;m&quot;, &amp;text);              /* &quot;91.44m&quot; */
+bc_free_string(text);
+bc_measurement_value(&quot;100yd&quot;, &quot;m&quot;, &amp;number, &amp;text);      /* 91.44 */</code></pre>
+  </div>
+</div><p>In TypeScript each kind has its own string type (<code class="ctag">DistanceString</code>, <code class="ctag">VelocityString</code>, ...): a
+wrong unit or a value of the wrong kind is a compile error; see
+<a href="js.stringtypes.html">String and union types</a>.</p>
+<p></p>
+<h1>In Rust: typed values</h1>
+<p>A measurement is a <code class="ctag">Measurement&lt;U&gt;</code> of a unit enumeration: <code class="ctag">DistanceUnit::Yard.new(100.0)</code>.
+It converts with <code class="ctag">value_in</code> and <code class="ctag">to</code>, computes with <code class="ctag">+ - * /</code> and compares across units of
+one kind (<code class="ctag">1yd == 36in</code>). Its <code class="ctag">Display</code> is the same text the other APIs use, and it parses
+from it. See <a href="rust.measurements.html">Measurements in Rust</a>.</p>
+<p></p>
+<h1>The units</h1>
+<p>The most used units of each kind (a unit may have several names):</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="16%"><p>Kind</p></td>
+    <td class="thdr" width="84%"><p>Units</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Distance</p></td>
+    <td class="tmain"><p><code class="ctag">in</code> (<code class="ctag">&quot;</code>), <code class="ctag">ft</code> (<code class="ctag">'</code>), <code class="ctag">yd</code>, <code class="ctag">mi</code>, <code class="ctag">nm</code> (nautical mile), <code class="ctag">mm</code>, <code class="ctag">cm</code>, <code class="ctag">m</code>, <code class="ctag">km</code>, <code class="ctag">µm</code>, <code class="ctag">thou</code>, <code class="ctag">ln</code> (line), <code class="ctag">pt</code>, <code class="ctag">p</code> (pica), <code class="ctag">dm</code>, <code class="ctag">fur</code>, <code class="ctag">ftm</code>, <code class="ctag">hh</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Velocity</p></td>
+    <td class="tmain"><p><code class="ctag">ft/s</code> (<code class="ctag">fps</code>), <code class="ctag">m/s</code> (<code class="ctag">mps</code>), <code class="ctag">km/h</code> (<code class="ctag">kmph</code>), <code class="ctag">mi/h</code> (<code class="ctag">mph</code>), <code class="ctag">kt</code>, <code class="ctag">in/s</code>, <code class="ctag">cm/s</code>, <code class="ctag">ft/min</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Angle</p></td>
+    <td class="tmain"><p><code class="ctag">rad</code>, <code class="ctag">°</code> (<code class="ctag">deg</code>), <code class="ctag">moa</code>, <code class="ctag">mil</code> (NATO, 6400 per circle), <code class="ctag">mrad</code>, <code class="ctag">ths</code> (the Russian military thousandth), <code class="ctag">in/100yd</code>, <code class="ctag">cm/100m</code>, <code class="ctag">%</code>, <code class="ctag">turn</code>, <code class="ctag">gon</code>, <code class="ctag">arcsec</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Weight</p></td>
+    <td class="tmain"><p><code class="ctag">gr</code>, <code class="ctag">g</code>, <code class="ctag">kg</code>, <code class="ctag">oz</code>, <code class="ctag">lb</code>, <code class="ctag">mg</code>, <code class="ctag">dr</code>, <code class="ctag">tr.oz</code>, <code class="ctag">t</code>, <code class="ctag">st</code>, <code class="ctag">ct</code>, <code class="ctag">slug</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Energy</p></td>
+    <td class="tmain"><p><code class="ctag">ft·lb</code> (<code class="ctag">ft-lb</code>), <code class="ctag">J</code>, <code class="ctag">kJ</code>, <code class="ctag">cal</code>, <code class="ctag">kcal</code>, <code class="ctag">BTU</code>, <code class="ctag">wh</code>, <code class="ctag">kwh</code>, <code class="ctag">erg</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Pressure</p></td>
+    <td class="tmain"><p><code class="ctag">inHg</code>, <code class="ctag">mmHg</code>, <code class="ctag">hPa</code>, <code class="ctag">mbar</code>, <code class="ctag">bar</code>, <code class="ctag">atm</code>, <code class="ctag">pa</code>, <code class="ctag">kPa</code>, <code class="ctag">MPa</code>, <code class="ctag">psi</code>, <code class="ctag">torr</code>, <code class="ctag">inH2O</code>, <code class="ctag">mmH2O</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Temperature</p></td>
+    <td class="tmain"><p><code class="ctag">°F</code> (<code class="ctag">F</code>), <code class="ctag">°C</code> (<code class="ctag">C</code>), <code class="ctag">°K</code> (<code class="ctag">K</code>), <code class="ctag">°R</code>, <code class="ctag">°Re</code>, <code class="ctag">°De</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Time</p></td>
+    <td class="tmain"><p><code class="ctag">s</code>, <code class="ctag">ms</code>, <code class="ctag">µs</code> (<code class="ctag">us</code>), <code class="ctag">ns</code>, <code class="ctag">min</code>, <code class="ctag">h</code>, <code class="ctag">d</code></p></td>
+  </tr>
+</table><p>The other kinds (area, volume, density, force, power, torque, acceleration, rotational speed,
+solid angle, gas consumption) are available for conversions too.</p>
+<p>Errors: text that is not a measurement is <code class="ctag">INVALID_MEASUREMENT</code>; a unit of another kind
+(<code class="ctag">&quot;100yd&quot;</code> in <code class="ctag">&quot;kg&quot;</code>) is <code class="ctag">UNKNOWN_UNIT</code>. The message names the property (for example
+<code class="ctag">rifle.zero.distance</code>).</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

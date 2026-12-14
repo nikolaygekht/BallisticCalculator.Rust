@@ -1,0 +1,84 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>TrajectoryCalculator.calculate_zero_parameters</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>public method <b>TrajectoryCalculator.calculate_zero_parameters</b></code></h1><h2>Brief</h2>
+<p>Calculates the vertical and horizontal barrel adjustments that zero the rifle at zero.distance.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>calculate_zero_parameters</b>(&amp;self, ammunition: &amp;Ammunition, atmosphere: Option&lt;&amp;Atmosphere&gt;, rifle: &amp;Rifle, zero: &amp;ZeroingParameters, shot: Option&lt;&amp;ShotParameters&gt;, wind: &amp;[Wind], drag_table: Option&lt;&amp;DragTable&gt;, accuracy: Option&lt;Distance&gt;) -&gt; Result&lt;ZeroCalculatedParameters, Error&gt;</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Parameters</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>ammunition</code></td>
+    <td class="tmain" width="69%"><p>The ammunition of the shot; <code class="ctag">zero.ammunition</code> overrides it when set.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>atmosphere</code></td>
+    <td class="tmain" width="69%"><p>The atmosphere; <code class="ctag">zero.atmosphere</code> overrides it when set; <code class="ctag">None</code> is the default
+atmosphere (<a href="rust.Atmosphere.html"><code>Atmosphere::default</code></a>).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>rifle</code></td>
+    <td class="tmain" width="69%"><p>The rifle: the sight and the rifling.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>zero</code></td>
+    <td class="tmain" width="69%"><p>How the rifle is zeroed (usually <code class="ctag">&amp;rifle.zero</code>): the distance and the offsets.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>shot</code></td>
+    <td class="tmain" width="69%"><p>Of the shot only the shot angle, the azimuth and the latitude are used; <code class="ctag">None</code> for a
+level shot without Earth rotation.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>wind</code></td>
+    <td class="tmain" width="69%"><p>The winds during the zeroing; may be empty.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>drag_table</code></td>
+    <td class="tmain" width="69%"><p>The custom drag table; required (only) for a <code class="ctag">GC</code> ballistic coefficient.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>accuracy</code></td>
+    <td class="tmain" width="69%"><p>The accuracy of the zero at the zero distance; <code class="ctag">None</code> is 0.1 mm.</p></td>
+  </tr>
+</table><p><b>Returns</b></p><p>The barrel adjustments: pass them to <a href="rust.ShotParameters.apply.html"><code>ShotParameters::apply</code></a>.
+Errors: those of <a href="rust.TrajectoryCalculator.calculate.html"><code>calculate</code></a>, and
+<code class="ctag">Error::ZeroRangeCannotBeReached</code>.</p><h2>Details</h2><p>Note the argument order: ammunition, <b>atmosphere, rifle</b>, zero (as in the C# library).
+The full trajectory is driven, so spin drift, Coriolis, the wind and the aerodynamic jump
+are all in the zero. The impact is put on the aim point, offset by the zeroing offsets.</p><p>Declared in <a href="rust.TrajectoryCalculator.html">TrajectoryCalculator</a></p>
+<p>
+  <center><a href="rust.TrajectoryCalculator.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.TrajectoryCalculator');</script></body></html>

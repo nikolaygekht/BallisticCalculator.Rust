@@ -1,0 +1,41 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>convert</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>Function <b>convert</b></code></h1><h2>Brief</h2>
+<p>Converts a ballistic coefficient to another drag table at a reference Mach number.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>convert</b>(source: BallisticCoefficient, target_table: DragTableId, reference_mach: f64) -&gt; Result&lt;BallisticCoefficient, Error&gt;</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p><code class="ctag">source</code> must be a coefficient (not a form factor) and not <code class="ctag">GC</code>; <code class="ctag">target_table</code> must not be <code class="ctag">GC</code>; <code class="ctag">reference_mach</code> must be greater than 0. Otherwise <code class="ctag">Error::InvalidArgument</code>. A source already in <code class="ctag">target_table</code> is returned unchanged.</p><p>
+  <center><a href="rust.tools.ballistic_coefficient_converter.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.tools.ballistic_coefficient_converter');</script></body></html>

@@ -1,0 +1,121 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>DrgDragTable</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>DrgDragTable</b></code></h1>
+<h2>Brief</h2>
+<p>A custom drag table with the projectile it was measured for: a .drg file.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::DrgDragTable</code>. The table holds the projectile's <b>physical</b> drag
+coefficients, so it is run with <code class="ctag">ammunition.ammunition</code>, whose ballistic coefficient is the form
+factor 1 of <code class="ctag">GC</code> (<code class="ctag">&quot;F1GC&quot;</code>). The <code class="ctag">.drg</code> format has no muzzle velocity: a table read from a file
+has a 500 m/s placeholder, set the real one before calculating.</p>
+<p>The <code class="ctag">.drg</code> format: a header line <code class="ctag">CFM|BRL, name, weight (kg), diameter (m)[, length (m)[, source]]</code>,
+then one <code class="ctag">&quot;&lt;Cd&gt; &lt;Mach&gt;&quot;</code> line per point. Tables built from radar readings:
+<a href="rust.tools.radar_drag_table_factory.html"><code>radar_drag_table_factory</code></a>.</p><div id="open15" style="display:none">
+  <p>Reading a .drg file and calculating with it&nbsp;<a href="javascript: showdiv('close15'); hidediv('open15');" onclick="javascript: showdiv('close15'); hidediv('open15');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close15" style="display:inline">
+  <p>Reading a .drg file and calculating with it&nbsp;<a href="javascript: showdiv('open15'); hidediv('close15');" onclick="javascript: showdiv('open15'); hidediv('close15');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example15"><code class="rust">let drg = DrgDragTable::parse(&amp;std::fs::read_to_string(&quot;sierra-168gr-smk.drg&quot;)?)?;
+let mut ammunition = drg.ammunition.ammunition.clone();
+ammunition.muzzle_velocity = VelocityUnit::FeetPerSecond.new(2650.0);
+let trajectory = calculator.calculate(&amp;ammunition, &amp;rifle, None, &amp;shot, &amp;[], Some(&amp;drg.table))?;</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DrgDragTable.from_bc_curve.html">from_bc_curve</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Builds a custom table by scaling a standard curve with a BC-vs-Mach profile.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DrgDragTable.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A table from points and the projectile's data.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DrgDragTable.parse.html">parse</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads the text of a .drg file.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DrgDragTable.read.html">read</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads a .drg file from a reader (UTF-8).</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DrgDragTable.table.html">table</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The drag table (GC).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DrgDragTable.ammunition.html">ammunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The projectile.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DrgDragTable.to_drg_text.html">to_drg_text</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The text of the .drg file, as the C# library writes it.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.DrgDragTable.write.html">write</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Writes the .drg file in ASCII, as the C# library saves it (non-ASCII characters become ?).</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.drag.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

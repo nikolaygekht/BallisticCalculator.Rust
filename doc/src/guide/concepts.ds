@@ -1,0 +1,260 @@
+@article
+    @key=guide.units
+    @title=Measurements and units
+    @ingroup=guide
+    @brief=Every value carries its unit, and any unit of the right kind is accepted.
+
+    The calculator never takes a bare number for a physical value: a distance is "100 yards" or
+    "91.44 meters", never "100". A value keeps the unit it was given until it is converted, so
+    metric and US units can be mixed freely in one calculation.
+
+    # In JavaScript and C: text
+
+    A measurement is a string: a number followed by a unit name, `"100yd"`, `"2600ft/s"`,
+    `"68°F"`, `"0.25moa"`. Spaces between the number and the unit are allowed. The number follows
+    the .NET invariant grammar: an optional sign, `,` group separators, `.` as the decimal point,
+    an exponent (`"1,000.5yd"`, `"1e3m"`). The unit must end the text; when several unit names
+    could end it, the longest one that leaves a number in front wins (`"1.5mrad"` is 1.5
+    milliradians, `"2in/100yd"` is 2 inches per 100 yards).
+
+    Results are strings too, in full precision: they read back as exactly the same value. Use
+    `convertMeasurement` (`bc_convert_measurement`) to convert one to another unit and
+    `measurementValue` (`bc_measurement_value`) to get its number in a unit:
+
+    @example
+        @title=Converting
+        @tabs=yes
+        @show=yes
+        @tab
+            @title=JavaScript
+            @highlight=javascript
+            !convertMeasurement("100yd", "m");      // "91.44m"
+            !measurementValue("100yd", "m");        // 91.44
+            !measurementValue("0.25moa", "mrad");   // 0.0727...
+        @end
+        @tab
+            @title=C
+            @highlight=c
+            !char *text = NULL;
+            !double number = 0;
+            !bc_convert_measurement("100yd", "m", &amp;text);              /* "91.44m" */
+            !bc_free_string(text);
+            !bc_measurement_value("100yd", "m", &amp;number, &amp;text);      /* 91.44 */
+        @end
+    @end
+
+    In TypeScript each kind has its own string type (`DistanceString`, `VelocityString`, ...): a
+    wrong unit or a value of the wrong kind is a compile error; see
+    [link=js.stringtypes]String and union types[/link].
+
+    # In Rust: typed values
+
+    A measurement is a `Measurement<U>` of a unit enumeration: `DistanceUnit::Yard.new(100.0)`.
+    It converts with `value_in` and `to`, computes with `+ - * /` and compares across units of
+    one kind (`1yd == 36in`). Its `Display` is the same text the other APIs use, and it parses
+    from it. See [link=rust.measurements]Measurements in Rust[/link].
+
+    # The units
+
+    The most used units of each kind (a unit may have several names):
+
+    |!16%,Kind|84%,Units| >
+    |Distance|`in` (`"`), `ft` (`'`), `yd`, `mi`, `nm` (nautical mile), `mm`, `cm`, `m`, `km`, `µm`, `thou`, `ln` (line), `pt`, `p` (pica), `dm`, `fur`, `ftm`, `hh`|
+    |Velocity|`ft/s` (`fps`), `m/s` (`mps`), `km/h` (`kmph`), `mi/h` (`mph`), `kt`, `in/s`, `cm/s`, `ft/min`|
+    |Angle|`rad`, `°` (`deg`), `moa`, `mil` (NATO, 6400 per circle), `mrad`, `ths` (the Russian military thousandth), `in/100yd`, `cm/100m`, `%`, `turn`, `gon`, `arcsec`|
+    |Weight|`gr`, `g`, `kg`, `oz`, `lb`, `mg`, `dr`, `tr.oz`, `t`, `st`, `ct`, `slug`|
+    |Energy|`ft·lb` (`ft-lb`), `J`, `kJ`, `cal`, `kcal`, `BTU`, `wh`, `kwh`, `erg`|
+    |Pressure|`inHg`, `mmHg`, `hPa`, `mbar`, `bar`, `atm`, `pa`, `kPa`, `MPa`, `psi`, `torr`, `inH2O`, `mmH2O`|
+    |Temperature|`°F` (`F`), `°C` (`C`), `°K` (`K`), `°R`, `°Re`, `°De`|
+    |Time|`s`, `ms`, `µs` (`us`), `ns`, `min`, `h`, `d`|
+
+    The other kinds (area, volume, density, force, power, torque, acceleration, rotational speed,
+    solid angle, gas consumption) are available for conversions too.
+
+    Errors: text that is not a measurement is `INVALID_MEASUREMENT`; a unit of another kind
+    (`"100yd"` in `"kg"`) is `UNKNOWN_UNIT`. The message names the property (for example
+    `rifle.zero.distance`).
+@end
+
+@article
+    @key=guide.inputs
+    @title=The inputs
+    @ingroup=guide
+    @brief=Ammunition, rifle, atmosphere, wind and the options of the calculation.
+
+    The calculation takes the ammunition, the rifle, the atmosphere, the winds and the shot. The
+    names below are those of the JavaScript and C APIs (camelCase); in Rust the same fields are
+    snake_case.
+
+    # Ammunition
+
+    |!25%,Property|75%,Meaning| >
+    |`weight`|The bullet weight (`"168gr"`).|
+    |`ballisticCoefficient`|The ballistic coefficient with its drag table: `"0.223G7"`, `"0.475G1"`; `"F1GC"` is a form factor of 1 on a custom table. See [link=guide.drag]Drag tables[/link].|
+    |`muzzleVelocity`|The muzzle velocity (`"2700ft/s"`). The trajectory velocities are reported in its unit unless an output unit is set.|
+    |`bulletDiameter`, `bulletLength`|Optional. Needed for the spin drift, the aerodynamic jump and the stability factor (together with the rifling), and for a form factor.|
+
+    # Rifle
+
+    * `sight`: `sightHeight`, the height of the line of sight above the bore axis; optional
+      `verticalClick`, `horizontalClick`, the click values of the scope.
+    * `zero`: `distance`, the zero distance; optional `ammunition` and `atmosphere` used for the
+      zero only (when the rifle was zeroed with another load or in other weather);
+      `verticalOffset`, `horizontalOffset` for a zero that is not on the point of aim.
+    * `rifling` (optional): `riflingStep`, the twist (`"10in"` for 1:10), and `direction`,
+      `"left"` or `"right"`. With the bullet dimensions it enables the spin drift, the
+      aerodynamic jump and the stability factor.
+
+    # Atmosphere
+
+    `altitude`, `pressure`, `temperature`, `humidity` (a fraction 0 to 1, not percent). The
+    pressure is the **station** pressure, as measured at the altitude; with
+    `pressureAtSeaLevel: true` it is the pressure reduced to sea level, as weather reports give
+    it. Omitted: the default atmosphere of the C# library (sea level, 29.95 inHg, 15 °C, 78 % humidity). The
+    zero may have its own atmosphere (`rifle.zero.atmosphere`).
+
+    # Wind
+
+    A list of winds: `velocity`, `direction` (the direction the wind blows **from**, see
+    [link=guide.conventions]Conventions[/link]) and `maximumRange`, the distance up to which the
+    wind applies. The winds apply one after another and must be sorted by `maximumRange`; the
+    last one may have none (it applies to the rest of the trajectory).
+
+    # The shot
+
+    `step`, `maximumDistance`, the zero adjustments and the optional shot angle, cant, barrel
+    azimuth and latitude: see [link=guide.zeroing]Zeroing and the shot[/link].
+
+    # Options
+
+    `options` (Rust: the fields of [clink=rust.TrajectoryCalculator]TrajectoryCalculator[/clink]):
+
+    * `integrator`: `"midpointRK2"` (the default, second-order) or `"euler"` (the original
+      semi-implicit Euler scheme); see [link=howwecalculate.integration]Integration modes[/link].
+    * `maximumCalculationStepSize`: the largest integration step, default `"1m"`.
+    * `outputUnits` (JavaScript and C only): the units of the results; see
+      [link=guide.output]The trajectory[/link].
+
+    A custom drag table, when the coefficient refers to one (`GC`), is passed as `dragTable`.
+@end
+
+@article
+    @key=guide.conventions
+    @title=Conventions
+    @ingroup=guide
+    @brief=Signs, directions and defaults: what positive means.
+
+    |!25%,Quantity|75%,Convention| >
+    |Drop|Relative to the line of sight; negative below it. At the muzzle it is minus the sight height.|
+    |Windage|Positive to the **left**, negative to the right. It includes the wind, the spin drift and the Coriolis deflection.|
+    |Drop and windage adjustments|The angle under which the impact is seen: `atan(drop / distance)`; same signs. To correct, dial against it: a negative drop adjustment means dial up, a positive windage adjustment means dial right.|
+    |Wind direction|The direction the wind blows **from**: 0° is a tailwind (from behind the shooter), 90° from the right, 180° a headwind, 270° (or -90°) from the left.|
+    |Shot angle|Positive uphill.|
+    |Cant|The rotation of the rifle around the line of sight.|
+    |Barrel azimuth|The firing bearing: 0° north, clockwise. Used only for the Coriolis deflection.|
+    |Latitude|Positive north. With the azimuth it enables the Coriolis (Eötvös) deflection.|
+    |Humidity|A fraction 0 to 1, not percent.|
+    |Pressure|The station pressure, unless `pressureAtSeaLevel` is set.|
+    |Twist|`riflingStep` is the distance per turn: `"10in"` is a 1:10 twist.|
+    |Reticle coordinates|Angles, `x` to the right and `y` up from the zero point of the reticle; see [link=guide.reticles]Reticles[/link].|
+
+    **Units of the results.** In Rust the results are typed measurements: read them in any unit.
+    In JavaScript and C they are strings in the engine's units unless `options.outputUnits` says
+    otherwise: meters, the muzzle velocity's unit, joules, radians, pounds, seconds.
+
+    **The aerodynamic jump.** A crosswind lifts or lowers a spin-stabilized bullet (up for a wind
+    from the right with a right twist). The zero folds it in only when the winds are passed to
+    the zero calculation; a zero made without wind therefore shows a small drop offset at the
+    zero distance when the trajectory has a crosswind.
+
+    **Distances of the rows.** The rows are at multiples of `step`; their distance is where the
+    integration reached that range, a tiny fraction off (for example `99.99997yd`), so round it
+    for display.
+@end
+
+@article
+    @key=guide.zeroing
+    @title=Zeroing and the shot
+    @ingroup=guide
+    @brief=From the zero to the trajectory of a shot.
+
+    # The zero
+
+    The zero calculation finds the angle between the line of sight and the bore at which the
+    bullet crosses the line of sight at `rifle.zero.distance` (offset by the zero offsets, if
+    any). It uses the zero ammunition and atmosphere when the rifle has them, otherwise those of
+    the calculation, and includes the spin drift, the Coriolis deflection, the wind and the
+    aerodynamic jump when they are given. The result is `zeroDropAdjustment` and, when there is a
+    horizontal component, `zeroWindageAdjustment`.
+
+    * JavaScript: [clink=js.functions.calculateZero]calculateZero[/clink] returns a
+      [clink=js.ZeroResult]ZeroResult[/clink]; spread it into the shot: `{ ...zero, step, maximumDistance }`.
+    * C: [clink=c.functions.bc_calculate_zero]bc_calculate_zero[/clink], the same JSON.
+    * Rust: [clink=rust.TrajectoryCalculator]TrajectoryCalculator[/clink]`::calculate_zero_parameters`
+      returns a [clink=rust.ZeroCalculatedParameters]ZeroCalculatedParameters[/clink]; apply it
+      with [clink=rust.ShotParameters]ShotParameters[/clink]`::apply`.
+
+    A shot without the zero adjustments is fired with the bore parallel to the line of sight: the
+    trajectory is not zeroed. `ZERO_RANGE_CANNOT_BE_REACHED` means no barrel angle puts the bullet
+    on the line of sight at that distance (the zero is beyond the reach of the load).
+
+    # The shot
+
+    |!28%,Property|72%,Meaning| >
+    |`step`, `maximumDistance`|A row every `step` from the muzzle to `maximumDistance`.|
+    |`zeroDropAdjustment`, `zeroWindageAdjustment`|The zero, from the zero calculation.|
+    |`shotDropAdjustment`, `shotWindageAdjustment`|Extra elevation and windage dialed for this shot (clicks), on top of the zero.|
+    |`shotAngle`|The uphill (positive) or downhill angle of the shot.|
+    |`cantAngle`|The cant of the rifle.|
+    |`barrelAzimuth`, `latitude`|Both together enable the Coriolis deflection.|
+
+    # Clicks
+
+    The angular adjustments of the rows are what to dial: with a 0.25 MOA click, a drop adjustment
+    of -16.05 MOA at 600 yd is 64 clicks up. The trajectory sample prints the clicks for its load
+    (`examples/`, see [link=guide.samples]Samples[/link]).
+@end
+
+@article
+    @key=guide.output
+    @title=The trajectory
+    @ingroup=guide
+    @brief=What each row of the trajectory holds.
+
+    A trajectory is a list of rows, one per `step` from the muzzle (distance 0) to
+    `maximumDistance`. The calculation stops early when the bullet slows below 50 ft/s or drops
+    more than 10,000 ft.
+
+    |!28%,Field|72%,Meaning| >
+    |`time`|The time of flight.|
+    |`distance`|The distance along the line of sight.|
+    |`distanceFlat`|The horizontal distance (differs from `distance` for an angled shot).|
+    |`velocity`, `mach`|The velocity, and as a Mach number.|
+    |`drop`, `dropFlat`|The drop relative to the line of sight, and relative to the muzzle (vertical).|
+    |`windage`|The horizontal deviation, positive to the left.|
+    |`energy`|The kinetic energy.|
+    |`dropAdjustment`, `windageAdjustment`|The drop and windage as angles: what to dial or hold.|
+    |`lineOfSightElevation`, `lineOfDepartureElevation`|The height of the line of sight above the muzzle, and of the bore line (the trajectory without gravity) relative to the sight.|
+    |`optimalGameWeight`|The optimal game weight (an empirical rule: `weight² · velocity³ · 1.5e-12` lb, with the weight in grains and the velocity in ft/s).|
+    |`gyroscopicStability`|The Miller stability factor; present when the rifling and the bullet dimensions are known.|
+
+    Types: [clink=js.TrajectoryPoint]TrajectoryPoint[/clink] (JavaScript, C) and
+    [clink=rust.TrajectoryPoint]TrajectoryPoint[/clink] (Rust).
+
+    # Output units
+
+    In JavaScript and C, `options.outputUnits` sets the unit of each group of results:
+
+    |!20%,Property|80%,Applies to| >
+    |`distance`|`distance`, `distanceFlat`; the ranges of the point-blank range.|
+    |`drop`|`drop`, `dropFlat`, the elevations; the vertical impacts of the hit probability; the maximum ordinate.|
+    |`windage`|`windage`; the horizontal impacts of the hit probability.|
+    |`velocity`|`velocity`.|
+    |`energy`|`energy`.|
+    |`angle`|`dropAdjustment`, `windageAdjustment`; the zero adjustments.|
+    |`weight`|`optimalGameWeight`.|
+    |`time`|`time`.|
+
+    Without them the results are in the engine's units (meters, the muzzle velocity's unit,
+    joules, radians, pounds, seconds); `measurementValue` reads any of them in any unit anyway.
+@end

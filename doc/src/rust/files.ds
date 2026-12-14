@@ -1,0 +1,461 @@
+@group
+    @key=rust.files
+    @title=Files and dictionaries
+    @ingroup=rust
+    @brief=Ammunition and reticle files, and the caliber and bullet type dictionaries.
+    @sortclasses=no
+
+    The module [clink=rust.xml]xml[/clink] reads and writes the ammunition (`.ammo`, `.ammox`) and
+    reticle (`.reticle`) files of the C# application, byte for byte as it writes them; `.drg`
+    files are [clink=rust.DrgDragTable]DrgDragTable[/clink]. The module `dictionary` holds the
+    standard calibers and bullet types. See [link=guide.files]Files[/link].
+@end
+
+@class
+    @name=xml
+    @key=rust.xml
+    @ingroup=rust.files
+    @brief=Ammunition and reticle files in the XML of the C# application.
+    @type=functions
+    @sort=no
+
+    `ballistic_calculator::xml`. Two forms of ammunition files are read: the BXml form the C# library
+    writes (the application's `.ammox`, root `<ammunition-library-entry>`) and the legacy form of the
+    old application (`.ammo`, root `<ammo-info-ex>`). Only the BXml form is written, exactly as the C#
+    serializer writes it (no XML declaration, two-space indentation, `\r\n` line ends): save it as
+    UTF-8. Measurements are written in their full-precision text form. Every reading error is
+    `Error::InvalidXml` with the detail. The functions take and return text; reading and saving the
+    file is the caller's business (or use the `_from` readers).
+
+    @example
+        @title=Converting a legacy .ammo file
+        @highlight=rust
+        @show=yes
+        !use ballistic_calculator::xml;
+        !let entry = xml::read_ammunition(&amp;std::fs::read_to_string("308-amax-168gr.ammo")?)?;
+        !println!("{}: {} {}", entry.name, entry.ammunition.weight, entry.ammunition.ballistic_coefficient);
+        !std::fs::write("308-amax-168gr.ammox", xml::write_ammunition(&amp;entry))?;
+    @end
+
+    @member
+        @type=function
+        @name=read_ammunition
+        @key=read_ammunition
+        @scope=class
+        @visibility=public
+        @brief=Reads an ammunition entry from the text of an .ammox or a legacy .ammo file.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=read_ammunition
+            @params=text: &amp;str
+            @return=Result<AmmunitionLibraryEntry, Error>
+        @end
+
+        A leading byte order mark is ignored. The BXml form needs `name` and the `<ammunition>` child with `bullet-weight`, `ballistic-coefficient` and `muzzle-velocity`; the legacy form needs `table`, `bc`, `bullet-weight`, `muzzle-velocity` and `name`.
+    @end
+
+    @member
+        @type=function
+        @name=read_ammunition_from
+        @key=read_ammunition_from
+        @scope=class
+        @visibility=public
+        @brief=Reads an ammunition file from a reader (UTF-8, with or without a byte order mark).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=read_ammunition_from
+            @params=reader: impl std::io::Read
+            @return=Result<AmmunitionLibraryEntry, Error>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=write_ammunition
+        @key=write_ammunition
+        @scope=class
+        @visibility=public
+        @brief=Writes an ammunition entry in the BXml (.ammox) form, exactly as the C# library does.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=write_ammunition
+            @params=entry: &amp;AmmunitionLibraryEntry
+            @return=String
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=read_reticle
+        @key=read_reticle
+        @scope=class
+        @visibility=public
+        @brief=Reads a reticle from the text of a .reticle file.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=read_reticle
+            @params=text: &amp;str
+            @return=Result<ReticleDefinition, Error>
+        @end
+
+        Unknown attributes are ignored; an attribute that is present must parse, even an optional one.
+    @end
+
+    @member
+        @type=function
+        @name=read_reticle_from
+        @key=read_reticle_from
+        @scope=class
+        @visibility=public
+        @brief=Reads a reticle file from a reader (UTF-8, with or without a byte order mark).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=read_reticle_from
+            @params=reader: impl std::io::Read
+            @return=Result<ReticleDefinition, Error>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=write_reticle
+        @key=write_reticle
+        @scope=class
+        @visibility=public
+        @brief=Writes a reticle in the .reticle (BXml) form, exactly as the C# library does.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=write_reticle
+            @params=reticle: &amp;ReticleDefinition
+            @return=String
+        @end
+    @end
+@end
+
+@class
+    @name=AmmunitionCaliberDictionary
+    @key=rust.AmmunitionCaliberDictionary
+    @ingroup=rust.files
+    @brief=The calibers: type, group, bullet diameter and names.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::dictionary::AmmunitionCaliberDictionary`. A caliber name is the value of
+    [clink=rust.AmmunitionLibraryEntry.caliber]AmmunitionLibraryEntry::caliber[/clink].
+    `standard()` is a shared copy of the default list (the C# `Calibers.csv`,
+    `dictionary::DEFAULT_CALIBERS_CSV`); `create()` returns a new, modifiable one. It also has
+    `len`, `is_empty`, `get`, `as_slice`, `iter`, `add`, `remove_at` and indexing.
+
+    @example
+        @title=Looking a caliber up
+        @highlight=rust
+        @show=yes
+        !use ballistic_calculator::dictionary::AmmunitionCaliberDictionary;
+        !if let Some(c) = AmmunitionCaliberDictionary::standard().find(|c| c.is("7.62x51mm NATO")) {
+        !    println!("{} {}", c.name, c.bullet_diameter);
+        !}
+    @end
+
+    @member
+        @type=method
+        @name=standard
+        @key=standard
+        @scope=class
+        @visibility=public
+        @brief=The shared default dictionary, built on the first use.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=standard
+            @params=
+            @return=&amp;'static AmmunitionCaliberDictionary
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=create
+        @key=create
+        @scope=class
+        @visibility=public
+        @brief=A new dictionary filled with the default calibers.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=create
+            @params=
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=An empty dictionary.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=from_text
+        @key=from_text
+        @scope=class
+        @visibility=public
+        @brief=A new dictionary filled from a text in the format of read_text.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=from_text
+            @params=text: &amp;str, ignore_errors: bool
+            @return=Result<Self, Error>
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=read_text
+        @key=read_text
+        @scope=instance
+        @visibility=public
+        @brief=Reads calibers from a semicolon-separated text and appends them.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=read_text
+            @params=&amp;mut self, text: &amp;str, ignore_errors: bool
+            @return=Result<(), Error>
+        @end
+
+        One caliber per line, five fields: the type (`pistol`, `rifle`, `shotgun`, `cannon`), the caliber group (a distance or empty), the bullet diameter, the name, the alternative names separated with commas. Example: `rifle;4mm;0.172";.17 HMR;.17 Hornady Magnum Rimfire`. Without `ignore_errors` an invalid line is `Error::InvalidData` naming the line.
+    @end
+
+    @member
+        @type=method
+        @name=find
+        @key=find
+        @scope=instance
+        @visibility=public
+        @brief=The first caliber that matches the predicate.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=find
+            @name-suffix=<P: FnMut(&amp;AmmunitionCaliber) -> bool>
+            @params=&amp;self, predicate: P
+            @return=Option<&amp;AmmunitionCaliber>
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=index_of
+        @key=index_of
+        @scope=instance
+        @visibility=public
+        @brief=The index of the first caliber that matches the predicate.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=index_of
+            @name-suffix=<P: FnMut(&amp;AmmunitionCaliber) -> bool>
+            @params=&amp;self, predicate: P
+            @return=Option<usize>
+        @end
+    @end
+@end
+
+@class
+    @name=AmmunitionCaliber
+    @key=rust.AmmunitionCaliber
+    @ingroup=rust.files
+    @brief=An ammunition caliber of the dictionary.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::dictionary::AmmunitionCaliber`. The type, `AmmunitionCaliberType`:
+    `Pistol`, `Rifle`, `Shotgun`, `Cannon` (large bore, more than 14 mm).
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=Creates a caliber; alternative_names is a comma-separated list.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=type_of_ammunition: AmmunitionCaliberType, caliber_group: Option<Distance>, bullet_diameter: Distance, name: impl Into<String>, alternative_names: &amp;str
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=is
+        @key=is
+        @scope=instance
+        @visibility=public
+        @brief=Whether the name is the name or one of the alternative names (exact, case-sensitive).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=is
+            @params=&amp;self, name: &amp;str
+            @return=bool
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=type_of_ammunition
+        @key=type_of_ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The type of ammunition.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=type_of_ammunition
+            @return=AmmunitionCaliberType
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=caliber_group
+        @key=caliber_group
+        @scope=instance
+        @visibility=public
+        @brief=The caliber group, for example 7 mm for the cartridges between 7 and 8 mm.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=caliber_group
+            @return=Option<Distance>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=bullet_diameter
+        @key=bullet_diameter
+        @scope=instance
+        @visibility=public
+        @brief=The bullet diameter.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=bullet_diameter
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The name of the caliber.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=name
+            @return=String
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=alternative_names
+        @key=alternative_names
+        @scope=instance
+        @visibility=public
+        @brief=The alternative names of the caliber.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=alternative_names
+            @return=Vec<String>
+        @end
+    @end
+@end
+
+@class
+    @name=AmmunitionTypeDictionary
+    @key=rust.AmmunitionTypeDictionary
+    @ingroup=rust.files
+    @brief=The ammunition (bullet) types: FMJ, JHP, ...
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::dictionary::AmmunitionTypeDictionary`, a list of `AmmunitionType`
+    (`abbreviation`, `name`, both `String`; `AmmunitionType::new(abbreviation, name)`). The
+    abbreviation is the value of [clink=rust.AmmunitionLibraryEntry.ammunition_type]AmmunitionLibraryEntry::ammunition_type[/clink].
+    It has `len`, `is_empty`, `get`, `as_slice`, `iter`, `add`, `remove_at`, `sort_by`.
+
+    @member
+        @type=method
+        @name=standard
+        @key=standard
+        @scope=class
+        @visibility=public
+        @brief=The shared default dictionary, sorted by the abbreviation.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=standard
+            @params=
+            @return=&amp;'static AmmunitionTypeDictionary
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=create
+        @key=create
+        @scope=class
+        @visibility=public
+        @brief=A new dictionary filled with the default types.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=create
+            @params=
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=An empty dictionary.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=
+            @return=Self
+        @end
+    @end
+@end

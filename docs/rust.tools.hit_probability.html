@@ -1,0 +1,62 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>hit_probability</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>functions <b>hit_probability</b></code></h1>
+<h2>Brief</h2>
+<p>The hit probability by Monte Carlo over the shooter's error budget.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::tools::hit_probability</code>. Each simulated shot perturbs the muzzle velocity,
+the range estimate, the wind estimate and the aim (the shooter's group), then lands where the
+dialed hold puts it relative to the target center. The random numbers come from a built-in
+generator (xoshiro256 star-star seeded through SplitMix64): a seed reproduces a run within this library,
+not the C# one.</p><div id="open24" style="display:none">
+  <p>12 in at 600 yd&nbsp;<a href="javascript: showdiv('close24'); hidediv('open24');" onclick="javascript: showdiv('close24'); hidediv('open24');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close24" style="display:inline">
+  <p>12 in at 600 yd&nbsp;<a href="javascript: showdiv('open24'); hidediv('close24');" onclick="javascript: showdiv('open24'); hidediv('close24');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example24"><code class="rust">use ballistic_calculator::tools::hit_probability::{self, HitProbabilityParameters};
+let parameters = HitProbabilityParameters {
+    target_size: DistanceUnit::Inch.new(12.0),
+    muzzle_velocity_deviation_percent: 1.0,
+    group_size: AngularUnit::MOA.new(1.0),
+    distance_error_percent: 5.0,
+    wind_error_percent: 20.0,
+    seed: Some(12345),
+    ..HitProbabilityParameters::default()
+};
+let hit = hit_probability::estimate(&amp;TrajectoryCalculator::default(), &amp;ammunition, None,
+    &amp;rifle, &amp;shot, &amp;wind, &amp;parameters, None)?;
+println!(&quot;{:.1} %&quot;, hit.hit_probability * 100.0);</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.tools.hit_probability.estimate.html">estimate</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Estimates the hit probability against a target at the shot's maximum distance.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.tools.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

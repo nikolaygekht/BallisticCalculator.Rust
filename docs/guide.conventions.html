@@ -1,0 +1,89 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Conventions</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Conventions</h1>
+<h2>Brief</h2>
+<p>Signs, directions and defaults: what positive means.</p>
+<h2>Details</h2><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="25%"><p>Quantity</p></td>
+    <td class="thdr" width="75%"><p>Convention</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Drop</p></td>
+    <td class="tmain"><p>Relative to the line of sight; negative below it. At the muzzle it is minus the sight height.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Windage</p></td>
+    <td class="tmain"><p>Positive to the <b>left</b>, negative to the right. It includes the wind, the spin drift and the Coriolis deflection.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Drop and windage adjustments</p></td>
+    <td class="tmain"><p>The angle under which the impact is seen: <code class="ctag">atan(drop / distance)</code>; same signs. To correct, dial against it: a negative drop adjustment means dial up, a positive windage adjustment means dial right.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Wind direction</p></td>
+    <td class="tmain"><p>The direction the wind blows <b>from</b>: 0° is a tailwind (from behind the shooter), 90° from the right, 180° a headwind, 270° (or -90°) from the left.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Shot angle</p></td>
+    <td class="tmain"><p>Positive uphill.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Cant</p></td>
+    <td class="tmain"><p>The rotation of the rifle around the line of sight.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Barrel azimuth</p></td>
+    <td class="tmain"><p>The firing bearing: 0° north, clockwise. Used only for the Coriolis deflection.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Latitude</p></td>
+    <td class="tmain"><p>Positive north. With the azimuth it enables the Coriolis (Eötvös) deflection.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Humidity</p></td>
+    <td class="tmain"><p>A fraction 0 to 1, not percent.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Pressure</p></td>
+    <td class="tmain"><p>The station pressure, unless <code class="ctag">pressureAtSeaLevel</code> is set.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Twist</p></td>
+    <td class="tmain"><p><code class="ctag">riflingStep</code> is the distance per turn: <code class="ctag">&quot;10in&quot;</code> is a 1:10 twist.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>Reticle coordinates</p></td>
+    <td class="tmain"><p>Angles, <code class="ctag">x</code> to the right and <code class="ctag">y</code> up from the zero point of the reticle; see <a href="guide.reticles.html">Reticles</a>.</p></td>
+  </tr>
+</table><p><b>Units of the results.</b> In Rust the results are typed measurements: read them in any unit.
+In JavaScript and C they are strings in the engine's units unless <code class="ctag">options.outputUnits</code> says
+otherwise: meters, the muzzle velocity's unit, joules, radians, pounds, seconds.</p>
+<p><b>The aerodynamic jump.</b> A crosswind lifts or lowers a spin-stabilized bullet (up for a wind
+from the right with a right twist). The zero folds it in only when the winds are passed to
+the zero calculation; a zero made without wind therefore shows a small drop offset at the
+zero distance when the trajectory has a crosswind.</p>
+<p><b>Distances of the rows.</b> The rows are at multiples of <code class="ctag">step</code>; their distance is where the
+integration reached that range, a tiny fraction off (for example <code class="ctag">99.99997yd</code>), so round it
+for display.</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

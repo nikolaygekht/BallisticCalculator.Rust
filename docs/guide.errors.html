@@ -1,0 +1,135 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Errors</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Errors</h1>
+<h2>Brief</h2>
+<p>The error codes of the three APIs.</p>
+<h2>Details</h2><p>JavaScript throws an <code class="ctag">Error</code> with a <code class="ctag">code</code> property; C returns a
+<a href="c.BcStatus.html"><code>BcStatus</code></a> and puts the message into the output string; Rust returns
+a <code class="ctag">Result</code> with <a href="rust.Error.html"><code>ballistic_calculator::Error</code></a> (or the
+<code class="ctag">gehtsoft_measurements::Error</code> of a measurement). No API panics or crashes on bad input. The
+messages of JavaScript and C name the property that is wrong (<code class="ctag">rifle.zero.distance: ...</code>).</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="26%"><p>JavaScript code</p></td>
+    <td class="thdr" width="26%"><p>C status (value)</p></td>
+    <td class="thdr" width="20%"><p>Rust</p></td>
+    <td class="thdr" width="28%"><p>When</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">INVALID_INPUT</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_INPUT</code> (1)</p></td>
+    <td class="tmain"><p>-</p></td>
+    <td class="tmain"><p>The argument is not of the declared shape (C: also <code class="ctag">NULL</code>, not UTF-8, not JSON).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">INVALID_MEASUREMENT</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_MEASUREMENT</code> (2)</p></td>
+    <td class="tmain"><p>measurements <code class="ctag">InvalidMeasurement</code></p></td>
+    <td class="tmain"><p>A measurement cannot be read.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">UNKNOWN_UNIT</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_UNKNOWN_UNIT</code> (3)</p></td>
+    <td class="tmain"><p>measurements <code class="ctag">UnknownUnit</code></p></td>
+    <td class="tmain"><p>A unit of another kind.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">INVALID_BALLISTIC_COEFFICIENT</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_BALLISTIC_COEFFICIENT</code> (5)</p></td>
+    <td class="tmain"><p><code class="ctag">InvalidBallisticCoefficient</code></p></td>
+    <td class="tmain"><p>A coefficient text that cannot be read.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">UNKNOWN_DRAG_TABLE</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_UNKNOWN_DRAG_TABLE</code> (6)</p></td>
+    <td class="tmain"><p><code class="ctag">UnknownDragTable</code></p></td>
+    <td class="tmain"><p>An unknown table name.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">CUSTOM_DRAG_TABLE_REQUIRED</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_CUSTOM_DRAG_TABLE_REQUIRED</code> (7)</p></td>
+    <td class="tmain"><p><code class="ctag">CustomDragTableRequired</code></p></td>
+    <td class="tmain"><p>A <code class="ctag">GC</code> coefficient without a drag table.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">INVALID_DRAG_TABLE</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_DRAG_TABLE</code> (8)</p></td>
+    <td class="tmain"><p><code class="ctag">InvalidDragTable</code></p></td>
+    <td class="tmain"><p>Fewer than 2 points, or Mach not ascending.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">INVALID_DRG_FILE</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_DRG_FILE</code> (9)</p></td>
+    <td class="tmain"><p><code class="ctag">InvalidDrgFile</code></p></td>
+    <td class="tmain"><p>A <code class="ctag">.drg</code> text that cannot be read.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">INVALID_ARGUMENT</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_ARGUMENT</code> (10)</p></td>
+    <td class="tmain"><p><code class="ctag">InvalidArgument</code></p></td>
+    <td class="tmain"><p>An unusable argument: a form factor without the diameter, a zero step, a non-positive target size, a view box under 1 by 1, ...</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">UNUSABLE_BALLISTIC_COEFFICIENT</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_UNUSABLE_BALLISTIC_COEFFICIENT</code> (11)</p></td>
+    <td class="tmain"><p><code class="ctag">UnusableBallisticCoefficient</code></p></td>
+    <td class="tmain"><p>A coefficient that is not a positive finite number.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">TRAJECTORY_CANNOT_BE_CALCULATED</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_TRAJECTORY_CANNOT_BE_CALCULATED</code> (12)</p></td>
+    <td class="tmain"><p><code class="ctag">TrajectoryCannotBeCalculated</code></p></td>
+    <td class="tmain"><p>A step does not move the bullet downrange, or the velocity is no longer finite.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">ZERO_RANGE_CANNOT_BE_REACHED</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_ZERO_RANGE_CANNOT_BE_REACHED</code> (13)</p></td>
+    <td class="tmain"><p><code class="ctag">ZeroRangeCannotBeReached</code></p></td>
+    <td class="tmain"><p>No barrel angle zeroes the rifle at the zero distance.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">NO_SOLUTION</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_NO_SOLUTION</code> (14)</p></td>
+    <td class="tmain"><p><code class="ctag">NoSolution</code></p></td>
+    <td class="tmain"><p>Valid input without an answer: the trajectory never enters or leaves the point-blank corridor.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">INVALID_XML</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_XML</code> (15)</p></td>
+    <td class="tmain"><p><code class="ctag">InvalidXml</code></p></td>
+    <td class="tmain"><p>An ammunition or reticle file that is not well-formed or not of the expected kind.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">INVALID_DATA</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INVALID_DATA</code> (16)</p></td>
+    <td class="tmain"><p><code class="ctag">InvalidData</code></p></td>
+    <td class="tmain"><p>An invalid line of a data list (the built-in dictionaries never fail).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">INTERNAL</code></p></td>
+    <td class="tmain"><p><code class="ctag">BC_STATUS_INTERNAL</code> (99)</p></td>
+    <td class="tmain"><p>-</p></td>
+    <td class="tmain"><p>A bug: a result could not be produced (C: a caught panic).</p></td>
+  </tr>
+</table><p>C also has <code class="ctag">BC_STATUS_INVALID_FORMAT</code> (4) and <code class="ctag">BC_STATUS_ERROR</code> (98, a code of a later
+version).</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

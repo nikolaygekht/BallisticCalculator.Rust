@@ -1,0 +1,128 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Ammunition</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>Ammunition</b></code></h1>
+<h2>Brief</h2>
+<p>The projectile: weight, ballistic coefficient, muzzle velocity and dimensions.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::Ammunition</code>. The bullet diameter and length are optional; with them (and
+the rifling of the rifle) the calculation adds spin drift, the gyroscopic stability and the
+aerodynamic jump.</p><div id="open11" style="display:none">
+  <p>Ammunition with the bullet dimensions&nbsp;<a href="javascript: showdiv('close11'); hidediv('open11');" onclick="javascript: showdiv('close11'); hidediv('open11');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close11" style="display:inline">
+  <p>Ammunition with the bullet dimensions&nbsp;<a href="javascript: showdiv('open11'); hidediv('close11');" onclick="javascript: showdiv('open11'); hidediv('close11');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example11"><code class="rust">let ammunition = Ammunition::with_dimensions(
+    WeightUnit::Grain.new(175.0),
+    BallisticCoefficient::new(0.243, DragTableId::G7),
+    VelocityUnit::FeetPerSecond.new(2600.0),
+    DistanceUnit::Inch.new(0.308),
+    DistanceUnit::Inch.new(1.24),
+);</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Ammunition.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Ammunition without the bullet dimensions.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Ammunition.with_dimensions.html">with_dimensions</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Ammunition with the bullet diameter and length.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Ammunition.weight.html">weight</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The bullet weight.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Ammunition.ballistic_coefficient.html">ballistic_coefficient</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The ballistic coefficient.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Ammunition.muzzle_velocity.html">muzzle_velocity</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The muzzle velocity; its unit is the unit the trajectory velocities come in.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Ammunition.bullet_diameter.html">bullet_diameter</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The bullet diameter; needed for spin drift, stability, aerodynamic jump and a form-factor BC.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Ammunition.bullet_length.html">bullet_length</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The bullet length; needed for spin drift, stability and the aerodynamic jump.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Ammunition.custom_table_file_name.html">custom_table_file_name</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The file name of the custom drag table the ammunition is used with.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Ammunition.ballistic_coefficient_value.html">ballistic_coefficient_value</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The ballistic coefficient as a number.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.data.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

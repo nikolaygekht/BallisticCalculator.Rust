@@ -1,0 +1,115 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Installing and loading</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Installing and loading</h1>
+<h2>Brief</h2>
+<p>How to install the package and load it in Node, with a bundler and in a plain browser.</p>
+<h2>Details</h2><p></p>
+<h2>Installing</h2>
+<p>The package is released as a <code class="ctag">.tgz</code> file attached to the GitHub release of the repository
+(it is not on npmjs.com yet). Download it and install the file:</p><pre class="example" id="example27"><code class="bash">npm install ./nikolaygekht-ballistic-calculator-0.1.0.tgz</code></pre><p>To build it from the sources instead: <code class="ctag">bash js/build.sh</code> in the repository (Rust,
+<code class="ctag">wasm-pack</code> and the <code class="ctag">wasm32-unknown-unknown</code> target are needed) fills <code class="ctag">js/dist/</code>, and
+<code class="ctag">npm pack</code> in <code class="ctag">js/</code> makes the <code class="ctag">.tgz</code>.</p>
+<p></p>
+<h2>The three builds</h2>
+<p>The package contains three builds of the same API; the <code class="ctag">exports</code> of its <code class="ctag">package.json</code>
+pick the right one.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="20%"><p>Build</p></td>
+    <td class="thdr" width="30%"><p>Used by</p></td>
+    <td class="thdr" width="50%"><p>How to import</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">dist/node</code></p></td>
+    <td class="tmain"><p>Node (CommonJS; reads the <code class="ctag">.wasm</code> from the disk)</p></td>
+    <td class="tmain"><p><code class="ctag">import ... from &quot;@nikolaygekht/ballistic-calculator&quot;</code> or <code class="ctag">require(...)</code>: ready on import</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">dist/esm</code></p></td>
+    <td class="tmain"><p>bundlers: Vite, webpack 5, ...</p></td>
+    <td class="tmain"><p><code class="ctag">import ... from &quot;@nikolaygekht/ballistic-calculator&quot;</code>: ready on import (top-level <code class="ctag">await</code>)</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">dist/web</code></p></td>
+    <td class="tmain"><p>plain browsers, <code class="ctag">&lt;script type=&quot;module&quot;&gt;</code></p></td>
+    <td class="tmain"><p><code class="ctag">import init, ... from &quot;@nikolaygekht/ballistic-calculator/web&quot;</code>, then <code class="ctag">await init()</code> once</p></td>
+  </tr>
+</table><p><b>Node.</b> Import the package and call the functions; no initialization is needed. The package
+is tested with Node 22 and 26.</p>
+<p><b>Bundlers.</b> No plugin or configuration is needed: Vite and webpack 5 understand
+<code class="ctag">new URL(&quot;....wasm&quot;, import.meta.url)</code> and top-level <code class="ctag">await</code> by themselves and copy the
+<code class="ctag">.wasm</code> file into the build.</p>
+<p><b>Plain browsers.</b> Without a bundler the page loads the <code class="ctag">/web</code> build as an ES module and
+calls <code class="ctag">init()</code>, which fetches the <code class="ctag">.wasm</code> file next to the JavaScript file. An import map
+tells the browser where the package is:</p><div id="open28" style="display:none">
+  <p>A page without a bundler&nbsp;<a href="javascript: showdiv('close28'); hidediv('open28');" onclick="javascript: showdiv('close28'); hidediv('open28');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close28" style="display:inline">
+  <p>A page without a bundler&nbsp;<a href="javascript: showdiv('open28'); hidediv('close28');" onclick="javascript: showdiv('open28'); hidediv('close28');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example28"><code class="html">&lt;script type=&quot;importmap&quot;&gt;
+  { &quot;imports&quot;: { &quot;@nikolaygekht/ballistic-calculator/web&quot;:
+      &quot;./lib/ballistic-calculator/dist/web/ballistic_calculator.js&quot; } }
+&lt;/script&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import init, { calculateZero, version } from &quot;@nikolaygekht/ballistic-calculator/web&quot;;
+  await init();
+  console.log(version());
+&lt;/script&gt;</code></pre>
+</div><p>Such a page must be loaded from a web server (<code class="ctag">http://</code> or <code class="ctag">https://</code>): browsers load
+neither JavaScript modules nor WebAssembly from a page opened as a file (<code class="ctag">file://</code>). The
+browser sample of the repository explains it and comes with a small server; see
+<a href="guide.samples.html">Samples</a>.</p>
+<p></p>
+<h2>TypeScript</h2>
+<p>The package declares every function and object (<a href="js.types.html">Types</a>). Measurements
+are typed by template-literal types generated from the unit tables (<code class="ctag">DistanceString</code> is a
+number followed by a <code class="ctag">DistanceUnitName</code>), so a misspelled unit, a unit of the
+wrong kind or an unknown drag table is a compile error:</p><div id="open29" style="display:none">
+  <p>Types catch wrong units&nbsp;<a href="javascript: showdiv('close29'); hidediv('open29');" onclick="javascript: showdiv('close29'); hidediv('open29');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close29" style="display:inline">
+  <p>Types catch wrong units&nbsp;<a href="javascript: showdiv('open29'); hidediv('close29');" onclick="javascript: showdiv('open29'); hidediv('close29');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example29"><code class="typescript">import type { AmmunitionInput, DistanceString } from &quot;@nikolaygekht/ballistic-calculator&quot;;
+ 
+const ammunition: AmmunitionInput = {
+    weight: &quot;175gr&quot;, ballisticCoefficient: &quot;0.243G7&quot;, muzzleVelocity: &quot;2600ft/s&quot;,
+};
+const misspelled: DistanceString = &quot;100yds&quot;;      // error: &quot;yds&quot; is not a distance unit
+const wrongKind: DistanceString = &quot;2600ft/s&quot;;     // error: a velocity is not a distance</code></pre>
+</div><p>A value that comes from outside (a form, a file) is a plain <code class="ctag">string</code>: the functions check it
+at run time and throw an <code class="ctag">Error</code> with a <code class="ctag">code</code> (<a href="guide.errors.html">Errors</a>).</p>
+<p></p>
+<h2>Errors</h2>
+<p>Every function throws a JavaScript <code class="ctag">Error</code> whose <code class="ctag">code</code> property says what is wrong
+(<code class="ctag">INVALID_MEASUREMENT</code>, <code class="ctag">CUSTOM_DRAG_TABLE_REQUIRED</code>, ...) and whose message names the
+property, for example <code class="ctag">rifle.zero.distance: ...</code>. See <a href="guide.errors.html">Errors</a>.</p><div id="open30" style="display:none">
+  <p>Handling an error&nbsp;<a href="javascript: showdiv('close30'); hidediv('open30');" onclick="javascript: showdiv('close30'); hidediv('open30');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close30" style="display:inline">
+  <p>Handling an error&nbsp;<a href="javascript: showdiv('open30'); hidediv('close30');" onclick="javascript: showdiv('open30'); hidediv('close30');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example30"><code class="javascript">try {
+    calculateZero({ ammunition: { ...ammunition, weight: &quot;175 grains&quot; }, rifle });
+} catch (e) {
+    console.log(e.code, e.message);  // INVALID_MEASUREMENT ammunition.weight: ...
+}</code></pre>
+</div><p>
+  <center><a href="js.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

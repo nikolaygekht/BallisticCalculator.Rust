@@ -1,0 +1,65 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>drawReticleSvg</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>Function <b>drawReticleSvg</b></code></h1><h2>Brief</h2>
+<p>Draws a reticle as an SVG document, with bullet drop compensator labels and targets.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>TypeScript</td>
+  </tr>
+  <tr>
+    <td><code>export function <b>drawReticleSvg</b>(reticle: <a href="js.ReticleDefinition.html">ReticleDefinition</a>, options: <a href="js.DrawReticleSvgOptions.html">DrawReticleSvgOptions</a>): string</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Parameters</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>reticle</code></td>
+    <td class="tmain" width="69%"><p>The reticle.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>options</code></td>
+    <td class="tmain" width="69%"><p>The size of the picture, and optionally the title, the view box, the BDC labels and
+the targets.</p></td>
+  </tr>
+</table><p><b>Returns</b></p><p>The text of an SVG document: save it as an <code class="ctag">.svg</code> file, or put it into a page as
+inline SVG (parse it with <code class="ctag">DOMParser</code> rather than assigning <code class="ctag">innerHTML</code>).</p><h2>Details</h2><p>The reticle fills the view box (<code class="ctag">viewBoxWidth</code> × <code class="ctag">viewBoxWidth · yToXRatio</code> drawing
+units, <code class="ctag">0 0</code> at the top-left; coordinates are written as integers), shown <code class="ctag">width</code> ×
+<code class="ctag">height</code> big. Draw order: the reticle, then the BDC labels, then the targets.</p><ul class="main">
+  <li><p><code class="ctag">bdc</code> labels each bullet drop compensator point of the reticle with the distance (in <code class="ctag">units</code>, rounded) of the first trajectory row after the trajectory crosses the point's height. <code class="ctag">near: false</code> looks at the rows from <code class="ctag">zero</code> on (a far BDC), <code class="ctag">near: true</code> at the rows before <code class="ctag">zero</code>, where the bullet still rises to the line of sight. Use a step of 25 yd or less. In near mode the muzzle row (whose <code class="ctag">dropAdjustment</code> is 0) and the next one also cross the points below the center, which then get a label with the first step's distance.</p></li>
+  <li><p>Each of <code class="ctag">targets</code> is a square <code class="ctag">size</code> wide (its angular size at <code class="ctag">distance</code>), centered where the trajectory is at <code class="ctag">distance</code> (the last row not past it; nothing is drawn when no row is past it), not filled; its outline is <code class="ctag">lineWidth</code> wide, by default 1/500 of the reticle's width.</p></li>
+</ul><p>The trajectories are passed as <a href="js.functions.calculateTrajectory.html"><code>calculateTrajectory</code></a>
+returns them (any output units); only <code class="ctag">distance</code>, <code class="ctag">dropAdjustment</code> and
+<code class="ctag">windageAdjustment</code> are read. See <a href="guide.reticles.html">Reticles</a>.</p>
+<p>Throws an <code class="ctag">Error</code> with a <code class="ctag">code</code>: <code class="ctag">INVALID_INPUT</code>, <code class="ctag">INVALID_MEASUREMENT</code>, <code class="ctag">UNKNOWN_UNIT</code>
+(<code class="ctag">bdc.units</code>), <code class="ctag">INVALID_ARGUMENT</code> (a view box that is not at least 1 × 1).</p>
+<p>C: <a href="c.functions.bc_draw_reticle_svg.html"><code>bc_draw_reticle_svg</code></a>.</p><p>
+  <center><a href="js.functions.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('js.functions');</script></body></html>

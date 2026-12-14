@@ -1,0 +1,69 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>calculateZero</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>Function <b>calculateZero</b></code></h1><h2>Brief</h2>
+<p>Calculates the barrel adjustments that zero the rifle at rifle.zero.distance.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>TypeScript</td>
+  </tr>
+  <tr>
+    <td><code>export function <b>calculateZero</b>(input: <a href="js.ZeroInput.html">ZeroInput</a>): <a href="js.ZeroResult.html">ZeroResult</a></code></td>
+  </tr>
+</table></td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Parameters</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>input</code></td>
+    <td class="tmain" width="69%"><p>The ammunition, the rifle (zeroed at <code class="ctag">rifle.zero.distance</code>), and optionally the
+atmosphere, the shot geometry, the winds, a custom drag table, the accuracy and the
+calculator options.</p></td>
+  </tr>
+</table><p><b>Returns</b></p><p>The vertical and horizontal barrel adjustments: spread them into the <code class="ctag">shot</code> of
+<a href="js.functions.calculateTrajectory.html"><code>calculateTrajectory</code></a>.</p><h2>Details</h2><p>The impact lands on the aim point (offset by the zero offsets of <code class="ctag">rifle.zero</code>) with
+spin drift, Coriolis, the wind and the aerodynamic jump all included. A trajectory is
+not zeroed by itself: pass this result in its shot. See
+<a href="guide.zeroing.html">Zeroing and the shot</a>.</p><div id="open31" style="display:none">
+  <p>Zero, then calculate&nbsp;<a href="javascript: showdiv('close31'); hidediv('open31');" onclick="javascript: showdiv('close31'); hidediv('open31');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close31" style="display:inline">
+  <p>Zero, then calculate&nbsp;<a href="javascript: showdiv('open31'); hidediv('close31');" onclick="javascript: showdiv('open31'); hidediv('close31');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example31"><code class="javascript">const zero = calculateZero({ ammunition, rifle, atmosphere });
+const trajectory = calculateTrajectory({
+    ammunition, rifle, atmosphere,
+    shot: { ...zero, step: &quot;100yd&quot;, maximumDistance: &quot;1000yd&quot; },
+});</code></pre>
+</div><p>Throws an <code class="ctag">Error</code> with a <code class="ctag">code</code>: <code class="ctag">INVALID_INPUT</code>, <code class="ctag">INVALID_MEASUREMENT</code>, <code class="ctag">UNKNOWN_UNIT</code>,
+<code class="ctag">INVALID_BALLISTIC_COEFFICIENT</code>, <code class="ctag">CUSTOM_DRAG_TABLE_REQUIRED</code>, <code class="ctag">INVALID_DRAG_TABLE</code>,
+<code class="ctag">INVALID_ARGUMENT</code>, <code class="ctag">UNUSABLE_BALLISTIC_COEFFICIENT</code>, <code class="ctag">TRAJECTORY_CANNOT_BE_CALCULATED</code>,
+<code class="ctag">ZERO_RANGE_CANNOT_BE_REACHED</code> (<a href="guide.errors.html">Errors</a>).</p>
+<p>C: <a href="c.functions.bc_calculate_zero.html"><code>bc_calculate_zero</code></a>.</p><p>
+  <center><a href="js.functions.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('js.functions');</script></body></html>

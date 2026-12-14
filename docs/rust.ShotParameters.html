@@ -1,0 +1,141 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>ShotParameters</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>ShotParameters</b></code></h1>
+<h2>Brief</h2>
+<p>The parameters of a shot: the rows, the barrel adjustments, the geometry.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::ShotParameters</code>. The barrel elevation at launch is
+<code class="ctag">zero_drop_adjustment + shot_drop_adjustment + shot_angle</code>, the horizontal angle
+<code class="ctag">zero_windage_adjustment + shot_windage_adjustment</code> (+ left). See
+<a href="guide.zeroing.html">Zeroing and the shot</a>.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ShotParameters.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A level shot with rows every step up to maximum_distance, without the zero yet.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ShotParameters.step.html">step</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The distance between output rows.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ShotParameters.maximum_distance.html">maximum_distance</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The distance of the last output row.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ShotParameters.zero_drop_adjustment.html">zero_drop_adjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The vertical barrel elevation of the zero.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ShotParameters.zero_windage_adjustment.html">zero_windage_adjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The horizontal adjustment of the zero (+ left); None when there is nothing to correct.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ShotParameters.shot_drop_adjustment.html">shot_drop_adjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Extra elevation dialed for this shot (+ up).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ShotParameters.shot_windage_adjustment.html">shot_windage_adjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Extra windage dialed for this shot (+ left).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ShotParameters.cant_angle.html">cant_angle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The cant of the rifle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ShotParameters.shot_angle.html">shot_angle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The incline of the line of sight (+ up, - down).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ShotParameters.barrel_azimuth.html">barrel_azimuth</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The compass bearing of the barrel (0 degrees is north, clockwise).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ShotParameters.latitude.html">latitude</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The geographic latitude (north +, south -); None means no Earth rotation effects.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ShotParameters.apply.html">apply</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Takes the zero adjustments of a zeroing.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.calculation.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

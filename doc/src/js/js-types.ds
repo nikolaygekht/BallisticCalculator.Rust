@@ -1,0 +1,4040 @@
+@group
+    @key=js.types
+    @title=Types
+    @ingroup=js
+    @brief=The objects the functions take and return, as the TypeScript declarations of the package declare them.
+    @sortgroups=no
+
+    Every input and result is a plain object (JSON in the [link=c]C API[/link]). Property names are camelCase;
+    every measurement is a string such as `"100yd"` (see [link=js.stringtypes]String and union types[/link] and
+    [link=guide.units]Measurements and units[/link]). Optional properties may be omitted or `null`; extra properties
+    are ignored.
+@end
+
+@group
+    @key=js.types.calculation
+    @title=Trajectory calculation
+    @ingroup=js.types
+    @brief=The inputs and results of calculateZero and calculateTrajectory.
+@end
+
+@group
+    @key=js.types.tools
+    @title=Tools
+    @ingroup=js.types
+    @brief=The inputs and results of the analysis tools.
+@end
+
+@group
+    @key=js.types.files
+    @title=Files and dictionaries
+    @ingroup=js.types
+    @brief=The objects of the ammunition and drag table files and of the dictionaries.
+@end
+
+@group
+    @key=js.types.reticles
+    @title=Reticles
+    @ingroup=js.types
+    @brief=The reticle model and the options of drawReticleSvg.
+@end
+
+@class
+    @name=BallisticCoefficientResult
+    @key=js.BallisticCoefficientResult
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=A ballistic coefficient: the result of convertBallisticCoefficient
+
+    @member
+        @type=property
+        @name=ballisticCoefficient
+        @key=ballisticCoefficient
+        @scope=instance
+        @visibility=public
+        @brief=The text form, e.g. "0.65G1"
+        @declaration
+            @language=typescript
+            @name=ballisticCoefficient
+            @return=[link=js.stringtypes]BallisticCoefficientString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=value
+        @key=value
+        @scope=instance
+        @visibility=public
+        @brief=The coefficient
+        @declaration
+            @language=typescript
+            @name=value
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=table
+        @key=table
+        @scope=instance
+        @visibility=public
+        @brief=The drag table
+        @declaration
+            @language=typescript
+            @name=table
+            @return=[link=js.stringtypes]DragTableName[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleBulletDropCompensatorPoint
+    @key=js.ReticleBulletDropCompensatorPoint
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=A bullet drop compensator point: a mark labelled with the distance at which the trajectory crosses it (see drawReticleSvg)
+
+    @member
+        @type=property
+        @name=position
+        @key=position
+        @scope=instance
+        @visibility=public
+        @brief=The position of the mark
+        @declaration
+            @language=typescript
+            @name=position
+            @return=[link=js.ReticlePosition]ReticlePosition[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=textOffset
+        @key=textOffset
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal offset of the label from the mark (positive = to the right)
+        @declaration
+            @language=typescript
+            @name=textOffset
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=textHeight
+        @key=textHeight
+        @scope=instance
+        @visibility=public
+        @brief=The height of the label
+        @declaration
+            @language=typescript
+            @name=textHeight
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleCircle
+    @key=js.ReticleCircle
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=A circle
+
+    @member
+        @type=property
+        @name=center
+        @key=center
+        @scope=instance
+        @visibility=public
+        @brief=The center
+        @declaration
+            @language=typescript
+            @name=center
+            @return=[link=js.ReticlePosition]ReticlePosition[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=radius
+        @key=radius
+        @scope=instance
+        @visibility=public
+        @brief=The radius
+        @declaration
+            @language=typescript
+            @name=radius
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=fill
+        @key=fill
+        @scope=instance
+        @visibility=public
+        @brief=Whether the circle is filled; omitted = not filled
+        @declaration
+            @language=typescript
+            @name=fill
+            @name-suffix=?
+            @return=boolean
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=lineWidth
+        @key=lineWidth
+        @scope=instance
+        @visibility=public
+        @brief=The line width; omitted = the thinnest line
+        @declaration
+            @language=typescript
+            @name=lineWidth
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=color
+        @key=color
+        @scope=instance
+        @visibility=public
+        @brief=The line and fill color; omitted = black
+        @declaration
+            @language=typescript
+            @name=color
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=lineStyle
+        @key=lineStyle
+        @scope=instance
+        @visibility=public
+        @brief=The stroke style; omitted = solid
+        @declaration
+            @language=typescript
+            @name=lineStyle
+            @name-suffix=?
+            @return=[link=js.stringtypes]ReticleLineStyle[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=DragTableInput
+    @key=js.DragTableInput
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=A custom (GC) drag table: at least two points in strictly ascending Mach order
+
+    A custom (`GC`) drag table: at least two points in strictly ascending Mach order. The result of `readDrg` / `radarDragTable` can be passed as is (its `points` are used).
+
+    @member
+        @type=property
+        @name=points
+        @key=points
+        @scope=instance
+        @visibility=public
+        @brief=The points of the curve
+        @declaration
+            @language=typescript
+            @name=points
+            @return=[link=js.DragTablePoint]DragTablePoint[/link][]
+        @end
+    @end
+@end
+
+@class
+    @name=DrgDragTable
+    @key=js.DrgDragTable
+    @ingroup=js.types.files
+    @type=interface
+    @sort=no
+    @brief=A custom drag table with the projectile it was measured for: the result of readDrg and radarDragTable (engine DrgDragTable)
+
+    A custom drag table with the projectile it was measured for: the result of `readDrg` and `radarDragTable` (engine `DrgDragTable`). Pass `ammunition` as the shot's ammunition (its ballistic coefficient is the form factor `F1GC`) and the object itself as `dragTable`.
+
+    @member
+        @type=property
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The name of the projectile
+        @declaration
+            @language=typescript
+            @name=name
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=source
+        @key=source
+        @scope=instance
+        @visibility=public
+        @brief=Where the data comes from
+        @declaration
+            @language=typescript
+            @name=source
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The projectile; its muzzle velocity is a placeholder (500 m/s) for a .drg file
+        @declaration
+            @language=typescript
+            @name=ammunition
+            @return=[link=js.AmmunitionInput]AmmunitionInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=points
+        @key=points
+        @scope=instance
+        @visibility=public
+        @brief=The drag curve
+        @declaration
+            @language=typescript
+            @name=points
+            @return=[link=js.DragTablePoint]DragTablePoint[/link][]
+        @end
+    @end
+@end
+
+@class
+    @name=RadarReading
+    @key=js.RadarReading
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=A downrange velocity measurement (Doppler radar output)
+
+    @member
+        @type=property
+        @name=distance
+        @key=distance
+        @scope=instance
+        @visibility=public
+        @brief=The distance from the muzzle
+        @declaration
+            @language=typescript
+            @name=distance
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=velocity
+        @key=velocity
+        @scope=instance
+        @visibility=public
+        @brief=The velocity measured there
+        @declaration
+            @language=typescript
+            @name=velocity
+            @return=[link=js.stringtypes]VelocityString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=ReticlePath
+    @key=js.ReticlePath
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=A figure made of lines and arcs
+
+    @member
+        @type=property
+        @name=fill
+        @key=fill
+        @scope=instance
+        @visibility=public
+        @brief=Whether the path is closed and filled; omitted = not filled
+        @declaration
+            @language=typescript
+            @name=fill
+            @name-suffix=?
+            @return=boolean
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=lineWidth
+        @key=lineWidth
+        @scope=instance
+        @visibility=public
+        @brief=The line width; omitted = the thinnest line
+        @declaration
+            @language=typescript
+            @name=lineWidth
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=color
+        @key=color
+        @scope=instance
+        @visibility=public
+        @brief=The line and fill color; omitted = black
+        @declaration
+            @language=typescript
+            @name=color
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=lineStyle
+        @key=lineStyle
+        @scope=instance
+        @visibility=public
+        @brief=The stroke style; omitted = solid
+        @declaration
+            @language=typescript
+            @name=lineStyle
+            @name-suffix=?
+            @return=[link=js.stringtypes]ReticleLineStyle[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=elements
+        @key=elements
+        @scope=instance
+        @visibility=public
+        @brief=The steps, in drawing order (may be omitted in an input)
+        @declaration
+            @language=typescript
+            @name=elements
+            @name-suffix=?
+            @return=[link=js.stringtypes]ReticlePathElement[/link][]
+        @end
+    @end
+@end
+
+@class
+    @name=ReticlePosition
+    @key=js.ReticlePosition
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=A point (or a size) of a reticle in angles (engine ReticlePosition): x grows to the right of the zero point, y upwards
+
+    @member
+        @type=property
+        @name=x
+        @key=x
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal coordinate
+        @declaration
+            @language=typescript
+            @name=x
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=y
+        @key=y
+        @scope=instance
+        @visibility=public
+        @brief=The vertical coordinate
+        @declaration
+            @language=typescript
+            @name=y
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=DragTablePoint
+    @key=js.DragTablePoint
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=A point of a drag curve: the drag coefficient at a Mach number (engine DragTablePoint)
+
+    @member
+        @type=property
+        @name=mach
+        @key=mach
+        @scope=instance
+        @visibility=public
+        @brief=The Mach number
+        @declaration
+            @language=typescript
+            @name=mach
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=dragCoefficient
+        @key=dragCoefficient
+        @scope=instance
+        @visibility=public
+        @brief=The drag coefficient
+        @declaration
+            @language=typescript
+            @name=dragCoefficient
+            @return=number
+        @end
+    @end
+@end
+
+@class
+    @name=TwistRecommendation
+    @key=js.TwistRecommendation
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=A recommended range of barrel twists (as steps: a slower twist is a longer step), the result of recommendTwist: minimumTwist >= optimalTwist >= maximumTwist
+
+    @member
+        @type=property
+        @name=minimumTwist
+        @key=minimumTwist
+        @scope=instance
+        @visibility=public
+        @brief=The slowest twist (longest step) that still reaches minimumStability
+        @declaration
+            @language=typescript
+            @name=minimumTwist
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=optimalTwist
+        @key=optimalTwist
+        @scope=instance
+        @visibility=public
+        @brief=The twist that reaches optimalStability: the recommended choice
+        @declaration
+            @language=typescript
+            @name=optimalTwist
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=maximumTwist
+        @key=maximumTwist
+        @scope=instance
+        @visibility=public
+        @brief=The fastest twist (shortest step), at maximumStability
+        @declaration
+            @language=typescript
+            @name=maximumTwist
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=minimumStability
+        @key=minimumStability
+        @scope=instance
+        @visibility=public
+        @brief=The stability targeted by minimumTwist
+        @declaration
+            @language=typescript
+            @name=minimumStability
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=optimalStability
+        @key=optimalStability
+        @scope=instance
+        @visibility=public
+        @brief=The stability targeted by optimalTwist
+        @declaration
+            @language=typescript
+            @name=optimalStability
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=maximumStability
+        @key=maximumStability
+        @scope=instance
+        @visibility=public
+        @brief=The stability targeted by maximumTwist
+        @declaration
+            @language=typescript
+            @name=maximumStability
+            @return=number
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleRectangle
+    @key=js.ReticleRectangle
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=A rectangle
+
+    @member
+        @type=property
+        @name=topLeft
+        @key=topLeft
+        @scope=instance
+        @visibility=public
+        @brief=The top-left corner
+        @declaration
+            @language=typescript
+            @name=topLeft
+            @return=[link=js.ReticlePosition]ReticlePosition[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=size
+        @key=size
+        @scope=instance
+        @visibility=public
+        @brief=The width (x) and the height (y)
+        @declaration
+            @language=typescript
+            @name=size
+            @return=[link=js.ReticlePosition]ReticlePosition[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=fill
+        @key=fill
+        @scope=instance
+        @visibility=public
+        @brief=Whether the rectangle is filled; omitted = not filled
+        @declaration
+            @language=typescript
+            @name=fill
+            @name-suffix=?
+            @return=boolean
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=lineWidth
+        @key=lineWidth
+        @scope=instance
+        @visibility=public
+        @brief=The line width; omitted = the thinnest line
+        @declaration
+            @language=typescript
+            @name=lineWidth
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=color
+        @key=color
+        @scope=instance
+        @visibility=public
+        @brief=The line and fill color; omitted = black
+        @declaration
+            @language=typescript
+            @name=color
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=lineStyle
+        @key=lineStyle
+        @scope=instance
+        @visibility=public
+        @brief=The stroke style; omitted = solid
+        @declaration
+            @language=typescript
+            @name=lineStyle
+            @name-suffix=?
+            @return=[link=js.stringtypes]ReticleLineStyle[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleDefinition
+    @key=js.ReticleDefinition
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=A reticle (engine ReticleDefinition): elements in angles relative to the zero point, x to the right, y upwards
+
+    @member
+        @type=property
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The name
+        @declaration
+            @language=typescript
+            @name=name
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=size
+        @key=size
+        @scope=instance
+        @visibility=public
+        @brief=The size: the width (x) and the height (y) of the field the reticle covers
+        @declaration
+            @language=typescript
+            @name=size
+            @return=[link=js.ReticlePosition]ReticlePosition[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=zero
+        @key=zero
+        @scope=instance
+        @visibility=public
+        @brief=The zero point, measured from the top-left corner (x to the right, y downwards); omitted = the center
+        @declaration
+            @language=typescript
+            @name=zero
+            @name-suffix=?
+            @return=[link=js.ReticlePosition]ReticlePosition[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=elements
+        @key=elements
+        @scope=instance
+        @visibility=public
+        @brief=The elements, in drawing order (may be omitted in an input, as in the engine's JSON)
+        @declaration
+            @language=typescript
+            @name=elements
+            @name-suffix=?
+            @return=[link=js.stringtypes]ReticleElement[/link][]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=bulletDropCompensator
+        @key=bulletDropCompensator
+        @scope=instance
+        @visibility=public
+        @brief=The bullet drop compensator points (may be omitted in an input; always present in a result)
+        @declaration
+            @language=typescript
+            @name=bulletDropCompensator
+            @name-suffix=?
+            @return=[link=js.ReticleBulletDropCompensatorPoint]ReticleBulletDropCompensatorPoint[/link][]
+        @end
+    @end
+@end
+
+@class
+    @name=ShotImpact
+    @key=js.ShotImpact
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=A simulated impact relative to the target center (+ left, + up)
+
+    @member
+        @type=property
+        @name=horizontal
+        @key=horizontal
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal miss (+ left), in outputUnits.windage or meters
+        @declaration
+            @language=typescript
+            @name=horizontal
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=vertical
+        @key=vertical
+        @scope=instance
+        @visibility=public
+        @brief=The vertical miss (+ up), in outputUnits.drop or meters
+        @declaration
+            @language=typescript
+            @name=vertical
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleLine
+    @key=js.ReticleLine
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=A straight line
+
+    @member
+        @type=property
+        @name=start
+        @key=start
+        @scope=instance
+        @visibility=public
+        @brief=The start
+        @declaration
+            @language=typescript
+            @name=start
+            @return=[link=js.ReticlePosition]ReticlePosition[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=end
+        @key=end
+        @scope=instance
+        @visibility=public
+        @brief=The end
+        @declaration
+            @language=typescript
+            @name=end
+            @return=[link=js.ReticlePosition]ReticlePosition[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=lineWidth
+        @key=lineWidth
+        @scope=instance
+        @visibility=public
+        @brief=The line width; omitted = the thinnest line
+        @declaration
+            @language=typescript
+            @name=lineWidth
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=color
+        @key=color
+        @scope=instance
+        @visibility=public
+        @brief=The color (an SVG/HTML color); omitted = black
+        @declaration
+            @language=typescript
+            @name=color
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=lineStyle
+        @key=lineStyle
+        @scope=instance
+        @visibility=public
+        @brief=The stroke style; omitted = solid
+        @declaration
+            @language=typescript
+            @name=lineStyle
+            @name-suffix=?
+            @return=[link=js.stringtypes]ReticleLineStyle[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=TargetOverlay
+    @key=js.TargetOverlay
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=A target of drawReticleSvg: a square drawn where the trajectory hits at distance
+
+    @member
+        @type=property
+        @name=trajectory
+        @key=trajectory
+        @scope=instance
+        @visibility=public
+        @brief=The trajectory from calculateTrajectory; it must extend past distance
+        @declaration
+            @language=typescript
+            @name=trajectory
+            @return=Pick<[link=js.TrajectoryPoint]TrajectoryPoint[/link], "distance" | "dropAdjustment" | "windageAdjustment">[]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=size
+        @key=size
+        @scope=instance
+        @visibility=public
+        @brief=The size of a side of the target
+        @declaration
+            @language=typescript
+            @name=size
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=distance
+        @key=distance
+        @scope=instance
+        @visibility=public
+        @brief=The distance to the target
+        @declaration
+            @language=typescript
+            @name=distance
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=color
+        @key=color
+        @scope=instance
+        @visibility=public
+        @brief=The color of the target; default "red"
+        @declaration
+            @language=typescript
+            @name=color
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=lineWidth
+        @key=lineWidth
+        @scope=instance
+        @visibility=public
+        @brief=The width of the target's outline; default 1/500 of the reticle's width (the C# library uses one canvas unit, too thin to see)
+        @declaration
+            @language=typescript
+            @name=lineWidth
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=ReticleText
+    @key=js.ReticleText
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=A text label
+
+    @member
+        @type=property
+        @name=position
+        @key=position
+        @scope=instance
+        @visibility=public
+        @brief=The position: where anchor says horizontally, the bottom of the text vertically
+        @declaration
+            @language=typescript
+            @name=position
+            @return=[link=js.ReticlePosition]ReticlePosition[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=textHeight
+        @key=textHeight
+        @scope=instance
+        @visibility=public
+        @brief=The height of the text
+        @declaration
+            @language=typescript
+            @name=textHeight
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=text
+        @key=text
+        @scope=instance
+        @visibility=public
+        @brief=The text
+        @declaration
+            @language=typescript
+            @name=text
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=anchor
+        @key=anchor
+        @scope=instance
+        @visibility=public
+        @brief=The anchor; omitted = left
+        @declaration
+            @language=typescript
+            @name=anchor
+            @name-suffix=?
+            @return=[link=js.stringtypes]TextAnchor[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=color
+        @key=color
+        @scope=instance
+        @visibility=public
+        @brief=The color; omitted = black
+        @declaration
+            @language=typescript
+            @name=color
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+@end
+
+@class
+    @name=WindInput
+    @key=js.WindInput
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=A wind (engine Wind)
+
+    A wind (engine `Wind`). Direction: 0° blows toward the target (tailwind), 90° from the right, 180° toward the shooter, 270° from the left.
+
+    @member
+        @type=property
+        @name=velocity
+        @key=velocity
+        @scope=instance
+        @visibility=public
+        @brief=The wind speed, e.g. "10mph"
+        @declaration
+            @language=typescript
+            @name=velocity
+            @return=[link=js.stringtypes]VelocityString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=direction
+        @key=direction
+        @scope=instance
+        @visibility=public
+        @brief=The direction the wind blows from, e.g. "90°" (see the type documentation)
+        @declaration
+            @language=typescript
+            @name=direction
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=maximumRange
+        @key=maximumRange
+        @scope=instance
+        @visibility=public
+        @brief=The range up to which this wind applies; omitted for the rest of the trajectory
+        @declaration
+            @language=typescript
+            @name=maximumRange
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+        The range up to which this wind applies; omitted for the rest of the trajectory. Several winds apply one after another and must be sorted by this range.
+    @end
+@end
+
+@class
+    @name=AmmunitionType
+    @key=js.AmmunitionType
+    @ingroup=js.types.files
+    @type=interface
+    @sort=no
+    @brief=An ammunition (bullet) type, e.g. FMJ — "Full Metal Jacket" (engine dictionary::AmmunitionType)
+
+    @member
+        @type=property
+        @name=abbreviation
+        @key=abbreviation
+        @scope=instance
+        @visibility=public
+        @brief=The short name (the value for AmmunitionLibraryEntry.ammunitionType)
+        @declaration
+            @language=typescript
+            @name=abbreviation
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The full name
+        @declaration
+            @language=typescript
+            @name=name
+            @return=string
+        @end
+    @end
+@end
+
+@class
+    @name=AmmunitionCaliber
+    @key=js.AmmunitionCaliber
+    @ingroup=js.types.files
+    @type=interface
+    @sort=no
+    @brief=An ammunition caliber (engine dictionary::AmmunitionCaliber)
+
+    @member
+        @type=property
+        @name=typeOfAmmunition
+        @key=typeOfAmmunition
+        @scope=instance
+        @visibility=public
+        @brief=The type of ammunition
+        @declaration
+            @language=typescript
+            @name=typeOfAmmunition
+            @return=[link=js.stringtypes]AmmunitionCaliberType[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=caliberGroup
+        @key=caliberGroup
+        @scope=instance
+        @visibility=public
+        @brief=The caliber group, e.g. "7mm" for all cartridges between 7 and 8 mm
+        @declaration
+            @language=typescript
+            @name=caliberGroup
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=bulletDiameter
+        @key=bulletDiameter
+        @scope=instance
+        @visibility=public
+        @brief=The bullet diameter
+        @declaration
+            @language=typescript
+            @name=bulletDiameter
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The name of the caliber (the value for AmmunitionLibraryEntry.caliber)
+        @declaration
+            @language=typescript
+            @name=name
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=alternativeNames
+        @key=alternativeNames
+        @scope=instance
+        @visibility=public
+        @brief=The alternative names of the caliber
+        @declaration
+            @language=typescript
+            @name=alternativeNames
+            @return=string[]
+        @end
+    @end
+@end
+
+@class
+    @name=AmmunitionLibraryEntry
+    @key=js.AmmunitionLibraryEntry
+    @ingroup=js.types.files
+    @type=interface
+    @sort=no
+    @brief=An entry of an ammunition library: the ammunition with its descriptive data (engine AmmunitionLibraryEntry)
+
+    An entry of an ammunition library: the ammunition with its descriptive data (engine `AmmunitionLibraryEntry`). `ammunition` can be passed to the calculation as is.
+
+    @member
+        @type=property
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The name of the projectile, e.g. "168 gr BTHP"
+        @declaration
+            @language=typescript
+            @name=name
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=source
+        @key=source
+        @scope=instance
+        @visibility=public
+        @brief=Where the data comes from
+        @declaration
+            @language=typescript
+            @name=source
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=caliber
+        @key=caliber
+        @scope=instance
+        @visibility=public
+        @brief=The caliber, e.g. ".308 Winchester" (a name of ammunitionCalibers(), by convention)
+        @declaration
+            @language=typescript
+            @name=caliber
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=ammunitionType
+        @key=ammunitionType
+        @scope=instance
+        @visibility=public
+        @brief=The bullet type, e.g. "BTHP" (an abbreviation of ammunitionTypes(), by convention)
+        @declaration
+            @language=typescript
+            @name=ammunitionType
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=barrelLength
+        @key=barrelLength
+        @scope=instance
+        @visibility=public
+        @brief=The length of the barrel the muzzle velocity was measured with
+        @declaration
+            @language=typescript
+            @name=barrelLength
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The projectile
+        @declaration
+            @language=typescript
+            @name=ammunition
+            @return=[link=js.AmmunitionInput]AmmunitionInput[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=ZeroingInput
+    @key=js.ZeroingInput
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=How the rifle is zeroed (engine ZeroingParameters)
+
+    @member
+        @type=property
+        @name=distance
+        @key=distance
+        @scope=instance
+        @visibility=public
+        @brief=The zero distance, e.g. "100yd"
+        @declaration
+            @language=typescript
+            @name=distance
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The ammunition the rifle was zeroed with, when it differs from the shot's
+        @declaration
+            @language=typescript
+            @name=ammunition
+            @name-suffix=?
+            @return=[link=js.AmmunitionInput]AmmunitionInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=atmosphere
+        @key=atmosphere
+        @scope=instance
+        @visibility=public
+        @brief=The atmosphere the rifle was zeroed in, when it differs from the shot's
+        @declaration
+            @language=typescript
+            @name=atmosphere
+            @name-suffix=?
+            @return=[link=js.AtmosphereInput]AtmosphereInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=verticalOffset
+        @key=verticalOffset
+        @scope=instance
+        @visibility=public
+        @brief=The vertical offset of the zero impact from the aim point (+ up)
+        @declaration
+            @language=typescript
+            @name=verticalOffset
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=horizontalOffset
+        @key=horizontalOffset
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal offset of the zero impact from the aim point (+ left, − right)
+        @declaration
+            @language=typescript
+            @name=horizontalOffset
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=TrajectoryPoint
+    @key=js.TrajectoryPoint
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=One row of a calculated trajectory (engine TrajectoryPoint)
+
+    One row of a calculated trajectory (engine `TrajectoryPoint`). The measurements are in `options.outputUnits`, or else in the engine's units (meters, the muzzle velocity's unit, joules, radians, pounds, seconds).
+
+    @member
+        @type=property
+        @name=time
+        @key=time
+        @scope=instance
+        @visibility=public
+        @brief=The time of flight (truncated to whole 100 ns ticks, like a .NET TimeSpan)
+        @declaration
+            @language=typescript
+            @name=time
+            @return=[link=js.stringtypes]TimeString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=distance
+        @key=distance
+        @scope=instance
+        @visibility=public
+        @brief=The distance along the line of sight
+        @declaration
+            @language=typescript
+            @name=distance
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=distanceFlat
+        @key=distanceFlat
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal distance
+        @declaration
+            @language=typescript
+            @name=distanceFlat
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=velocity
+        @key=velocity
+        @scope=instance
+        @visibility=public
+        @brief=The velocity
+        @declaration
+            @language=typescript
+            @name=velocity
+            @return=[link=js.stringtypes]VelocityString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=mach
+        @key=mach
+        @scope=instance
+        @visibility=public
+        @brief=The velocity as a Mach number
+        @declaration
+            @language=typescript
+            @name=mach
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=drop
+        @key=drop
+        @scope=instance
+        @visibility=public
+        @brief=The drop relative to the line of sight (−sight height at the muzzle)
+        @declaration
+            @language=typescript
+            @name=drop
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=dropFlat
+        @key=dropFlat
+        @scope=instance
+        @visibility=public
+        @brief=The drop relative to the muzzle (vertical)
+        @declaration
+            @language=typescript
+            @name=dropFlat
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=windage
+        @key=windage
+        @scope=instance
+        @visibility=public
+        @brief=The windage (left +, right −), including spin drift and Coriolis when they apply
+        @declaration
+            @language=typescript
+            @name=windage
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=energy
+        @key=energy
+        @scope=instance
+        @visibility=public
+        @brief=The kinetic energy
+        @declaration
+            @language=typescript
+            @name=energy
+            @return=[link=js.stringtypes]EnergyString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=lineOfSightElevation
+        @key=lineOfSightElevation
+        @scope=instance
+        @visibility=public
+        @brief=The height of the line of sight above the muzzle
+        @declaration
+            @language=typescript
+            @name=lineOfSightElevation
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=lineOfDepartureElevation
+        @key=lineOfDepartureElevation
+        @scope=instance
+        @visibility=public
+        @brief=The height of the bore line (the trajectory without gravity) relative to the sight
+        @declaration
+            @language=typescript
+            @name=lineOfDepartureElevation
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=dropAdjustment
+        @key=dropAdjustment
+        @scope=instance
+        @visibility=public
+        @brief=The angular drop correction: atan(drop / distance)
+        @declaration
+            @language=typescript
+            @name=dropAdjustment
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=windageAdjustment
+        @key=windageAdjustment
+        @scope=instance
+        @visibility=public
+        @brief=The angular windage correction: atan(windage / distance)
+        @declaration
+            @language=typescript
+            @name=windageAdjustment
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=optimalGameWeight
+        @key=optimalGameWeight
+        @scope=instance
+        @visibility=public
+        @brief=The optimal game weight
+        @declaration
+            @language=typescript
+            @name=optimalGameWeight
+            @return=[link=js.stringtypes]WeightString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=gyroscopicStability
+        @key=gyroscopicStability
+        @scope=instance
+        @visibility=public
+        @brief=The Miller gyroscopic stability at this point; absent without the rifling and the bullet dimensions
+        @declaration
+            @language=typescript
+            @name=gyroscopicStability
+            @name-suffix=?
+            @return=number
+        @end
+    @end
+@end
+
+@class
+    @name=AtmosphereInput
+    @key=js.AtmosphereInput
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=The atmosphere (engine Atmosphere)
+
+    The atmosphere (engine `Atmosphere`). Omitted: the engine default — sea level, 29.95 inHg, 15 °C, 78 % humidity.
+
+    @member
+        @type=property
+        @name=altitude
+        @key=altitude
+        @scope=instance
+        @visibility=public
+        @brief=The altitude above sea level, e.g. "0ft"
+        @declaration
+            @language=typescript
+            @name=altitude
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=pressure
+        @key=pressure
+        @scope=instance
+        @visibility=public
+        @brief=The pressure, e.g. "29.92inHg": the station pressure (measured at altitude), or the pressure reduced to sea level when pressureAtSeaLevel is true
+        @declaration
+            @language=typescript
+            @name=pressure
+            @return=[link=js.stringtypes]PressureString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=temperature
+        @key=temperature
+        @scope=instance
+        @visibility=public
+        @brief=The temperature, e.g. "59°F"
+        @declaration
+            @language=typescript
+            @name=temperature
+            @return=[link=js.stringtypes]TemperatureString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=humidity
+        @key=humidity
+        @scope=instance
+        @visibility=public
+        @brief=The relative humidity as a fraction 0…1 (not percent)
+        @declaration
+            @language=typescript
+            @name=humidity
+            @return=number
+        @end
+        The relative humidity as a fraction **0…1** (not percent).
+    @end
+
+    @member
+        @type=property
+        @name=pressureAtSeaLevel
+        @key=pressureAtSeaLevel
+        @scope=instance
+        @visibility=public
+        @brief=true: pressure is reduced to sea level (as weather reports give it); default false (station pressure)
+        @declaration
+            @language=typescript
+            @name=pressureAtSeaLevel
+            @name-suffix=?
+            @return=boolean
+        @end
+    @end
+@end
+
+@class
+    @name=BdcOverlay
+    @key=js.BdcOverlay
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=The bullet drop compensator labels of drawReticleSvg
+
+    @member
+        @type=property
+        @name=trajectory
+        @key=trajectory
+        @scope=instance
+        @visibility=public
+        @brief=The trajectory from calculateTrajectory (as returned; any output units), calculated with the zero of the sight, with a step of 25 yd or less
+        @declaration
+            @language=typescript
+            @name=trajectory
+            @return=Pick<[link=js.TrajectoryPoint]TrajectoryPoint[/link], "distance" | "dropAdjustment" | "windageAdjustment">[]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=zero
+        @key=zero
+        @scope=instance
+        @visibility=public
+        @brief=The zero distance of the sight
+        @declaration
+            @language=typescript
+            @name=zero
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=near
+        @key=near
+        @scope=instance
+        @visibility=public
+        @brief=true: label the crossings before the zero (a near BDC); false: at and past it (a far BDC)
+        @declaration
+            @language=typescript
+            @name=near
+            @return=boolean
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=units
+        @key=units
+        @scope=instance
+        @visibility=public
+        @brief=The unit of the label distances, e.g. "yd"
+        @declaration
+            @language=typescript
+            @name=units
+            @return=[link=js.stringtypes]DistanceUnitName[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=color
+        @key=color
+        @scope=instance
+        @visibility=public
+        @brief=The color of the labels; default "black"
+        @declaration
+            @language=typescript
+            @name=color
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+@end
+
+@class
+    @name=CalculatorOptions
+    @key=js.CalculatorOptions
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=The calculator settings and the units of the results
+
+    @member
+        @type=property
+        @name=integrator
+        @key=integrator
+        @scope=instance
+        @visibility=public
+        @brief=The integration scheme; default "midpointRK2"
+        @declaration
+            @language=typescript
+            @name=integrator
+            @name-suffix=?
+            @return=[link=js.stringtypes]Integrator[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=maximumCalculationStepSize
+        @key=maximumCalculationStepSize
+        @scope=instance
+        @visibility=public
+        @brief=The largest integration step; default "1m"
+        @declaration
+            @language=typescript
+            @name=maximumCalculationStepSize
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=outputUnits
+        @key=outputUnits
+        @scope=instance
+        @visibility=public
+        @brief=The units of the results; omitted: the engine's units
+        @declaration
+            @language=typescript
+            @name=outputUnits
+            @name-suffix=?
+            @return=[link=js.OutputUnits]OutputUnits[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=BarrelTwistStabilityInput
+    @key=js.BarrelTwistStabilityInput
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The input of barrelTwistStability
+
+    @member
+        @type=property
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The projectile; the bullet diameter and length are required
+        @declaration
+            @language=typescript
+            @name=ammunition
+            @return=[link=js.AmmunitionInput]AmmunitionInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=riflingStep
+        @key=riflingStep
+        @scope=instance
+        @visibility=public
+        @brief=The twist as a step (distance per turn), e.g. "8in"
+        @declaration
+            @language=typescript
+            @name=riflingStep
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=atmosphere
+        @key=atmosphere
+        @scope=instance
+        @visibility=public
+        @brief=The atmosphere of the temperature/pressure correction; omitted: none (ICAO standard)
+        @declaration
+            @language=typescript
+            @name=atmosphere
+            @name-suffix=?
+            @return=[link=js.AtmosphereInput]AtmosphereInput[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=TrajectoryInput
+    @key=js.TrajectoryInput
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=The input of calculateTrajectory
+
+    @member
+        @type=property
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The ammunition
+        @declaration
+            @language=typescript
+            @name=ammunition
+            @return=[link=js.AmmunitionInput]AmmunitionInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=rifle
+        @key=rifle
+        @scope=instance
+        @visibility=public
+        @brief=The rifle
+        @declaration
+            @language=typescript
+            @name=rifle
+            @return=[link=js.RifleInput]RifleInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=atmosphere
+        @key=atmosphere
+        @scope=instance
+        @visibility=public
+        @brief=The atmosphere; omitted: the engine default
+        @declaration
+            @language=typescript
+            @name=atmosphere
+            @name-suffix=?
+            @return=[link=js.AtmosphereInput]AtmosphereInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shot
+        @key=shot
+        @scope=instance
+        @visibility=public
+        @brief=The shot: the output rows and the barrel adjustments (spread the calculateZero result into it)
+        @declaration
+            @language=typescript
+            @name=shot
+            @return=[link=js.ShotInput]ShotInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=wind
+        @key=wind
+        @scope=instance
+        @visibility=public
+        @brief=The winds, sorted by maximumRange; omitted: no wind
+        @declaration
+            @language=typescript
+            @name=wind
+            @name-suffix=?
+            @return=[link=js.WindInput]WindInput[/link][]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=dragTable
+        @key=dragTable
+        @scope=instance
+        @visibility=public
+        @brief=The custom drag table; required for a GC ballistic coefficient
+        @declaration
+            @language=typescript
+            @name=dragTable
+            @name-suffix=?
+            @return=[link=js.DragTableInput]DragTableInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=options
+        @key=options
+        @scope=instance
+        @visibility=public
+        @brief=The calculator settings and the units of the result
+        @declaration
+            @language=typescript
+            @name=options
+            @name-suffix=?
+            @return=[link=js.CalculatorOptions]CalculatorOptions[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=ZeroInput
+    @key=js.ZeroInput
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=The input of calculateZero
+
+    @member
+        @type=property
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The ammunition of the shot (rifle.zero.ammunition overrides it for the zero)
+        @declaration
+            @language=typescript
+            @name=ammunition
+            @return=[link=js.AmmunitionInput]AmmunitionInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=rifle
+        @key=rifle
+        @scope=instance
+        @visibility=public
+        @brief=The rifle; it is zeroed at rifle.zero.distance
+        @declaration
+            @language=typescript
+            @name=rifle
+            @return=[link=js.RifleInput]RifleInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=atmosphere
+        @key=atmosphere
+        @scope=instance
+        @visibility=public
+        @brief=The atmosphere (rifle.zero.atmosphere overrides it); omitted: the engine default
+        @declaration
+            @language=typescript
+            @name=atmosphere
+            @name-suffix=?
+            @return=[link=js.AtmosphereInput]AtmosphereInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shot
+        @key=shot
+        @scope=instance
+        @visibility=public
+        @brief=The shot geometry (shot angle, azimuth, latitude) the zero is calculated for
+        @declaration
+            @language=typescript
+            @name=shot
+            @name-suffix=?
+            @return=[link=js.ZeroShotInput]ZeroShotInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=wind
+        @key=wind
+        @scope=instance
+        @visibility=public
+        @brief=The winds during the zeroing; omitted: no wind
+        @declaration
+            @language=typescript
+            @name=wind
+            @name-suffix=?
+            @return=[link=js.WindInput]WindInput[/link][]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=dragTable
+        @key=dragTable
+        @scope=instance
+        @visibility=public
+        @brief=The custom drag table; required for a GC ballistic coefficient
+        @declaration
+            @language=typescript
+            @name=dragTable
+            @name-suffix=?
+            @return=[link=js.DragTableInput]DragTableInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=accuracy
+        @key=accuracy
+        @scope=instance
+        @visibility=public
+        @brief=The accuracy of the zero at the zero distance; default 0.1 mm
+        @declaration
+            @language=typescript
+            @name=accuracy
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=options
+        @key=options
+        @scope=instance
+        @visibility=public
+        @brief=The calculator settings; outputUnits.angle sets the unit of the result
+        @declaration
+            @language=typescript
+            @name=options
+            @name-suffix=?
+            @return=[link=js.CalculatorOptions]CalculatorOptions[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=ConvertBallisticCoefficientInput
+    @key=js.ConvertBallisticCoefficientInput
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The input of convertBallisticCoefficient: give exactly one of referenceVelocity and referenceMach
+
+    @member
+        @type=property
+        @name=ballisticCoefficient
+        @key=ballisticCoefficient
+        @scope=instance
+        @visibility=public
+        @brief=The coefficient to convert, e.g. "0.325G7" (a coefficient, not a form factor, of a standard table)
+        @declaration
+            @language=typescript
+            @name=ballisticCoefficient
+            @return=[link=js.stringtypes]BallisticCoefficientString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=targetTable
+        @key=targetTable
+        @scope=instance
+        @visibility=public
+        @brief=The standard table to convert to, e.g. "G1"
+        @declaration
+            @language=typescript
+            @name=targetTable
+            @return=[link=js.stringtypes]DragTableName[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=referenceVelocity
+        @key=referenceVelocity
+        @scope=instance
+        @visibility=public
+        @brief=The velocity the conversion is exact at (the drag curves differ in shape); its Mach number is taken in atmosphere
+        @declaration
+            @language=typescript
+            @name=referenceVelocity
+            @name-suffix=?
+            @return=[link=js.stringtypes]VelocityString[/link]
+        @end
+        The velocity the conversion is exact at (the drag curves differ in shape); its Mach number is taken in `atmosphere`. A supersonic velocity of the intended range band works best.
+    @end
+
+    @member
+        @type=property
+        @name=referenceMach
+        @key=referenceMach
+        @scope=instance
+        @visibility=public
+        @brief=The Mach number the conversion is exact at, instead of referenceVelocity
+        @declaration
+            @language=typescript
+            @name=referenceMach
+            @name-suffix=?
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=atmosphere
+        @key=atmosphere
+        @scope=instance
+        @visibility=public
+        @brief=The atmosphere of referenceVelocity; omitted: the engine default
+        @declaration
+            @language=typescript
+            @name=atmosphere
+            @name-suffix=?
+            @return=[link=js.AtmosphereInput]AtmosphereInput[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=HitProbabilityInput
+    @key=js.HitProbabilityInput
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The input of hitProbability: a calculation (the target is at shot.maximumDistance) and the error budget
+
+    @member
+        @type=property
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The ammunition
+        @declaration
+            @language=typescript
+            @name=ammunition
+            @return=[link=js.AmmunitionInput]AmmunitionInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=rifle
+        @key=rifle
+        @scope=instance
+        @visibility=public
+        @brief=The rifle
+        @declaration
+            @language=typescript
+            @name=rifle
+            @return=[link=js.RifleInput]RifleInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=atmosphere
+        @key=atmosphere
+        @scope=instance
+        @visibility=public
+        @brief=The atmosphere; omitted: the engine default
+        @declaration
+            @language=typescript
+            @name=atmosphere
+            @name-suffix=?
+            @return=[link=js.AtmosphereInput]AtmosphereInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shot
+        @key=shot
+        @scope=instance
+        @visibility=public
+        @brief=The shot, zeroed; the target is at maximumDistance
+        @declaration
+            @language=typescript
+            @name=shot
+            @return=[link=js.ShotInput]ShotInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=wind
+        @key=wind
+        @scope=instance
+        @visibility=public
+        @brief=The true winds (the shooter estimates them with windErrorPercent)
+        @declaration
+            @language=typescript
+            @name=wind
+            @name-suffix=?
+            @return=[link=js.WindInput]WindInput[/link][]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=dragTable
+        @key=dragTable
+        @scope=instance
+        @visibility=public
+        @brief=The custom drag table; required for a GC ballistic coefficient
+        @declaration
+            @language=typescript
+            @name=dragTable
+            @name-suffix=?
+            @return=[link=js.DragTableInput]DragTableInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=options
+        @key=options
+        @scope=instance
+        @visibility=public
+        @brief=The calculator settings; outputUnits.windage / outputUnits.drop set the units of the impacts
+        @declaration
+            @language=typescript
+            @name=options
+            @name-suffix=?
+            @return=[link=js.CalculatorOptions]CalculatorOptions[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=parameters
+        @key=parameters
+        @scope=instance
+        @visibility=public
+        @brief=The shooter's error budget
+        @declaration
+            @language=typescript
+            @name=parameters
+            @return=[link=js.HitProbabilityParameters]HitProbabilityParameters[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=MovingTargetLeadInput
+    @key=js.MovingTargetLeadInput
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The input of movingTargetLead
+
+    The input of `movingTargetLead`. With a trajectory point: `timeOfFlight: point.time, range: point.distance`.
+
+    @member
+        @type=property
+        @name=targetSpeed
+        @key=targetSpeed
+        @scope=instance
+        @visibility=public
+        @brief=The target speed, e.g. "5mph"
+        @declaration
+            @language=typescript
+            @name=targetSpeed
+            @return=[link=js.stringtypes]VelocityString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=movingDirection
+        @key=movingDirection
+        @scope=instance
+        @visibility=public
+        @brief=The direction of the target motion, like a wind direction: 0° along the line of sight (no lead), 90° a full crossing from the right, 270° from the left
+        @declaration
+            @language=typescript
+            @name=movingDirection
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=timeOfFlight
+        @key=timeOfFlight
+        @scope=instance
+        @visibility=public
+        @brief=The time of flight to the target
+        @declaration
+            @language=typescript
+            @name=timeOfFlight
+            @return=[link=js.stringtypes]TimeString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=range
+        @key=range
+        @scope=instance
+        @visibility=public
+        @brief=The range to the target (for the angular lead)
+        @declaration
+            @language=typescript
+            @name=range
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=PointBlankRangeInput
+    @key=js.PointBlankRangeInput
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The input of pointBlankRange
+
+    @member
+        @type=property
+        @name=trajectory
+        @key=trajectory
+        @scope=instance
+        @visibility=public
+        @brief=The trajectory from calculateTrajectory, calculated with the intended zero, at the resolution needed, and extending past the corridor
+        @declaration
+            @language=typescript
+            @name=trajectory
+            @return=Pick<[link=js.TrajectoryPoint]TrajectoryPoint[/link], "distance" | "drop">[]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=vitalZoneSize
+        @key=vitalZoneSize
+        @scope=instance
+        @visibility=public
+        @brief=The vital zone size (the full target height), e.g. "8in"
+        @declaration
+            @language=typescript
+            @name=vitalZoneSize
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=aim
+        @key=aim
+        @scope=instance
+        @visibility=public
+        @brief=The aim; default "center"
+        @declaration
+            @language=typescript
+            @name=aim
+            @name-suffix=?
+            @return=[link=js.stringtypes]PointBlankAim[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=RadarDragTableInput
+    @key=js.RadarDragTableInput
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The input of radarDragTable
+
+    @member
+        @type=property
+        @name=readings
+        @key=readings
+        @scope=instance
+        @visibility=public
+        @brief=At least three readings, the velocity strictly decreasing with the distance (flat fire, still air)
+        @declaration
+            @language=typescript
+            @name=readings
+            @return=[link=js.RadarReading]RadarReading[/link][]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=bulletWeight
+        @key=bulletWeight
+        @scope=instance
+        @visibility=public
+        @brief=The bullet weight
+        @declaration
+            @language=typescript
+            @name=bulletWeight
+            @return=[link=js.stringtypes]WeightString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=bulletDiameter
+        @key=bulletDiameter
+        @scope=instance
+        @visibility=public
+        @brief=The bullet diameter
+        @declaration
+            @language=typescript
+            @name=bulletDiameter
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=atmosphere
+        @key=atmosphere
+        @scope=instance
+        @visibility=public
+        @brief=The atmosphere the data was measured in; omitted: the engine default
+        @declaration
+            @language=typescript
+            @name=atmosphere
+            @name-suffix=?
+            @return=[link=js.AtmosphereInput]AtmosphereInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The name of the projectile; default "radar"
+        @declaration
+            @language=typescript
+            @name=name
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=bulletLength
+        @key=bulletLength
+        @scope=instance
+        @visibility=public
+        @brief=The bullet length (not used by the drag curve; needed for spin drift and the aerodynamic jump)
+        @declaration
+            @language=typescript
+            @name=bulletLength
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=source
+        @key=source
+        @scope=instance
+        @visibility=public
+        @brief=The origin of the data; default "radar data"
+        @declaration
+            @language=typescript
+            @name=source
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+@end
+
+@class
+    @name=RecommendTwistInput
+    @key=js.RecommendTwistInput
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The input of recommendTwist
+
+    @member
+        @type=property
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The projectile; the bullet diameter and length are required
+        @declaration
+            @language=typescript
+            @name=ammunition
+            @return=[link=js.AmmunitionInput]AmmunitionInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=atmosphere
+        @key=atmosphere
+        @scope=instance
+        @visibility=public
+        @brief=The atmosphere of the temperature/pressure correction; omitted: none (ICAO standard)
+        @declaration
+            @language=typescript
+            @name=atmosphere
+            @name-suffix=?
+            @return=[link=js.AtmosphereInput]AtmosphereInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=minimumStability
+        @key=minimumStability
+        @scope=instance
+        @visibility=public
+        @brief=The stability of the slowest twist; default 1.5.
+        @declaration
+            @language=typescript
+            @name=minimumStability
+            @name-suffix=?
+            @return=number
+        @end
+        The stability of the slowest twist; default 1.5.
+    @end
+
+    @member
+        @type=property
+        @name=optimalStability
+        @key=optimalStability
+        @scope=instance
+        @visibility=public
+        @brief=The stability of the recommended twist; default 2.0.
+        @declaration
+            @language=typescript
+            @name=optimalStability
+            @name-suffix=?
+            @return=number
+        @end
+        The stability of the recommended twist; default 2.0.
+    @end
+
+    @member
+        @type=property
+        @name=maximumStability
+        @key=maximumStability
+        @scope=instance
+        @visibility=public
+        @brief=The stability of the fastest twist; default 3.0.
+        @declaration
+            @language=typescript
+            @name=maximumStability
+            @name-suffix=?
+            @return=number
+        @end
+        The stability of the fastest twist; default 3.0.
+    @end
+@end
+
+@class
+    @name=RecommendedTwistInput
+    @key=js.RecommendedTwistInput
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The input of recommendedTwist
+
+    @member
+        @type=property
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The projectile; the bullet diameter and length are required
+        @declaration
+            @language=typescript
+            @name=ammunition
+            @return=[link=js.AmmunitionInput]AmmunitionInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=targetStability
+        @key=targetStability
+        @scope=instance
+        @visibility=public
+        @brief=The gyroscopic stability factor to reach (> 0)
+        @declaration
+            @language=typescript
+            @name=targetStability
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=atmosphere
+        @key=atmosphere
+        @scope=instance
+        @visibility=public
+        @brief=The atmosphere of the temperature/pressure correction; omitted: none (ICAO standard)
+        @declaration
+            @language=typescript
+            @name=atmosphere
+            @name-suffix=?
+            @return=[link=js.AtmosphereInput]AtmosphereInput[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=DrawReticleSvgOptions
+    @key=js.DrawReticleSvgOptions
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=The options of drawReticleSvg
+
+    @member
+        @type=property
+        @name=title
+        @key=title
+        @scope=instance
+        @visibility=public
+        @brief=The <title> of the document; omitted or empty = none
+        @declaration
+            @language=typescript
+            @name=title
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=width
+        @key=width
+        @scope=instance
+        @visibility=public
+        @brief=The width of the image in CSS units, e.g. "5in", "400px", "100%"
+        @declaration
+            @language=typescript
+            @name=width
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=height
+        @key=height
+        @scope=instance
+        @visibility=public
+        @brief=The height of the image in CSS units
+        @declaration
+            @language=typescript
+            @name=height
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=viewBoxWidth
+        @key=viewBoxWidth
+        @scope=instance
+        @visibility=public
+        @brief=The width of the view box (the drawing coordinates); a positive integer, default 10000.
+        @declaration
+            @language=typescript
+            @name=viewBoxWidth
+            @name-suffix=?
+            @return=number
+        @end
+        The width of the view box (the drawing coordinates); a positive integer, default 10000.
+    @end
+
+    @member
+        @type=property
+        @name=yToXRatio
+        @key=yToXRatio
+        @scope=instance
+        @visibility=public
+        @brief=The height of the view box relative to its width; default 1 (the reticle is stretched to the view box)
+        @declaration
+            @language=typescript
+            @name=yToXRatio
+            @name-suffix=?
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=bdc
+        @key=bdc
+        @scope=instance
+        @visibility=public
+        @brief=Bullet drop compensator labels, drawn after the reticle
+        @declaration
+            @language=typescript
+            @name=bdc
+            @name-suffix=?
+            @return=[link=js.BdcOverlay]BdcOverlay[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=targets
+        @key=targets
+        @scope=instance
+        @visibility=public
+        @brief=Targets, drawn last, in order
+        @declaration
+            @language=typescript
+            @name=targets
+            @name-suffix=?
+            @return=[link=js.TargetOverlay]TargetOverlay[/link][]
+        @end
+    @end
+@end
+
+@class
+    @name=ShotInput
+    @key=js.ShotInput
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=The parameters of a shot (engine ShotParameters)
+
+    The parameters of a shot (engine `ShotParameters`). The barrel elevation at launch is `zeroDropAdjustment + shotDropAdjustment + shotAngle`.
+
+    @member
+        @type=property
+        @name=step
+        @key=step
+        @scope=instance
+        @visibility=public
+        @brief=The distance between the output rows, e.g. "100yd"
+        @declaration
+            @language=typescript
+            @name=step
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=maximumDistance
+        @key=maximumDistance
+        @scope=instance
+        @visibility=public
+        @brief=The distance of the last output row, e.g. "1000yd"
+        @declaration
+            @language=typescript
+            @name=maximumDistance
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=zeroDropAdjustment
+        @key=zeroDropAdjustment
+        @scope=instance
+        @visibility=public
+        @brief=The vertical barrel elevation of the zero, from calculateZero (spread its result into the shot: { ...zero, step, maximumDistance })
+        @declaration
+            @language=typescript
+            @name=zeroDropAdjustment
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+        The vertical barrel elevation of the zero, from `calculateZero` (spread its result into the shot: `{ ...zero, step, maximumDistance }`). **Omitted: 0** — the trajectory is then not zeroed.
+    @end
+
+    @member
+        @type=property
+        @name=zeroWindageAdjustment
+        @key=zeroWindageAdjustment
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal adjustment of the zero (+ left), from calculateZero
+        @declaration
+            @language=typescript
+            @name=zeroWindageAdjustment
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shotDropAdjustment
+        @key=shotDropAdjustment
+        @scope=instance
+        @visibility=public
+        @brief=Extra elevation dialed for this shot (+ up)
+        @declaration
+            @language=typescript
+            @name=shotDropAdjustment
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shotWindageAdjustment
+        @key=shotWindageAdjustment
+        @scope=instance
+        @visibility=public
+        @brief=Extra windage dialed for this shot (+ left)
+        @declaration
+            @language=typescript
+            @name=shotWindageAdjustment
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=cantAngle
+        @key=cantAngle
+        @scope=instance
+        @visibility=public
+        @brief=The cant of the rifle
+        @declaration
+            @language=typescript
+            @name=cantAngle
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shotAngle
+        @key=shotAngle
+        @scope=instance
+        @visibility=public
+        @brief=The incline of the line of sight (+ up, − down)
+        @declaration
+            @language=typescript
+            @name=shotAngle
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=barrelAzimuth
+        @key=barrelAzimuth
+        @scope=instance
+        @visibility=public
+        @brief=The compass bearing of the barrel (0° = north, clockwise); orients the Coriolis terms
+        @declaration
+            @language=typescript
+            @name=barrelAzimuth
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=latitude
+        @key=latitude
+        @scope=instance
+        @visibility=public
+        @brief=The geographic latitude (north +, south −); omitted: no Earth rotation effects
+        @declaration
+            @language=typescript
+            @name=latitude
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=PointBlankRangeResult
+    @key=js.PointBlankRangeResult
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The point-blank range (danger space) of a trajectory, the result of pointBlankRange; all in meters
+
+    @member
+        @type=property
+        @name=minimumRange
+        @key=minimumRange
+        @scope=instance
+        @visibility=public
+        @brief=The near edge of the corridor
+        @declaration
+            @language=typescript
+            @name=minimumRange
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=maximumRange
+        @key=maximumRange
+        @scope=instance
+        @visibility=public
+        @brief=The far edge of the corridor: the maximum point-blank range
+        @declaration
+            @language=typescript
+            @name=maximumRange
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=dangerSpace
+        @key=dangerSpace
+        @scope=instance
+        @visibility=public
+        @brief=The length of the corridor
+        @declaration
+            @language=typescript
+            @name=dangerSpace
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=maximumOrdinate
+        @key=maximumOrdinate
+        @scope=instance
+        @visibility=public
+        @brief=The highest point of the path above the line of sight
+        @declaration
+            @language=typescript
+            @name=maximumOrdinate
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=maximumOrdinateRange
+        @key=maximumOrdinateRange
+        @scope=instance
+        @visibility=public
+        @brief=The range of the maximum ordinate
+        @declaration
+            @language=typescript
+            @name=maximumOrdinateRange
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=nearZero
+        @key=nearZero
+        @scope=instance
+        @visibility=public
+        @brief=The range where the rising path crosses the line of sight; absent when it never does
+        @declaration
+            @language=typescript
+            @name=nearZero
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=farZero
+        @key=farZero
+        @scope=instance
+        @visibility=public
+        @brief=The range where the falling path crosses the line of sight; absent when it never does
+        @declaration
+            @language=typescript
+            @name=farZero
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=AmmunitionInput
+    @key=js.AmmunitionInput
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=The projectile (engine Ammunition)
+
+    The projectile (engine `Ammunition`). Also the form `readDrg` and `radarDragTable` return it in, so their result can be passed back as is.
+
+    @member
+        @type=property
+        @name=weight
+        @key=weight
+        @scope=instance
+        @visibility=public
+        @brief=The bullet weight, e.g. "168gr"
+        @declaration
+            @language=typescript
+            @name=weight
+            @return=[link=js.stringtypes]WeightString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=ballisticCoefficient
+        @key=ballisticCoefficient
+        @scope=instance
+        @visibility=public
+        @brief=The ballistic coefficient: a coefficient and the drag table, e.g. "0.325G7", or a form factor (prefix F), e.g. "F1GC" (a form factor needs bulletDiameter)
+        @declaration
+            @language=typescript
+            @name=ballisticCoefficient
+            @return=[link=js.stringtypes]BallisticCoefficientString[/link]
+        @end
+        The ballistic coefficient: a coefficient and the drag table, e.g. `"0.325G7"`, or a form factor (prefix `F`), e.g. `"F1GC"` (a form factor needs `bulletDiameter`). `GC` (custom) needs a `dragTable` in the calculation.
+    @end
+
+    @member
+        @type=property
+        @name=muzzleVelocity
+        @key=muzzleVelocity
+        @scope=instance
+        @visibility=public
+        @brief=The muzzle velocity, e.g. "2600ft/s"
+        @declaration
+            @language=typescript
+            @name=muzzleVelocity
+            @return=[link=js.stringtypes]VelocityString[/link]
+        @end
+        The muzzle velocity, e.g. `"2600ft/s"`. The trajectory velocities come out in its unit (unless `outputUnits.velocity` says otherwise).
+    @end
+
+    @member
+        @type=property
+        @name=bulletDiameter
+        @key=bulletDiameter
+        @scope=instance
+        @visibility=public
+        @brief=The bullet diameter; with bulletLength and the rifle's rifling it enables spin drift, the gyroscopic stability and the aerodynamic jump
+        @declaration
+            @language=typescript
+            @name=bulletDiameter
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=bulletLength
+        @key=bulletLength
+        @scope=instance
+        @visibility=public
+        @brief=The bullet length (see bulletDiameter)
+        @declaration
+            @language=typescript
+            @name=bulletLength
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=customTableFileName
+        @key=customTableFileName
+        @scope=instance
+        @visibility=public
+        @brief=The file name of the custom drag table the ammunition is used with, as ammunition files store it (readAmmunition / writeAmmunition)
+        @declaration
+            @language=typescript
+            @name=customTableFileName
+            @name-suffix=?
+            @return=string
+        @end
+        The file name of the custom drag table the ammunition is used with, as ammunition files store it (`readAmmunition` / `writeAmmunition`). The calculation ignores it: pass the table itself as `dragTable`.
+    @end
+@end
+
+@class
+    @name=BarrelTwistStabilityResult
+    @key=js.BarrelTwistStabilityResult
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The result of barrelTwistStability
+
+    @member
+        @type=property
+        @name=stability
+        @key=stability
+        @scope=instance
+        @visibility=public
+        @brief=The Miller gyroscopic stability factor
+        @declaration
+            @language=typescript
+            @name=stability
+            @return=number
+        @end
+    @end
+@end
+
+@class
+    @name=ZeroResult
+    @key=js.ZeroResult
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=The result of calculateZero (engine ZeroCalculatedParameters)
+
+    The result of `calculateZero` (engine `ZeroCalculatedParameters`). Its properties have the names of the `ShotInput` ones, so it can be spread into a shot: `{ ...zero, step: "100yd", maximumDistance: "1000yd" }`.
+
+    @member
+        @type=property
+        @name=zeroDropAdjustment
+        @key=zeroDropAdjustment
+        @scope=instance
+        @visibility=public
+        @brief=The vertical barrel elevation (in outputUnits.angle, or radians)
+        @declaration
+            @language=typescript
+            @name=zeroDropAdjustment
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=zeroWindageAdjustment
+        @key=zeroWindageAdjustment
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal barrel adjustment (+ left); absent when there is nothing to correct
+        @declaration
+            @language=typescript
+            @name=zeroWindageAdjustment
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=HitProbabilityResult
+    @key=js.HitProbabilityResult
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The result of hitProbability
+
+    The result of `hitProbability`. The `shotsFor…` counts are the minimum numbers of shots to hit at least once with that probability; absent when a hit is impossible.
+
+    @member
+        @type=property
+        @name=shots
+        @key=shots
+        @scope=instance
+        @visibility=public
+        @brief=The simulated impacts
+        @declaration
+            @language=typescript
+            @name=shots
+            @return=[link=js.ShotImpact]ShotImpact[/link][]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=hitProbability
+        @key=hitProbability
+        @scope=instance
+        @visibility=public
+        @brief=The single-shot hit probability, 0…1.
+        @declaration
+            @language=typescript
+            @name=hitProbability
+            @return=number
+        @end
+        The single-shot hit probability, 0…1.
+    @end
+
+    @member
+        @type=property
+        @name=shotsFor50Percent
+        @key=shotsFor50Percent
+        @scope=instance
+        @visibility=public
+        @brief=Shots for a 50 % chance of a hit
+        @declaration
+            @language=typescript
+            @name=shotsFor50Percent
+            @name-suffix=?
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shotsFor75Percent
+        @key=shotsFor75Percent
+        @scope=instance
+        @visibility=public
+        @brief=Shots for a 75 % chance of a hit
+        @declaration
+            @language=typescript
+            @name=shotsFor75Percent
+            @name-suffix=?
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shotsFor90Percent
+        @key=shotsFor90Percent
+        @scope=instance
+        @visibility=public
+        @brief=Shots for a 90 % chance of a hit
+        @declaration
+            @language=typescript
+            @name=shotsFor90Percent
+            @name-suffix=?
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shotsFor95Percent
+        @key=shotsFor95Percent
+        @scope=instance
+        @visibility=public
+        @brief=Shots for a 95 % chance of a hit
+        @declaration
+            @language=typescript
+            @name=shotsFor95Percent
+            @name-suffix=?
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shotsFor98Percent
+        @key=shotsFor98Percent
+        @scope=instance
+        @visibility=public
+        @brief=Shots for a 98 % chance of a hit
+        @declaration
+            @language=typescript
+            @name=shotsFor98Percent
+            @name-suffix=?
+            @return=number
+        @end
+    @end
+@end
+
+@class
+    @name=MovingTargetLeadResult
+    @key=js.MovingTargetLeadResult
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The result of movingTargetLead; the signs follow the windage (+ left, − right)
+
+    @member
+        @type=property
+        @name=lead
+        @key=lead
+        @scope=instance
+        @visibility=public
+        @brief=The linear lead, in meters
+        @declaration
+            @language=typescript
+            @name=lead
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=leadAngle
+        @key=leadAngle
+        @scope=instance
+        @visibility=public
+        @brief=The angular lead (the hold-off), in radians
+        @declaration
+            @language=typescript
+            @name=leadAngle
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=RecommendedTwistResult
+    @key=js.RecommendedTwistResult
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The result of recommendedTwist
+
+    @member
+        @type=property
+        @name=riflingStep
+        @key=riflingStep
+        @scope=instance
+        @visibility=public
+        @brief=The twist as a step (distance per turn), in inches
+        @declaration
+            @language=typescript
+            @name=riflingStep
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=RifleInput
+    @key=js.RifleInput
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=The rifle (engine Rifle)
+
+    @member
+        @type=property
+        @name=sight
+        @key=sight
+        @scope=instance
+        @visibility=public
+        @brief=The sight
+        @declaration
+            @language=typescript
+            @name=sight
+            @return=[link=js.SightInput]SightInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=zero
+        @key=zero
+        @scope=instance
+        @visibility=public
+        @brief=The zeroing
+        @declaration
+            @language=typescript
+            @name=zero
+            @return=[link=js.ZeroingInput]ZeroingInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=rifling
+        @key=rifling
+        @scope=instance
+        @visibility=public
+        @brief=The rifling; needed (with the bullet diameter and length) for spin drift, the gyroscopic stability and the aerodynamic jump
+        @declaration
+            @language=typescript
+            @name=rifling
+            @name-suffix=?
+            @return=[link=js.RiflingInput]RiflingInput[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=RiflingInput
+    @key=js.RiflingInput
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=The rifling of the barrel (engine Rifling)
+
+    @member
+        @type=property
+        @name=riflingStep
+        @key=riflingStep
+        @scope=instance
+        @visibility=public
+        @brief=The distance per one full turn, e.g. "10in" for 1:10″
+        @declaration
+            @language=typescript
+            @name=riflingStep
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=direction
+        @key=direction
+        @scope=instance
+        @visibility=public
+        @brief=The twist direction
+        @declaration
+            @language=typescript
+            @name=direction
+            @return=[link=js.stringtypes]TwistDirection[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=HitProbabilityParameters
+    @key=js.HitProbabilityParameters
+    @ingroup=js.types.tools
+    @type=interface
+    @sort=no
+    @brief=The shooter's error budget of hitProbability (engine HitProbabilityParameters)
+
+    @member
+        @type=property
+        @name=targetSize
+        @key=targetSize
+        @scope=instance
+        @visibility=public
+        @brief=The target size: the diameter of a circular vital zone, e.g. "10in"
+        @declaration
+            @language=typescript
+            @name=targetSize
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=muzzleVelocityDeviationPercent
+        @key=muzzleVelocityDeviationPercent
+        @scope=instance
+        @visibility=public
+        @brief=The muzzle velocity standard deviation, in percent of the muzzle velocity; default 0.
+        @declaration
+            @language=typescript
+            @name=muzzleVelocityDeviationPercent
+            @name-suffix=?
+            @return=number
+        @end
+        The muzzle velocity standard deviation, in percent of the muzzle velocity; default 0.
+    @end
+
+    @member
+        @type=property
+        @name=groupSize
+        @key=groupSize
+        @scope=instance
+        @visibility=public
+        @brief=The shooter's group size, taken as the per-axis standard deviation of the aim (about 4 MOA ordinary, 1 MOA precision); default 0.
+        @declaration
+            @language=typescript
+            @name=groupSize
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+        The shooter's group size, taken as the per-axis standard deviation of the aim (about 4 MOA ordinary, 1 MOA precision); default 0.
+    @end
+
+    @member
+        @type=property
+        @name=horizontalPositionMultiplier
+        @key=horizontalPositionMultiplier
+        @scope=instance
+        @visibility=public
+        @brief=Widens the horizontal aim scatter for the position (prone 2, kneeling 4, standing 5); default 1 (supported)
+        @declaration
+            @language=typescript
+            @name=horizontalPositionMultiplier
+            @name-suffix=?
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=verticalPositionMultiplier
+        @key=verticalPositionMultiplier
+        @scope=instance
+        @visibility=public
+        @brief=Widens the vertical aim scatter for the position (prone 2, kneeling 3, standing 4); default 1 (supported)
+        @declaration
+            @language=typescript
+            @name=verticalPositionMultiplier
+            @name-suffix=?
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=distanceErrorPercent
+        @key=distanceErrorPercent
+        @scope=instance
+        @visibility=public
+        @brief=The distance estimation error, one standard deviation in percent of the range; default 0.
+        @declaration
+            @language=typescript
+            @name=distanceErrorPercent
+            @name-suffix=?
+            @return=number
+        @end
+        The distance estimation error, one standard deviation in percent of the range; default 0.
+    @end
+
+    @member
+        @type=property
+        @name=windErrorPercent
+        @key=windErrorPercent
+        @scope=instance
+        @visibility=public
+        @brief=The wind estimation error, one standard deviation in percent of the wind speed; default 0.
+        @declaration
+            @language=typescript
+            @name=windErrorPercent
+            @name-suffix=?
+            @return=number
+        @end
+        The wind estimation error, one standard deviation in percent of the wind speed; default 0.
+    @end
+
+    @member
+        @type=property
+        @name=shots
+        @key=shots
+        @scope=instance
+        @visibility=public
+        @brief=The number of shots to simulate; default 1000.
+        @declaration
+            @language=typescript
+            @name=shots
+            @name-suffix=?
+            @return=number
+        @end
+        The number of shots to simulate; default 1000.
+    @end
+
+    @member
+        @type=property
+        @name=seed
+        @key=seed
+        @scope=instance
+        @visibility=public
+        @brief=A seed (a non-negative safe integer) for a reproducible run; omitted: a random seed from Math.random()
+        @declaration
+            @language=typescript
+            @name=seed
+            @name-suffix=?
+            @return=number
+        @end
+    @end
+@end
+
+@class
+    @name=ZeroShotInput
+    @key=js.ZeroShotInput
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=The shot geometry used by calculateZero: of a shot only shotAngle, barrelAzimuth and latitude affect the zero
+
+    The shot geometry used by `calculateZero`: of a shot only `shotAngle`, `barrelAzimuth` and `latitude` affect the zero. Every property is optional, so a whole `ShotInput` can be passed; the other properties are ignored.
+
+    @member
+        @type=property
+        @name=step
+        @key=step
+        @scope=instance
+        @visibility=public
+        @brief=Ignored by calculateZero
+        @declaration
+            @language=typescript
+            @name=step
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=maximumDistance
+        @key=maximumDistance
+        @scope=instance
+        @visibility=public
+        @brief=Ignored by calculateZero
+        @declaration
+            @language=typescript
+            @name=maximumDistance
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=zeroDropAdjustment
+        @key=zeroDropAdjustment
+        @scope=instance
+        @visibility=public
+        @brief=Ignored by calculateZero
+        @declaration
+            @language=typescript
+            @name=zeroDropAdjustment
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=zeroWindageAdjustment
+        @key=zeroWindageAdjustment
+        @scope=instance
+        @visibility=public
+        @brief=Ignored by calculateZero
+        @declaration
+            @language=typescript
+            @name=zeroWindageAdjustment
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shotDropAdjustment
+        @key=shotDropAdjustment
+        @scope=instance
+        @visibility=public
+        @brief=Ignored by calculateZero
+        @declaration
+            @language=typescript
+            @name=shotDropAdjustment
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shotWindageAdjustment
+        @key=shotWindageAdjustment
+        @scope=instance
+        @visibility=public
+        @brief=Ignored by calculateZero
+        @declaration
+            @language=typescript
+            @name=shotWindageAdjustment
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=cantAngle
+        @key=cantAngle
+        @scope=instance
+        @visibility=public
+        @brief=Ignored by calculateZero
+        @declaration
+            @language=typescript
+            @name=cantAngle
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=shotAngle
+        @key=shotAngle
+        @scope=instance
+        @visibility=public
+        @brief=The incline of the line of sight (+ up, − down)
+        @declaration
+            @language=typescript
+            @name=shotAngle
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=barrelAzimuth
+        @key=barrelAzimuth
+        @scope=instance
+        @visibility=public
+        @brief=The compass bearing of the barrel (0° = north, clockwise)
+        @declaration
+            @language=typescript
+            @name=barrelAzimuth
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=latitude
+        @key=latitude
+        @scope=instance
+        @visibility=public
+        @brief=The geographic latitude (north +, south −)
+        @declaration
+            @language=typescript
+            @name=latitude
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=SightInput
+    @key=js.SightInput
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=The sight (engine Sight)
+
+    @member
+        @type=property
+        @name=sightHeight
+        @key=sightHeight
+        @scope=instance
+        @visibility=public
+        @brief=The height of the line of sight above the bore axis, e.g. "1.5in"
+        @declaration
+            @language=typescript
+            @name=sightHeight
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=verticalClick
+        @key=verticalClick
+        @scope=instance
+        @visibility=public
+        @brief=The vertical click value, e.g. "0.25moa" (informational)
+        @declaration
+            @language=typescript
+            @name=verticalClick
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=horizontalClick
+        @key=horizontalClick
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal click value (informational)
+        @declaration
+            @language=typescript
+            @name=horizontalClick
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=OutputUnits
+    @key=js.OutputUnits
+    @ingroup=js.types.calculation
+    @type=interface
+    @sort=no
+    @brief=The units of the results; each omitted unit leaves the engine's unit (meters for distances, the muzzle velocity's unit, joules, radians, pounds, seconds)
+
+    @member
+        @type=property
+        @name=distance
+        @key=distance
+        @scope=instance
+        @visibility=public
+        @brief=distance, distanceFlat; point-blank ranges
+        @declaration
+            @language=typescript
+            @name=distance
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceUnitName[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=drop
+        @key=drop
+        @scope=instance
+        @visibility=public
+        @brief=drop, dropFlat, lineOfSightElevation, lineOfDepartureElevation; the vertical impacts of hitProbability; the maximum ordinate of pointBlankRange
+        @declaration
+            @language=typescript
+            @name=drop
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceUnitName[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=windage
+        @key=windage
+        @scope=instance
+        @visibility=public
+        @brief=windage; the horizontal impacts of hitProbability
+        @declaration
+            @language=typescript
+            @name=windage
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceUnitName[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=velocity
+        @key=velocity
+        @scope=instance
+        @visibility=public
+        @brief=velocity
+        @declaration
+            @language=typescript
+            @name=velocity
+            @name-suffix=?
+            @return=[link=js.stringtypes]VelocityUnitName[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=energy
+        @key=energy
+        @scope=instance
+        @visibility=public
+        @brief=energy
+        @declaration
+            @language=typescript
+            @name=energy
+            @name-suffix=?
+            @return=[link=js.stringtypes]EnergyUnitName[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=angle
+        @key=angle
+        @scope=instance
+        @visibility=public
+        @brief=dropAdjustment, windageAdjustment; the zero adjustments of calculateZero
+        @declaration
+            @language=typescript
+            @name=angle
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleUnitName[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=weight
+        @key=weight
+        @scope=instance
+        @visibility=public
+        @brief=optimalGameWeight
+        @declaration
+            @language=typescript
+            @name=weight
+            @name-suffix=?
+            @return=[link=js.stringtypes]WeightUnitName[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=time
+        @key=time
+        @scope=instance
+        @visibility=public
+        @brief=time
+        @declaration
+            @language=typescript
+            @name=time
+            @name-suffix=?
+            @return=[link=js.stringtypes]TimeUnitName[/link]
+        @end
+    @end
+@end

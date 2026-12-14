@@ -1,0 +1,225 @@
+@article
+    @key=guide.drag
+    @title=Drag tables and ballistic coefficients
+    @ingroup=guide
+    @brief=Standard drag tables, ballistic coefficients, custom and radar-measured drag curves.
+
+    The drag of a bullet is described by a **drag table**, the drag coefficient as a function of
+    the Mach number, and a **ballistic coefficient** that scales the table to the bullet. See
+    [link=howwecalculate.bc]The ballistic coefficient[/link] for the mathematics.
+
+    # Standard tables
+
+    `G1`, `G2`, `G5`, `G6`, `G7`, `G8`, `GI` (Ingalls), `GS` (sphere) and `RA4` (rimfire and air
+    rifle). G1 is the traditional table, G7 fits modern boat-tail long-range bullets much better
+    over a wide velocity range.
+
+    # The ballistic coefficient
+
+    The text form is the value followed by the table: `"0.223G7"`, `"0.475G1"`, `"0.132RA4"`. A
+    leading `F` makes it a **form factor** instead (`"F1.05G7"`, `"F1GC"`): how the bullet
+    behaves relative to the reference bullet of the table; the calculation then needs the
+    bullet weight and diameter. In Rust it is a
+    [clink=rust.BallisticCoefficient]BallisticCoefficient[/clink], which parses and prints this text.
+
+    A coefficient on one table converts to another at a reference velocity or Mach number:
+    0.243 G7 is 0.483 G1 at 2600 ft/s and 0.464 G1 at Mach 1.5 (the tools sample). Because
+    the two curves have different shapes, the converted coefficient is only right near the
+    reference velocity. See `convertBallisticCoefficient`
+    ([clink=js.functions.convertBallisticCoefficient]JS[/clink],
+    [clink=c.functions.bc_convert_ballistic_coefficient]C[/clink],
+    [clink=rust.tools.ballistic_coefficient_converter]Rust[/clink]).
+
+    # Custom drag tables (GC)
+
+    A coefficient on the table `GC` refers to a custom drag table passed with the calculation
+    (`dragTable`, the Rust `drag_table` argument): a list of `{ mach, dragCoefficient }` points,
+    at least two, in strictly ascending Mach order. Usually the coefficient is the form factor
+    `"F1GC"`: the table is the bullet itself. Without a table the calculation fails with
+    `CUSTOM_DRAG_TABLE_REQUIRED`.
+
+    # .drg files and radar data
+
+    A `.drg` file holds a custom table measured for one bullet (by Doppler radar or computed by a
+    program such as McCoy's), together with the bullet's weight, diameter and length. Reading
+    one gives the table and an ammunition entry with the coefficient `"F1GC"`; the file has no
+    muzzle velocity, so set the real one (the reader puts a 500 m/s placeholder).
+
+    The drag table sample reads the radar-measured table of the Sierra 168 gr MatchKing and
+    compares it with Sierra's published G7 coefficient of 0.218 at 2650 ft/s: at 1000 yd the
+    drops are 455.9 in and 453.8 in.
+
+    A custom table can also be computed from **radar velocity readings**, the velocity measured
+    at several distances: `radarDragTable` fits the drag coefficient between them and returns a
+    table ready to be passed as `dragTable` or written as `.drg`.
+@end
+
+@article
+    @key=guide.files
+    @title=Files
+    @ingroup=guide
+    @brief=The ammunition, drag table and reticle files of the C# application.
+
+    The library reads and writes the files of the C# Ballistic Calculator application. The
+    functions take and return the **text** of a file: reading and saving it is up to the caller.
+
+    |!14%,File|26%,Read|26%,Write|34%,Notes| >
+    |`.ammox`|`readAmmunition`, `bc_read_ammunition`, `xml::read_ammunition`|`writeAmmunition`, `bc_write_ammunition`, `xml::write_ammunition`|An `<ammunition-library-entry>` XML: name, source, caliber, bullet type, barrel length and the ammunition. Written exactly as the C# application writes it (`\r\n` line ends, no XML declaration); save it as UTF-8.|
+    |`.ammo`|the same functions|-|The legacy `<ammo-info-ex>` form: read only.|
+    |`.drg`|`readDrg`, `bc_read_drg`, `DrgDragTable::parse`|`writeDrg`, `bc_write_drg`, `DrgDragTable::to_drg_text`|A custom drag table with the bullet data; see [link=guide.drag]Drag tables[/link].|
+    |`.reticle`|`readReticle`, `bc_read_reticle`, `xml::read_reticle`|`writeReticle`, `bc_write_reticle`, `xml::write_reticle`|A reticle; see [link=guide.reticles]Reticles[/link].|
+
+    Compatibility with the C# library 1.1.13 is checked byte for byte: files the C# library wrote
+    are read and written back identically, and files written here are read by the C# library and
+    written again identically. A byte order mark at the start of a file is ignored.
+
+    # Dictionaries
+
+    `ammunitionCalibers` and `ammunitionTypes` (`bc_ammunition_calibers`,
+    `bc_ammunition_types`; Rust: `dictionary::AmmunitionCaliberDictionary::standard()`,
+    `AmmunitionTypeDictionary::standard()`) are the standard lists of the C# application: 217
+    calibers (rifle, pistol, shotgun) with their bullet diameters and alternative names, and 18
+    bullet types (`FMJ`, `HP`, ...). The caliber `name` and the type `abbreviation` are the
+    values of the `caliber` and `ammunitionType` of an ammunition entry.
+@end
+
+@article
+    @key=guide.reticles
+    @title=Reticles
+    @ingroup=guide
+    @brief=The reticle model, the bullet drop compensator, and drawing a reticle as SVG.
+
+    # The model
+
+    A reticle has a name, a size and a zero point, a list of elements and an optional list of
+    bullet drop compensator (BDC) points. Every coordinate and size is an **angle** (`"1mil"`,
+    `"0.5moa"`): `x` to the right and `y` up from the zero point. The zero point itself is
+    measured from the top-left corner of the reticle, `y` down; when it is omitted it is the
+    center.
+
+    The elements are lines, circles, rectangles, texts and paths (made of move-to, line-to and
+    arc steps); every element but the text has a line width, a color (an SVG color, black by
+    default) and a line style (solid, dashed, dotted). A BDC point is a position, a text offset
+    and a text height: the drawing labels it with the distance the point holds for.
+
+    The built-in **Mil-Dot** reticle (`milDotReticle`) is 12 by 12 mrad with dots every mrad and
+    eight BDC points, at -1 to -4 and +1 to +4 mrad.
+
+    # Drawing
+
+    `drawReticleSvg(reticle, options)` (`bc_draw_reticle_svg`; Rust: a
+    [clink=rust.ReticleDrawController]ReticleDrawController[/clink] on an
+    [clink=rust.SvgCanvas]SvgCanvas[/clink]) returns an SVG document: put it into a page
+    as inline SVG or save it as a file. The reticle fills the view box (10000 units wide by
+    default, `yToXRatio` for a non-square reticle) shown at the given `width` and `height`. Then:
+
+    * **BDC labels** (`bdc`): each BDC point is labeled with the distance of the first trajectory
+      row after the trajectory crosses the point's height. A **far** BDC (`near: false`) looks at
+      the rows from the zero on; a **near** BDC at the rows before the zero, where the bullet is
+      still rising to the line of sight. The trajectory needs a step of 25 yd or less.
+    * **Targets** (`targets`): a square of the given size, drawn where the trajectory is at the
+      given distance (red by default, the outline 1/500 of the reticle wide).
+
+    The trajectory is the result of `calculateTrajectory` as it is, in any output units. For
+    example the Mil-Dot reticle with a .308 Win 175 gr load zeroed at 100 yd labels the dots below
+    the center 250, 360, 455 and 540 yd (the reticle sample).
+
+    Note: in near mode the muzzle row and the next one also cross the points below the center, so
+    those points get a label with the first step's distance.
+@end
+
+@article
+    @key=guide.tools
+    @title=Analysis tools
+    @ingroup=guide
+    @brief=Ballistic coefficient conversion, barrel twist, moving target lead, point-blank range, hit probability.
+
+    |!22%,Tool|48%,What it gives|30%,Functions| >
+    |Coefficient conversion|A ballistic coefficient on another drag table at a reference velocity or Mach.|`convertBallisticCoefficient`, `bc_convert_ballistic_coefficient`|
+    |Barrel twist|The Miller stability factor of a bullet in a barrel; the twist for a stability; the slowest, optimal and fastest twists (stability 1.5, 2.0, 3.0 by default, Litz/Berger practice).|`barrelTwistStability`, `recommendedTwist`, `recommendTwist`|
+    |Moving target lead|The aim-off for a target moving at a speed and direction: the distance it covers during the time of flight, and the matching angle at the range.|`movingTargetLead`|
+    |Point-blank range|Where a trajectory stays inside a vital zone: the range from and to, the danger space, the highest point, where it crosses the line of sight.|`pointBlankRange`|
+    |Hit probability|The chance to hit a target at the shot's maximum distance, by Monte Carlo over the shooter's errors: muzzle velocity spread, range and wind estimates, the shooter's group.|`hitProbability`|
+    |Radar drag table|A custom drag table from velocities measured at several distances.|`radarDragTable`|
+
+    The C functions have the same names in snake_case with the `bc_` prefix; the Rust functions are
+    in the modules of `ballistic_calculator::tools` ([link=rust.tools]Rust tools[/link]).
+
+    The tools sample, for a .308 Win 175 gr load (0.243 G7, 2600 ft/s):
+
+    ```text
+    0.243 G7 at 2600 ft/s = 0.483 G1
+    stability in a 1:10 in barrel: 2.40
+    recommended: 1:12.6 in (SG 1.5) to 1:8.9 in (SG 3.0), optimal 1:11.0 in (SG 2.0)
+    400 yd, flight 0.538 s, 5 mph at 90°: lead 47.3 in = 11.30 MOA
+    point-blank range (zero 200 yd, 8 in zone): from 0 yd to 250 yd
+    hit probability, 12 in target at 600 yd, 10 mph crosswind: 15.7 %
+    ```
+
+    **Hit probability and the seed.** Without a seed every run differs; with `parameters.seed` a
+    run is reproducible (in this library: the random generator is not that of the C# library, so
+    the numbers differ from the C# ones within the statistical spread).
+@end
+
+@article
+    @key=guide.errors
+    @title=Errors
+    @ingroup=guide
+    @brief=The error codes of the three APIs.
+
+    JavaScript throws an `Error` with a `code` property; C returns a
+    [clink=c.BcStatus]BcStatus[/clink] and puts the message into the output string; Rust returns
+    a `Result` with [clink=rust.Error]ballistic_calculator::Error[/clink] (or the
+    `gehtsoft_measurements::Error` of a measurement). No API panics or crashes on bad input. The
+    messages of JavaScript and C name the property that is wrong (`rifle.zero.distance: ...`).
+
+    |!26%,JavaScript code|26%,C status (value)|20%,Rust|28%,When| >
+    |`INVALID_INPUT`|`BC_STATUS_INVALID_INPUT` (1)|-|The argument is not of the declared shape (C: also `NULL`, not UTF-8, not JSON).|
+    |`INVALID_MEASUREMENT`|`BC_STATUS_INVALID_MEASUREMENT` (2)|measurements `InvalidMeasurement`|A measurement cannot be read.|
+    |`UNKNOWN_UNIT`|`BC_STATUS_UNKNOWN_UNIT` (3)|measurements `UnknownUnit`|A unit of another kind.|
+    |`INVALID_BALLISTIC_COEFFICIENT`|`BC_STATUS_INVALID_BALLISTIC_COEFFICIENT` (5)|`InvalidBallisticCoefficient`|A coefficient text that cannot be read.|
+    |`UNKNOWN_DRAG_TABLE`|`BC_STATUS_UNKNOWN_DRAG_TABLE` (6)|`UnknownDragTable`|An unknown table name.|
+    |`CUSTOM_DRAG_TABLE_REQUIRED`|`BC_STATUS_CUSTOM_DRAG_TABLE_REQUIRED` (7)|`CustomDragTableRequired`|A `GC` coefficient without a drag table.|
+    |`INVALID_DRAG_TABLE`|`BC_STATUS_INVALID_DRAG_TABLE` (8)|`InvalidDragTable`|Fewer than 2 points, or Mach not ascending.|
+    |`INVALID_DRG_FILE`|`BC_STATUS_INVALID_DRG_FILE` (9)|`InvalidDrgFile`|A `.drg` text that cannot be read.|
+    |`INVALID_ARGUMENT`|`BC_STATUS_INVALID_ARGUMENT` (10)|`InvalidArgument`|An unusable argument: a form factor without the diameter, a zero step, a non-positive target size, a view box under 1 by 1, ...|
+    |`UNUSABLE_BALLISTIC_COEFFICIENT`|`BC_STATUS_UNUSABLE_BALLISTIC_COEFFICIENT` (11)|`UnusableBallisticCoefficient`|A coefficient that is not a positive finite number.|
+    |`TRAJECTORY_CANNOT_BE_CALCULATED`|`BC_STATUS_TRAJECTORY_CANNOT_BE_CALCULATED` (12)|`TrajectoryCannotBeCalculated`|A step does not move the bullet downrange, or the velocity is no longer finite.|
+    |`ZERO_RANGE_CANNOT_BE_REACHED`|`BC_STATUS_ZERO_RANGE_CANNOT_BE_REACHED` (13)|`ZeroRangeCannotBeReached`|No barrel angle zeroes the rifle at the zero distance.|
+    |`NO_SOLUTION`|`BC_STATUS_NO_SOLUTION` (14)|`NoSolution`|Valid input without an answer: the trajectory never enters or leaves the point-blank corridor.|
+    |`INVALID_XML`|`BC_STATUS_INVALID_XML` (15)|`InvalidXml`|An ammunition or reticle file that is not well-formed or not of the expected kind.|
+    |`INVALID_DATA`|`BC_STATUS_INVALID_DATA` (16)|`InvalidData`|An invalid line of a data list (the built-in dictionaries never fail).|
+    |`INTERNAL`|`BC_STATUS_INTERNAL` (99)|-|A bug: a result could not be produced (C: a caught panic).|
+
+    C also has `BC_STATUS_INVALID_FORMAT` (4) and `BC_STATUS_ERROR` (98, a code of a later
+    version).
+@end
+
+@article
+    @key=guide.differences
+    @title=Differences from the C# library
+    @ingroup=guide
+    @brief=What this port does differently from the C# library 1.1.13, on purpose.
+
+    The engine is a literal port: the same formulas in the same order, checked by the C# tests with
+    their data and tolerances. The files are byte-compatible. These are the deliberate differences:
+
+    * **Mil-Dot BDC.** The Mil-Dot reticle has BDC points at -1 to -4 **and** +1 to +4 mrad; the
+      C# library has only the lower four, so a near BDC could not label the dots above the center.
+    * **BDC labels.** The C# library labels nothing for a near BDC (and for a far BDC of a
+      trajectory that starts at or past the zero); here the first row starts the first pair,
+      except the muzzle row.
+    * **Target outline.** The C# library draws a target with a line one canvas unit wide,
+      invisible on a reticle 10000 units wide; here the outline is 1/500 of the reticle wide by
+      default (`lineWidth` sets it).
+    * **Text color.** A text element without a color is black (the C# SVG writes an empty fill,
+      which renders the same).
+    * **A reticle without a zero point** is drawn with the zero in the center (the C# library
+      fails).
+    * **SVG.** Characters that XML does not allow are written as U+FFFD, so the document stays
+      well-formed (the C# library writes character references that make it invalid).
+    * **Hit probability.** The random generator is the library's own (xoshiro256 star-star), not
+      `System.Random`: a seed reproduces a run here, not a C# run.
+    * **API.** JSON property names are camelCase; durations are measurements with a time unit;
+      errors are codes and `Result`s instead of exceptions.
+@end

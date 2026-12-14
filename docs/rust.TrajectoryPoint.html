@@ -1,0 +1,155 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>TrajectoryPoint</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>TrajectoryPoint</b></code></h1>
+<h2>Brief</h2>
+<p>One row of a calculated trajectory.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::TrajectoryPoint</code>. The values are in the engine's own units (the velocity in
+the unit of the muzzle velocity); read them in any unit with <code class="ctag">value_in</code>. Signs: the drop is negative below the line of sight, the windage is positive
+to the left. See <a href="guide.output.html">The trajectory</a> and
+<a href="guide.conventions.html">Conventions</a>.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.time.html">time</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The time of flight, truncated to whole 100 ns ticks like a .NET TimeSpan.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.distance.html">distance</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The distance along the line of sight.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.distance_flat.html">distance_flat</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The horizontal distance.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.velocity.html">velocity</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The velocity, in the unit of the muzzle velocity.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.mach.html">mach</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The velocity as a Mach number.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.drop.html">drop</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The drop relative to the line of sight (minus the sight height at the muzzle).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.drop_flat.html">drop_flat</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The drop relative to the muzzle (vertical).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.windage.html">windage</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The windage (left +, right -), with spin drift and Coriolis when enabled.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.energy.html">energy</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The kinetic energy.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.line_of_sight_elevation.html">line_of_sight_elevation</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The height of the line of sight above the muzzle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.line_of_departure_elevation.html">line_of_departure_elevation</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The height of the bore line (the trajectory without gravity) relative to the sight.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.drop_adjustment.html">drop_adjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The angular drop correction: atan(drop / distance).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.windage_adjustment.html">windage_adjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The angular windage correction: atan(windage / distance).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.optimal_game_weight.html">optimal_game_weight</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The optimal game weight (weight in grains squared times velocity in ft/s cubed times 1.5e-12, in pounds).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryPoint.gyroscopic_stability.html">gyroscopic_stability</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The Miller gyroscopic stability at this point; None without the rifling and the bullet dimensions.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.calculation.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

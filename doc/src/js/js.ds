@@ -1,0 +1,218 @@
+@group
+    @key=js
+    @title=JavaScript and TypeScript API
+    @ingroup=main
+    @brief=The npm package: the calculator compiled to WebAssembly, for Node, bundlers and browsers.
+    @sortarticles=no
+    @sortgroups=no
+    @sortclasses=no
+
+    The npm package `@nikolaygekht/ballistic-calculator` is the calculator compiled to
+    WebAssembly with a JavaScript interface and complete TypeScript declarations. The same
+    package works in Node, with bundlers (Vite, webpack) and in a plain browser page.
+
+    Every function takes one object (or text, for the file functions) and returns a plain object,
+    an array or text. Measurements are strings with their unit, such as `"100yd"` or
+    `"2600ft/s"`; the TypeScript types check the unit names at compile time.
+
+    @example
+        @title=A first trajectory
+        @highlight=javascript
+        @show=yes
+        !import { calculateTrajectory, calculateZero, measurementValue } from "@nikolaygekht/ballistic-calculator";
+        !
+        !const ammunition = { weight: "168gr", ballisticCoefficient: "0.223G7", muzzleVelocity: "2700ft/s" };
+        !const rifle = { sight: { sightHeight: "1.5in" }, zero: { distance: "100yd" } };
+        !const zero = calculateZero({ ammunition, rifle });            // { zeroDropAdjustment: "...rad" }
+        !const trajectory = calculateTrajectory({
+        !    ammunition, rifle,
+        !    shot: { ...zero, step: "100yd", maximumDistance: "1000yd" }, // not zeroed without the spread
+        !    wind: [{ velocity: "10mph", direction: "90°" }],
+        !    options: { outputUnits: { distance: "yd", drop: "in", windage: "in" } },
+        !});
+        !console.log(measurementValue(trajectory[5].drop, "in"));      // the drop at 500 yd, inches
+    @end
+
+    * [link=js.install]Installing and loading[/link]: the package, the three builds, TypeScript.
+    * [clink=js.functions]@nikolaygekht/ballistic-calculator[/clink]: the 23 functions.
+    * [link=js.types]Types[/link]: the objects the functions take and return.
+    * [link=js.stringtypes]String and union types[/link]: measurements, unit names, drag tables, enumerations.
+    * [link=guide.errors]Errors[/link]: the `code` of the thrown errors.
+    * The samples: `examples/js/` of the repository, see [link=guide.samples]Samples[/link].
+
+    The [link=c]C API[/link] has the same functions and takes and returns the same objects as JSON.
+@end
+
+@article
+    @key=js.install
+    @title=Installing and loading
+    @ingroup=js
+    @brief=How to install the package and load it in Node, with a bundler and in a plain browser.
+
+    ## Installing
+
+    The package is released as a `.tgz` file attached to the GitHub release of the repository
+    (it is not on npmjs.com yet). Download it and install the file:
+
+    ```bash
+    npm install ./nikolaygekht-ballistic-calculator-0.1.0.tgz
+    ```
+
+    To build it from the sources instead: `bash js/build.sh` in the repository (Rust,
+    `wasm-pack` and the `wasm32-unknown-unknown` target are needed) fills `js/dist/`, and
+    `npm pack` in `js/` makes the `.tgz`.
+
+    ## The three builds
+
+    The package contains three builds of the same API; the `exports` of its `package.json`
+    pick the right one.
+
+    |!20%,Build|30%,Used by|50%,How to import| >
+    |`dist/node`|Node (CommonJS; reads the `.wasm` from the disk)|`import ... from "@nikolaygekht/ballistic-calculator"` or `require(...)`: ready on import|
+    |`dist/esm`|bundlers: Vite, webpack 5, ...|`import ... from "@nikolaygekht/ballistic-calculator"`: ready on import (top-level `await`)|
+    |`dist/web`|plain browsers, `<script type="module">`|`import init, ... from "@nikolaygekht/ballistic-calculator/web"`, then `await init()` once|
+
+    **Node.** Import the package and call the functions; no initialization is needed. The package
+    is tested with Node 22 and 26.
+
+    **Bundlers.** No plugin or configuration is needed: Vite and webpack 5 understand
+    `new URL("....wasm", import.meta.url)` and top-level `await` by themselves and copy the
+    `.wasm` file into the build.
+
+    **Plain browsers.** Without a bundler the page loads the `/web` build as an ES module and
+    calls `init()`, which fetches the `.wasm` file next to the JavaScript file. An import map
+    tells the browser where the package is:
+
+    @example
+        @title=A page without a bundler
+        @highlight=html
+        @show=yes
+        !<script type="importmap">
+        !  { "imports": { "@nikolaygekht/ballistic-calculator/web":
+        !      "./lib/ballistic-calculator/dist/web/ballistic_calculator.js" } }
+        !</script>
+        !<script type="module">
+        !  import init, { calculateZero, version } from "@nikolaygekht/ballistic-calculator/web";
+        !  await init();
+        !  console.log(version());
+        !</script>
+    @end
+
+    Such a page must be loaded from a web server (`http://` or `https://`): browsers load
+    neither JavaScript modules nor WebAssembly from a page opened as a file (`file://`). The
+    browser sample of the repository explains it and comes with a small server; see
+    [link=guide.samples]Samples[/link].
+
+    ## TypeScript
+
+    The package declares every function and object ([link=js.types]Types[/link]). Measurements
+    are typed by template-literal types generated from the unit tables (`DistanceString` is a
+    number followed by a `DistanceUnitName`), so a misspelled unit, a unit of the
+    wrong kind or an unknown drag table is a compile error:
+
+    @example
+        @title=Types catch wrong units
+        @highlight=typescript
+        @show=yes
+        !import type { AmmunitionInput, DistanceString } from "@nikolaygekht/ballistic-calculator";
+        !
+        !const ammunition: AmmunitionInput = {
+        !    weight: "175gr", ballisticCoefficient: "0.243G7", muzzleVelocity: "2600ft/s",
+        !};
+        !const misspelled: DistanceString = "100yds";      // error: "yds" is not a distance unit
+        !const wrongKind: DistanceString = "2600ft/s";     // error: a velocity is not a distance
+    @end
+
+    A value that comes from outside (a form, a file) is a plain `string`: the functions check it
+    at run time and throw an `Error` with a `code` ([link=guide.errors]Errors[/link]).
+
+    ## Errors
+
+    Every function throws a JavaScript `Error` whose `code` property says what is wrong
+    (`INVALID_MEASUREMENT`, `CUSTOM_DRAG_TABLE_REQUIRED`, ...) and whose message names the
+    property, for example `rifle.zero.distance: ...`. See [link=guide.errors]Errors[/link].
+
+    @example
+        @title=Handling an error
+        @highlight=javascript
+        @show=yes
+        !try {
+        !    calculateZero({ ammunition: { ...ammunition, weight: "175 grains" }, rifle });
+        !} catch (e) {
+        !    console.log(e.code, e.message);  // INVALID_MEASUREMENT ammunition.weight: ...
+        !}
+    @end
+@end
+
+@article
+    @key=js.stringtypes
+    @title=String and union types
+    @ingroup=js
+    @brief=The string types of the package: measurements, unit names, ballistic coefficients and enumerations.
+
+    ## Measurements
+
+    A measurement is a string: a number followed by a unit name, without a space: `"100yd"`,
+    `"2600ft/s"`, `"68°F"`, `"0.25moa"`. The number follows the invariant .NET grammar: a sign,
+    `,` as a group separator, `.` as the decimal point, an exponent (`"1,000.5yd"`, `"1e3m"`).
+
+    For every kind of measurement the package declares two types: the unit names
+    (`DistanceUnitName = "in" | "ft" | "yd" | ...`) and the measurement, a template-literal
+    type: `DistanceString` is a number followed by a `DistanceUnitName`. `MeasurementString` and `UnitName`
+    are the unions of all kinds; [clink=js.functions.convertMeasurement]convertMeasurement[/clink]
+    and [clink=js.functions.measurementValue]measurementValue[/clink] take them.
+
+    The results are measurements in full precision (they read back as exactly the same value),
+    in the units of `options.outputUnits` or else in the engine's units.
+
+    |!25%,Measurement type|25%,Unit name type|50%,Some of the units (all: [link=guide.units]Measurements and units[/link])| >
+    |`DistanceString`|`DistanceUnitName`|`in` or `"`, `ft`, `yd`, `mi`, `mm`, `cm`, `m`, `km`|
+    |`VelocityString`|`VelocityUnitName`|`ft/s` or `fps`, `m/s` or `mps`, `km/h`, `mph`, `kt`|
+    |`AngleString`|`AngleUnitName`|`rad`, `°` or `deg`, `moa`, `mrad`, `mil` (NATO, 6400 per turn), `ths`, `in/100yd`, `cm/100m`|
+    |`WeightString`|`WeightUnitName`|`gr`, `g`, `kg`, `oz`, `lb`|
+    |`EnergyString`|`EnergyUnitName`|`ft·lb` or `ft-lb`, `J`, `kJ`|
+    |`PressureString`|`PressureUnitName`|`inHg`, `mmHg`, `hPa`, `mbar`, `kPa`, `atm`, `psi`|
+    |`TemperatureString`|`TemperatureUnitName`|`°F` or `F`, `°C` or `C`, `°K` or `K`|
+    |`TimeString`|`TimeUnitName`|`ns`, `µs` or `us`, `ms`, `s`, `min`, `h`, `d`|
+    |`AccelerationString`|`AccelerationUnitName`|`m/s²` or `m/s2`, `ft/s²` or `ft/s2`, `g0`|
+    |`AreaString`|`AreaUnitName`|`mm²`, `cm²`, `m²`, `in²`, `ft²`, `ha`, `ac`|
+    |`DensityString`|`DensityUnitName`|`kg/m³`, `g/cm³`, `lb/ft³`, `gr/in³`|
+    |`ForceString`|`ForceUnitName`|`N`, `kp`, `lbf`, `dyn`|
+    |`GasConsumptionString`|`GasConsumptionUnitName`|`l/100km`, `mpg`, `km/l`|
+    |`PowerString`|`PowerUnitName`|`w`, `kw`, `hp`, `ps`|
+    |`RotationalSpeedString`|`RotationalSpeedUnitName`|`rad/s`, `rpm`, `Hz`|
+    |`SolidAngleString`|`SolidAngleUnitName`|`sr`, `deg2`, `moa2`|
+    |`TorqueString`|`TorqueUnitName`|`N·m` or `N-m`, `ft·lbf` or `ft-lbf`, `in·lbf`|
+    |`VolumeString`|`VolumeUnitName`|`ml`, `l`, `m³`, `in³`, `gal`, `cc`|
+
+    ## Ballistic coefficients and drag tables
+
+    |!25%,Type|75%,Values| >
+    |`DragTableName`|`"G1"`, `"G2"`, `"G5"`, `"G6"`, `"G7"`, `"G8"`, `"GI"`, `"GS"`, `"RA4"`: the standard drag tables; `"GC"`: a custom table passed as `dragTable`. See [link=guide.drag]Drag tables and ballistic coefficients[/link].|
+    |`BallisticCoefficientString`|A coefficient and its table: `"0.325G7"`, `"0.475G1"`; with the prefix `F` a form factor instead of a coefficient: `"F1GC"` (the custom table is the bullet's own drag), `"F0.98G7"`.|
+
+    ## Enumerations
+
+    |!25%,Type|75%,Values| >
+    |`TwistDirection`|`"left"`, `"right"`: the direction of the rifling twist.|
+    |`Integrator`|`"euler"`, `"midpointRK2"`: the integration scheme of the calculator ([clink=js.CalculatorOptions]CalculatorOptions[/clink]).|
+    |`PointBlankAim`|`"center"` (the line of sight goes through the center of the vital zone), `"bottom"` (it rests at the bottom of the zone).|
+    |`AmmunitionCaliberType`|`"pistol"`, `"rifle"`, `"shotgun"`, `"cannon"`.|
+    |`ReticleLineStyle`|`"solid"`, `"dashed"`, `"dotted"`.|
+    |`TextAnchor`|`"left"`, `"right"`, `"center"`: where the position of a reticle text is.|
+
+    ## Reticle elements
+
+    `ReticleElement` is a union tagged by `type`: `{ type: "line" }` and the properties of
+    [clink=js.ReticleLine]ReticleLine[/clink], `"circle"` and
+    [clink=js.ReticleCircle]ReticleCircle[/clink], `"rectangle"` and
+    [clink=js.ReticleRectangle]ReticleRectangle[/clink], `"text"` and
+    [clink=js.ReticleText]ReticleText[/clink], `"path"` and
+    [clink=js.ReticlePath]ReticlePath[/clink].
+
+    `ReticlePathElement` is a step of a path: `{ type: "moveTo", position }`,
+    `{ type: "lineTo", position }` or
+    `{ type: "arc", position, radius, clockwise, majorArc }` (an arc to `position` like the SVG
+    `A` command: `radius` is an `AngleString`, `clockwise` and `majorArc` are booleans).
+    `position` is a [clink=js.ReticlePosition]ReticlePosition[/clink].
+@end

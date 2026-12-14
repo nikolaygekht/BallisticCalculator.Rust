@@ -1,0 +1,95 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>xml</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>functions <b>xml</b></code></h1>
+<h2>Brief</h2>
+<p>Ammunition and reticle files in the XML of the C# application.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::xml</code>. Two forms of ammunition files are read: the BXml form the C# library
+writes (the application's <code class="ctag">.ammox</code>, root <code class="ctag">&lt;ammunition-library-entry&gt;</code>) and the legacy form of the
+old application (<code class="ctag">.ammo</code>, root <code class="ctag">&lt;ammo-info-ex&gt;</code>). Only the BXml form is written, exactly as the C#
+serializer writes it (no XML declaration, two-space indentation, <code class="ctag">\r\n</code> line ends): save it as
+UTF-8. Measurements are written in their full-precision text form. Every reading error is
+<code class="ctag">Error::InvalidXml</code> with the detail. The functions take and return text; reading and saving the
+file is the caller's business (or use the <code class="ctag">_from</code> readers).</p><div id="open17" style="display:none">
+  <p>Converting a legacy .ammo file&nbsp;<a href="javascript: showdiv('close17'); hidediv('open17');" onclick="javascript: showdiv('close17'); hidediv('open17');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close17" style="display:inline">
+  <p>Converting a legacy .ammo file&nbsp;<a href="javascript: showdiv('open17'); hidediv('close17');" onclick="javascript: showdiv('open17'); hidediv('close17');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example17"><code class="rust">use ballistic_calculator::xml;
+let entry = xml::read_ammunition(&amp;std::fs::read_to_string(&quot;308-amax-168gr.ammo&quot;)?)?;
+println!(&quot;{}: {} {}&quot;, entry.name, entry.ammunition.weight, entry.ammunition.ballistic_coefficient);
+std::fs::write(&quot;308-amax-168gr.ammox&quot;, xml::write_ammunition(&amp;entry))?;</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.xml.read_ammunition.html">read_ammunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads an ammunition entry from the text of an .ammox or a legacy .ammo file.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.xml.read_ammunition_from.html">read_ammunition_from</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads an ammunition file from a reader (UTF-8, with or without a byte order mark).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.xml.write_ammunition.html">write_ammunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Writes an ammunition entry in the BXml (.ammox) form, exactly as the C# library does.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.xml.read_reticle.html">read_reticle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads a reticle from the text of a .reticle file.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.xml.read_reticle_from.html">read_reticle_from</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads a reticle file from a reader (UTF-8, with or without a byte order mark).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.xml.write_reticle.html">write_reticle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Writes a reticle in the .reticle (BXml) form, exactly as the C# library does.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.files.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

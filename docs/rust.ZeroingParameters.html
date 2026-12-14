@@ -1,0 +1,85 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>ZeroingParameters</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>ZeroingParameters</b></code></h1>
+<h2>Brief</h2>
+<p>How the rifle is zeroed: the distance and, optionally, other ammunition, air and offsets.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::ZeroingParameters</code>. See <a href="guide.zeroing.html">Zeroing and the shot</a>.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ZeroingParameters.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Zeroing at the distance, with the shot's ammunition and atmosphere and no offsets.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ZeroingParameters.distance.html">distance</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The zero distance.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ZeroingParameters.ammunition.html">ammunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The ammunition the rifle was zeroed with, when it differs from the shot's.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ZeroingParameters.atmosphere.html">atmosphere</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The atmosphere the rifle was zeroed in, when it differs from the shot's.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ZeroingParameters.vertical_offset.html">vertical_offset</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The vertical offset of the zero impact from the aim point (+ up).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ZeroingParameters.horizontal_offset.html">horizontal_offset</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The horizontal offset of the zero impact from the aim point (+ left, - right, like the windage).</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.data.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

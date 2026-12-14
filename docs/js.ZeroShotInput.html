@@ -1,0 +1,112 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>ZeroShotInput</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>interface <b>ZeroShotInput</b></code></h1>
+<h2>Brief</h2>
+<p>The shot geometry used by calculateZero: of a shot only shotAngle, barrelAzimuth and latitude affect the zero</p>
+<h2>Details</h2><p>The shot geometry used by <code class="ctag">calculateZero</code>: of a shot only <code class="ctag">shotAngle</code>, <code class="ctag">barrelAzimuth</code> and <code class="ctag">latitude</code> affect the zero. Every property is optional, so a whole <code class="ctag">ShotInput</code> can be passed; the other properties are ignored.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Properties</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroShotInput.step.html">step</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Ignored by calculateZero</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroShotInput.maximumDistance.html">maximumDistance</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Ignored by calculateZero</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroShotInput.zeroDropAdjustment.html">zeroDropAdjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Ignored by calculateZero</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroShotInput.zeroWindageAdjustment.html">zeroWindageAdjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Ignored by calculateZero</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroShotInput.shotDropAdjustment.html">shotDropAdjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Ignored by calculateZero</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroShotInput.shotWindageAdjustment.html">shotWindageAdjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Ignored by calculateZero</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroShotInput.cantAngle.html">cantAngle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Ignored by calculateZero</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroShotInput.shotAngle.html">shotAngle</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The incline of the line of sight (+ up, − down)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroShotInput.barrelAzimuth.html">barrelAzimuth</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The compass bearing of the barrel (0° = north, clockwise)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ZeroShotInput.latitude.html">latitude</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The geographic latitude (north +, south −)</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="js.types.calculation.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

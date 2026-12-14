@@ -1,0 +1,62 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>convertMeasurement</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>Function <b>convertMeasurement</b></code></h1><h2>Brief</h2>
+<p>Converts a measurement to another unit of its kind.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>TypeScript</td>
+  </tr>
+  <tr>
+    <td><code>export function <b>convertMeasurement</b>(value: <a href="js.stringtypes.html">MeasurementString</a>, unit: <a href="js.stringtypes.html">UnitName</a>): <a href="js.stringtypes.html">MeasurementString</a></code></td>
+  </tr>
+</table></td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Parameters</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>value</code></td>
+    <td class="tmain" width="69%"><p>A measurement, for example <code class="ctag">&quot;100yd&quot;</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%"><code>unit</code></td>
+    <td class="tmain" width="69%"><p>A unit of the same kind, for example <code class="ctag">&quot;m&quot;</code>.</p></td>
+  </tr>
+</table><p><b>Returns</b></p><p>The measurement in that unit, in full precision (it reads back as exactly the same
+value): <code class="ctag">convertMeasurement(&quot;100yd&quot;, &quot;m&quot;)</code> is <code class="ctag">&quot;91.44m&quot;</code>.</p><h2>Details</h2><p>Works for every kind of measurement. Some unit names belong to several kinds (<code class="ctag">N</code>, ...),
+so the kinds are tried in a fixed order (distance, velocity, angle, weight, energy,
+pressure, temperature, time, density, acceleration, area, force, gas consumption, power,
+rotational speed, solid angle, torque, volume) and the first one that reads the value and
+has the unit wins. See <a href="guide.units.html">Measurements and units</a>.</p>
+<p>Throws an <code class="ctag">Error</code> with a <code class="ctag">code</code>: <code class="ctag">INVALID_INPUT</code> (an argument is not a string),
+<code class="ctag">INVALID_MEASUREMENT</code> (the value is not a measurement), <code class="ctag">UNKNOWN_UNIT</code> (the unit is not
+of the value's kind).</p>
+<p>C: <a href="c.functions.bc_convert_measurement.html"><code>bc_convert_measurement</code></a>.</p><p>
+  <center><a href="js.functions.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('js.functions');</script></body></html>

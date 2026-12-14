@@ -1,0 +1,76 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>The calling convention</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>The calling convention</h1>
+<h2>Brief</h2>
+<p>Strings, the status, the output string, memory and threads.</p>
+<h2>Details</h2><p>Every function follows the same rules.</p><ul class="main">
+  <li><p><b>Text.</b> Every text that crosses the API is a NUL-terminated UTF-8 string: JSON, the text
+of a file, a measurement such as <code class="ctag">&quot;100yd&quot;</code>, a unit name.</p></li>
+  <li><p><b>The status.</b> A function returns a <a href="c.BcStatus.html"><code>BcStatus</code></a>:
+<code class="ctag">BC_STATUS_OK</code> (0) or an error code. The codes are those of the JavaScript errors
+(<code class="ctag">BC_STATUS_INVALID_MEASUREMENT</code> is the <code class="ctag">&quot;INVALID_MEASUREMENT&quot;</code> of JavaScript);
+<a href="c.functions.bc_status_code.html"><code>bc_status_code</code></a> gives the code as text.</p></li>
+  <li><p><b>The output.</b> The last parameter, <code class="ctag">char **output</code>, receives a string allocated by the
+library: the result (JSON, or the text of a file) on success, the error message on an
+error. The message names the property that is wrong, for example
+<code class="ctag">rifle.zero.distance: ...</code>. Free the string with
+<a href="c.functions.bc_free_string.html"><code>bc_free_string</code></a> in both cases (it accepts
+<code class="ctag">NULL</code>). <code class="ctag">*output</code> is <code class="ctag">NULL</code> when there is nothing to return:
+<a href="c.functions.bc_measurement_value.html"><code>bc_measurement_value</code></a> returns its number
+through a <code class="ctag">double *</code> and leaves <code class="ctag">*output</code> empty on success.</p></li>
+  <li><p><b>Bad arguments.</b> A <code class="ctag">NULL</code> or non-UTF-8 argument, or JSON that is not the expected object,
+is <code class="ctag">BC_STATUS_INVALID_INPUT</code>. A <code class="ctag">NULL</code> <code class="ctag">output</code> is <code class="ctag">BC_STATUS_INVALID_INPUT</code> too, and
+nothing is written.</p></li>
+  <li><p><b>No crashes.</b> A panic inside the library is caught and returned as
+<code class="ctag">BC_STATUS_INTERNAL</code> with the message <code class="ctag">panic: ...</code>; nothing unwinds into the caller. (The
+Rust runtime still prints the panic to stderr.)</p></li>
+  <li><p><b>No state.</b> The functions keep no state between calls: any function may be called from
+any thread at any time.</p></li>
+  <li><p><b>Static strings.</b> <a href="c.functions.bc_version.html"><code>bc_version</code></a> and
+<a href="c.functions.bc_status_code.html"><code>bc_status_code</code></a> return static strings: do not free
+them.</p></li>
+</ul><div id="open35" style="display:none">
+  <p>Calling a function&nbsp;<a href="javascript: showdiv('close35'); hidediv('open35');" onclick="javascript: showdiv('close35'); hidediv('open35');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close35" style="display:inline">
+  <p>Calling a function&nbsp;<a href="javascript: showdiv('open35'); hidediv('close35');" onclick="javascript: showdiv('open35'); hidediv('close35');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example35"><code class="c">#include &quot;ballistic_calculator.h&quot;
+ 
+char *output = NULL;
+BcStatus status = bc_calculate_zero(
+    &quot;{\&quot;ammunition\&quot;:{\&quot;weight\&quot;:\&quot;168gr\&quot;,\&quot;ballisticCoefficient\&quot;:\&quot;0.223G7\&quot;,&quot;
+    &quot;\&quot;muzzleVelocity\&quot;:\&quot;2700ft/s\&quot;},&quot;
+    &quot;\&quot;rifle\&quot;:{\&quot;sight\&quot;:{\&quot;sightHeight\&quot;:\&quot;1.5in\&quot;},\&quot;zero\&quot;:{\&quot;distance\&quot;:\&quot;100yd\&quot;}}}&quot;,
+    &amp;output);
+if (status == BC_STATUS_OK)
+    printf(&quot;%s\n&quot;, output);         /* {&quot;zeroDropAdjustment&quot;:&quot;...rad&quot;} */
+else
+    fprintf(stderr, &quot;%s: %s\n&quot;, bc_status_code(status), output);
+bc_free_string(output);             /* the result or the message: always */</code></pre>
+</div><p><b>Numbers in JSON.</b> The results print every number exactly (the shortest text that reads
+back as the same value), and the library reads numbers exactly. A JSON library may not keep
+them exact when it reads and prints them again: cJSON, for example, prints a number with 15
+digits when that reads back within a relative tolerance, so a number can come back one bit
+off. Where it matters (the points of a drag table passed from one call to the next), pass the
+library's JSON text on as it is; the cJSON sample does that with <code class="ctag">cJSON_AddRawToObject</code>.</p><p>
+  <center><a href="c.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

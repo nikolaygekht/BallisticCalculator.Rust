@@ -1,0 +1,86 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>TrajectoryCalculator</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>TrajectoryCalculator</b></code></h1>
+<h2>Brief</h2>
+<p>The trajectory calculator.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::TrajectoryCalculator</code>. Its two fields are the settings of the
+numerical integration; <code class="ctag">TrajectoryCalculator::default()</code> (1 m steps, midpoint RK2) suits
+every practical case. The methods take <code class="ctag">&amp;self</code> and keep no state, so one instance can be
+shared between threads (it is <code class="ctag">Send + Sync</code>).</p>
+<p>The crate also exports the limits of a calculation: <code class="ctag">MINIMUM_VELOCITY</code> (50 ft/s: the
+calculation stops when the total or the horizontal velocity falls below it) and
+<code class="ctag">MAXIMUM_DROP</code> (10000 ft).</p><div id="open10" style="display:none">
+  <p>Zero, then calculate&nbsp;<a href="javascript: showdiv('close10'); hidediv('open10');" onclick="javascript: showdiv('close10'); hidediv('open10');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close10" style="display:inline">
+  <p>Zero, then calculate&nbsp;<a href="javascript: showdiv('open10'); hidediv('close10');" onclick="javascript: showdiv('open10'); hidediv('close10');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example10"><code class="rust">let calculator = TrajectoryCalculator::default();
+let zero = calculator.calculate_zero_parameters(
+    &amp;ammunition, Some(&amp;atmosphere), &amp;rifle, &amp;rifle.zero, None, &amp;[], None, None)?;
+let mut shot = ShotParameters::new(DistanceUnit::Yard.new(100.0), DistanceUnit::Yard.new(1000.0));
+shot.apply(&amp;zero);
+let trajectory = calculator.calculate(&amp;ammunition, &amp;rifle, Some(&amp;atmosphere), &amp;shot, &amp;wind, None)?;</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryCalculator.maximum_calculation_step_size.html">maximum_calculation_step_size</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The largest integration step (default 1 m).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryCalculator.integrator.html">integrator</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The integration scheme (default midpoint RK2).</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryCalculator.calculate_zero_parameters.html">calculate_zero_parameters</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Calculates the vertical and horizontal barrel adjustments that zero the rifle at zero.distance.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TrajectoryCalculator.calculate.html">calculate</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Calculates the trajectory of a shot.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.calculation.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>
