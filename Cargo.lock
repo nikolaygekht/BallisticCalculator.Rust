@@ -122,6 +122,7 @@ dependencies = [
 [[package]]
 name = "gehtsoft-measurements"
 version = "0.1.0"
+source = "git+https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust?tag=v0.1.0#2cb314b747e4373323562dea631261630c7162b5"
 dependencies = [
  "serde",
  "thiserror",

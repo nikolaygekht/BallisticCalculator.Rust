@@ -7,7 +7,8 @@ Coriolis/Eötvös, aerodynamic jump, zeroing, plus analysis tools. Also compiled
 and published as one npm package usable from bundlers, plain browsers and Node, with TypeScript
 types.
 
-Units come from `../measurements` (crate `gehtsoft-measurements`, path dependency for now).
+Units come from the crate `gehtsoft-measurements` (repo `../measurements`), a git dependency on its
+release tag `v0.1.0`; see `../CLAUDE.md` for building against a local checkout.
 License: LGPL-2.1-or-later. Repo is private until the port is done (then public; GitHub Releases
 first, npm name `@nikolaygekht/ballistic-calculator` — `CLAUDE/PLAN0.md` phase 10).
 Environment, build commands and shared conventions: `../CLAUDE.md`.

@@ -112,9 +112,9 @@ the C# [Gehtsoft.Measurements](https://github.com/gehtsoft-usa/Gehtsoft.Measurem
 
 ## Building
 
-Rust 1.100 or newer (`rust-toolchain.toml` pins it), with both repositories side by side
-(`BallisticCalculator.Rust/BallisticCalculator` and `BallisticCalculator.Rust/measurements`)
-while the units crate is a path dependency.
+Rust 1.100 or newer (`rust-toolchain.toml` pins it). The units crate comes from its release on
+GitHub ([gehtsoft-measurements 0.1.0](https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust/releases/tag/v0.1.0)),
+so this repository builds on its own.
 
 ```sh
 cargo test --workspace                                   # the engine and the facades

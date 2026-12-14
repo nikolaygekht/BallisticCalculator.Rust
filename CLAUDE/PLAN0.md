@@ -592,7 +592,10 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    layer — so publishing the C API crate means publishing the facade too, or moving the pure
    layer into its own crate; the ffi crate itself is a `cdylib` for C, `publish = false` too);
    `"private": true` dropped and `"files"` checked in `js/package.json`. Release order: measurements first (tag), then switch the calculator's
-   path dependency to it, then tag the calculator. Distribution starts with **GitHub
+   path dependency to it, then tag the calculator. **Done for measurements (2026-12-14)**: measurements
+   0.1.0 released (tag `v0.1.0`, GitHub Release, package metadata) and the calculator switched to
+   the git dependency on that tag (`Cargo.lock` pinned to commit `2cb314b`); a local checkout is
+   used through a git-ignored `.cargo/config.toml` `[patch]` (see `../CLAUDE.md`). Distribution starts with **GitHub
    Releases**: a git tag per crate (Rust users depend on `git` + `tag`) and the `npm pack`
    `.tgz` attached to the calculator release. crates.io / npmjs.com may follow later (they
    need the measurements crate published first; versions there are permanent). Decide before

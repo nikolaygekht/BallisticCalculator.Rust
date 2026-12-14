@@ -9,3 +9,5 @@ js/dist/
 js/test/vite/dist/
 # the C samples' default build folder (make -C examples/c)
 examples/c/build/
+# a local [patch] of gehtsoft-measurements (see ../CLAUDE.md): never committed
+.cargo/config.toml

@@ -11,8 +11,9 @@ repository = "https://github.com/nikolaygekht/BallisticCalculator.Rust"
 publish = false
 
 [workspace.dependencies]
-# a path dependency while both repositories are private; see ../CLAUDE.md
-gehtsoft-measurements = { path = "../measurements" }
+# the released units crate (a git tag; not on crates.io). To build against a local checkout of
+# ../measurements instead, see "Developing both repositories together" in ../CLAUDE.md.
+gehtsoft-measurements = { git = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust", tag = "v0.1.0" }
 wasm-bindgen = "0.2"
 js-sys = "0.3"
 serde = { version = "1", features = ["derive"] }
