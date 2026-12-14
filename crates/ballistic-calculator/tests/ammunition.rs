@@ -10,11 +10,8 @@ use gehtsoft_measurements::*;
 /// C# `new Ammunition() { BallisticCoefficient, Weight, BulletDiameter }`.
 fn ammunition(bc: BallisticCoefficient, weight_gr: f64, diameter_in: f64) -> Ammunition {
     Ammunition {
-        weight: WeightUnit::Grain.new(weight_gr),
-        ballistic_coefficient: bc,
-        muzzle_velocity: Measurement::zero(),
         bullet_diameter: Some(DistanceUnit::Inch.new(diameter_in)),
-        bullet_length: None,
+        ..Ammunition::new(WeightUnit::Grain.new(weight_gr), bc, Measurement::zero())
     }
 }
 

@@ -1,0 +1,3 @@
+<ammunition-library-entry name="Entry name" source="Entry source" caliber="Entry caliber" ammunition-type="BTHP" barrel-length="410mm">
+  <ammunition bullet-weight="9.1g" ballistic-coefficient="0.295G1" muzzle-velocity="2956.5ft/s" bullet-diameter="0.224in" bullet-length="0.98in" />
+</ammunition-library-entry>

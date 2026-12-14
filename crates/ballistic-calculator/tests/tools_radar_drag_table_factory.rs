@@ -1,7 +1,6 @@
 //! Port of the C# `Tools/RadarDragTableFactoryTest`.
 //!
-//! Not ported: `NullReadings_Throws` (a Rust slice cannot be null), and the `.drg` round-trip
-//! half of `OptionalLengthAndSource_ArePreserved` (`DrgDragTable.Save`, phase 5).
+//! Not ported: `NullReadings_Throws` (a Rust slice cannot be null).
 
 mod common;
 
@@ -147,8 +146,7 @@ fn produces_gc_table_with_bullet_metadata() {
     assert_eq!(table.ammunition.source.as_deref(), Some("radar data"));
 }
 
-/// The optional length and source must reach the entry (the C# test also checks that they
-/// survive a drg round-trip: `DrgDragTable.Save`, phase 5).
+/// The optional length and source must reach the entry and survive a drg round-trip.
 #[test]
 fn optional_length_and_source_are_preserved() {
     let (_, readings) = default_reference();
@@ -179,6 +177,27 @@ fn optional_length_and_source_are_preserved() {
         Some("LabRadar 2026-07-26")
     );
     assert_eq!(table.ammunition.name, "168 SMK");
+
+    let mut stream = Vec::new();
+    table.write(&mut stream).unwrap();
+    let reopened = DrgDragTable::read(&stream[..]).unwrap();
+
+    assert_eq!(reopened.ammunition.name, "168 SMK");
+    approx(
+        reopened
+            .ammunition
+            .ammunition
+            .bullet_length
+            .unwrap()
+            .value_in(DistanceUnit::Inch),
+        1.226,
+        1e-6,
+        "length",
+    );
+    assert_eq!(
+        reopened.ammunition.source.as_deref(),
+        Some("LabRadar 2026-07-26")
+    );
 }
 
 #[test]

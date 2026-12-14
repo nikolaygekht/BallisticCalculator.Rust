@@ -1,0 +1,3 @@
+<ammunition-library-entry name="5.7x28 Federal 40 TMJ" source="Federal" caliber="5.7x28mm" ammunition-type="TMJ" barrel-length="16in">
+  <ammunition bullet-weight="40gr" ballistic-coefficient="0.115G1" muzzle-velocity="1655ft/s" bullet-diameter="0.224in" />
+</ammunition-library-entry>

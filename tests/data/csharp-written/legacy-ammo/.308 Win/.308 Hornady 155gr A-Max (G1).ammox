@@ -1,0 +1,3 @@
+<ammunition-library-entry name=".308 Hornady 155gr A-Max (G1)" source="Hornady" caliber=".308 Win" ammunition-type="FMJ" barrel-length="24in">
+  <ammunition bullet-weight="155gr" ballistic-coefficient="0.435G1" muzzle-velocity="2850ft/s" bullet-diameter="0.308in" bullet-length="1.218in" />
+</ammunition-library-entry>

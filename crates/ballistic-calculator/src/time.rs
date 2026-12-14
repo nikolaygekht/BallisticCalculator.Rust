@@ -1,14 +1,33 @@
-//! .NET `TimeSpan` tick arithmetic, as far as the trajectory integration depends on it.
+//! .NET `TimeSpan` tick arithmetic, as far as the trajectory integration depends on it, and the
+//! `TimeSpan` text form used for the time of flight in JSON.
 //!
 //! The C# hot loop computes its time step as
 //! `TimeSpan.FromSeconds(step / vx).TotalSeconds` (`TrajectoryCalculator.cs`), i.e. it truncates
 //! the step to whole 100 ns ticks. The results depend on that, so it is reproduced exactly.
+//!
+//! The text form is the .NET constant (`"c"`) format, `[-][d.]hh:mm:ss[.fffffff]`:
+//!
+//! ```
+//! use ballistic_calculator::time::{format_timespan, parse_timespan};
+//!
+//! assert_eq!(format_timespan(12_345_678), "00:00:01.2345678");
+//! assert_eq!(format_timespan(36_000_000_000), "01:00:00");
+//! assert_eq!(parse_timespan("1.02:03:04.5"), Some(937_845_000_000));
+//! ```
+
+use std::fmt;
+
+use gehtsoft_measurements::{Time, TimeUnit};
 
 /// The length of a .NET `TimeSpan` tick, in seconds.
 pub const TICK_SECONDS: f64 = 1e-7;
 
 /// The number of ticks per second, as .NET `TimeSpan.TicksPerSecond` (converted to `double`).
 const TICKS_PER_SECOND: f64 = 10_000_000.0;
+
+/// The number of ticks per millisecond, as .NET `TimeSpan.TicksPerMillisecond` (converted to
+/// `double`).
+const TICKS_PER_MILLISECOND: f64 = 10_000.0;
 
 /// .NET 8 `TimeSpan.FromSeconds(seconds).TotalSeconds`: the time truncated toward zero to whole
 /// ticks, `(long)(seconds * 1e7) / 1e7`.
@@ -32,6 +51,208 @@ pub fn timespan_seconds(seconds: f64) -> Option<f64> {
     Some(ticks as f64 / TICKS_PER_SECOND)
 }
 
+/// The ticks of .NET 8 `TimeSpan.FromMilliseconds(milliseconds)`: `milliseconds * 10000`
+/// truncated toward zero (.NET Core 3.0+ no longer rounds to whole milliseconds). This is how
+/// the C# BXml reader turns a number into a `TimeSpan`.
+///
+/// Returns `None` where .NET throws: NaN and tick counts outside the `i64` range. Exactly 2^63
+/// ticks is `i64::MAX` (.NET returns `TimeSpan.MaxValue` there).
+pub fn milliseconds_to_ticks(milliseconds: f64) -> Option<i64> {
+    let ticks = milliseconds * TICKS_PER_MILLISECOND;
+    // `i64::MAX as f64` and `i64::MIN as f64` are ±2^63, what `(double)long.MaxValue` is in C#
+    if ticks.is_nan() || ticks > i64::MAX as f64 || ticks < i64::MIN as f64 {
+        return None;
+    }
+    if ticks == i64::MAX as f64 {
+        return Some(i64::MAX);
+    }
+    Some(ticks as i64)
+}
+
+/// The tick count of a duration: its seconds times 10⁷, **rounded** to the nearest tick.
+///
+/// The times of a calculated trajectory are whole ticks already (`ticks / 1e7`); multiplying
+/// back can land a hair below the integer, so the count is rounded, not truncated, and
+/// [`ticks_to_time`] restores the time bit for bit. `None` for NaN, ±∞ and counts outside the
+/// `i64` range.
+pub fn time_to_ticks(time: Time) -> Option<i64> {
+    let ticks = (time.value_in(TimeUnit::Second) * TICKS_PER_SECOND).round();
+    if ticks.is_nan() || ticks >= i64::MAX as f64 || ticks < i64::MIN as f64 {
+        return None;
+    }
+    Some(ticks as i64)
+}
+
+/// The duration of `ticks` 100 ns ticks, in seconds, computed as .NET `TimeSpan.TotalSeconds`
+/// (`ticks / 1e7`) — the same value the trajectory calculation stores.
+pub fn ticks_to_time(ticks: i64) -> Time {
+    TimeUnit::Second.new(ticks as f64 / TICKS_PER_SECOND)
+}
+
+const TICKS_PER_SECOND_INT: u64 = 10_000_000;
+
+/// Writes `ticks` in the .NET `TimeSpan` constant format (`ToString()` / `"c"`):
+/// `[-][d.]hh:mm:ss[.fffffff]`. The days appear only when there are any; the fraction, when
+/// there is one, always has 7 digits (whole ticks), as .NET writes it.
+///
+/// ```
+/// use ballistic_calculator::time::format_timespan;
+///
+/// assert_eq!(format_timespan(0), "00:00:00");
+/// assert_eq!(format_timespan(-15_000_000), "-00:00:01.5000000");
+/// assert_eq!(format_timespan(i64::MIN), "-10675199.02:48:05.4775808");
+/// ```
+pub fn format_timespan(ticks: i64) -> String {
+    TimeSpanText(ticks).to_string()
+}
+
+struct TimeSpanText(i64);
+
+impl fmt::Display for TimeSpanText {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let magnitude = self.0.unsigned_abs();
+        let fraction = magnitude % TICKS_PER_SECOND_INT;
+        let total_seconds = magnitude / TICKS_PER_SECOND_INT;
+        let seconds = total_seconds % 60;
+        let minutes = total_seconds / 60 % 60;
+        let hours = total_seconds / 3600 % 24;
+        let days = total_seconds / 86_400;
+        if self.0 < 0 {
+            f.write_str("-")?;
+        }
+        if days > 0 {
+            write!(f, "{days}.")?;
+        }
+        write!(f, "{hours:02}:{minutes:02}:{seconds:02}")?;
+        if fraction > 0 {
+            write!(f, ".{fraction:07}")?;
+        }
+        Ok(())
+    }
+}
+
+/// Reads the .NET `TimeSpan` constant format, `[-][d.]h:m:s[.f]`, into ticks.
+///
+/// Hours are 0…23, minutes and seconds 0…59, each one or two digits; days up to 8 digits; the
+/// fraction 1…7 digits (`.5` is half a second). No white space, no other forms (in particular
+/// not `hh:mm` or a bare number of days, which .NET also accepts). `None` when the text does
+/// not match or the time does not fit in a `TimeSpan`.
+///
+/// ```
+/// use ballistic_calculator::time::parse_timespan;
+///
+/// assert_eq!(parse_timespan("00:00:01.2345678"), Some(12_345_678));
+/// assert_eq!(parse_timespan("-0:0:1.5"), Some(-15_000_000));
+/// assert_eq!(parse_timespan("00:00:60"), None);
+/// ```
+pub fn parse_timespan(text: &str) -> Option<i64> {
+    let (negative, rest) = match text.strip_prefix('-') {
+        Some(rest) => (true, rest),
+        None => (false, text),
+    };
+    let mut parts = rest.split(':');
+    let (first, minutes, last) = (parts.next()?, parts.next()?, parts.next()?);
+    if parts.next().is_some() {
+        return None;
+    }
+    let (days, hours) = match first.split_once('.') {
+        Some((days, hours)) => (number(days, 8)?, hours),
+        None => (0, first),
+    };
+    let (seconds, fraction) = match last.split_once('.') {
+        Some((seconds, fraction)) => (seconds, Some(fraction)),
+        None => (last, None),
+    };
+    let hours = number(hours, 2).filter(|h| *h < 24)?;
+    let minutes = number(minutes, 2).filter(|m| *m < 60)?;
+    let seconds = number(seconds, 2).filter(|s| *s < 60)?;
+    let fraction = match fraction {
+        // the digits are the leading digits of the 7-digit tick count
+        Some(digits) => number(digits, 7)? * 10_u64.pow(7 - digits.len() as u32),
+        None => 0,
+    };
+    let magnitude = i128::from(((days * 24 + hours) * 60 + minutes) * 60 + seconds)
+        * i128::from(TICKS_PER_SECOND_INT)
+        + i128::from(fraction);
+    i64::try_from(if negative { -magnitude } else { magnitude }).ok()
+}
+
+/// 1…`max_digits` ASCII digits.
+fn number(digits: &str, max_digits: usize) -> Option<u64> {
+    if digits.is_empty() || digits.len() > max_digits || !digits.bytes().all(|b| b.is_ascii_digit())
+    {
+        return None;
+    }
+    digits.parse().ok()
+}
+
+/// `#[serde(with = "ballistic_calculator::time::serde_timespan")]` for a [`Time`]: written as
+/// the .NET `TimeSpan` text ([`format_timespan`] of [`time_to_ticks`], `"00:00:01.2345678"`);
+/// read from that text ([`parse_timespan`]) or from a number of milliseconds (what the C# BXml
+/// serializer writes, converted as [`milliseconds_to_ticks`]). Either way the result is
+/// [`ticks_to_time`]: seconds, whole ticks.
+pub mod serde_timespan {
+    use std::fmt;
+
+    use gehtsoft_measurements::Time;
+    use serde::de::{self, Deserializer, Visitor};
+    use serde::ser::{self, Serializer};
+
+    use super::{format_timespan, milliseconds_to_ticks, parse_timespan, ticks_to_time};
+
+    /// Writes the time as a .NET `TimeSpan` text; an error for NaN, ±∞ and times out of the
+    /// `TimeSpan` range.
+    pub fn serialize<S: Serializer>(time: &Time, serializer: S) -> Result<S::Ok, S::Error> {
+        let ticks = super::time_to_ticks(*time).ok_or_else(|| {
+            ser::Error::custom(format!("the time {time} cannot be written as a TimeSpan"))
+        })?;
+        serializer.serialize_str(&format_timespan(ticks))
+    }
+
+    /// Reads a .NET `TimeSpan` text or a number of milliseconds.
+    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Time, D::Error> {
+        deserializer.deserialize_any(TimeVisitor)
+    }
+
+    struct TimeVisitor;
+
+    impl TimeVisitor {
+        fn milliseconds<E: de::Error>(milliseconds: f64) -> Result<Time, E> {
+            milliseconds_to_ticks(milliseconds)
+                .map(ticks_to_time)
+                .ok_or_else(|| E::custom(format!("{milliseconds} ms does not fit in a TimeSpan")))
+        }
+    }
+
+    impl Visitor<'_> for TimeVisitor {
+        type Value = Time;
+
+        fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            f.write_str("a TimeSpan text such as \"00:00:01.2345678\" or a number of milliseconds")
+        }
+
+        fn visit_str<E: de::Error>(self, text: &str) -> Result<Time, E> {
+            parse_timespan(text).map(ticks_to_time).ok_or_else(|| {
+                E::custom(format!(
+                    "`{text}` is not a TimeSpan ([-][d.]hh:mm:ss[.fffffff])"
+                ))
+            })
+        }
+
+        fn visit_f64<E: de::Error>(self, value: f64) -> Result<Time, E> {
+            Self::milliseconds(value)
+        }
+
+        fn visit_i64<E: de::Error>(self, value: i64) -> Result<Time, E> {
+            Self::milliseconds(value as f64)
+        }
+
+        fn visit_u64<E: de::Error>(self, value: u64) -> Result<Time, E> {
+            Self::milliseconds(value as f64)
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -45,5 +266,112 @@ mod tests {
         assert_eq!(timespan_seconds(f64::NAN), None);
         assert_eq!(timespan_seconds(1e12), None);
         assert_eq!(timespan_seconds(f64::INFINITY), None);
+    }
+
+    /// Expected strings as .NET 8 `TimeSpan.FromTicks(t).ToString()` writes them.
+    #[test]
+    fn formats_like_dotnet() {
+        let cases = [
+            (0, "00:00:00"),
+            (1, "00:00:00.0000001"),
+            (12_345_678, "00:00:01.2345678"),
+            (15_000_000, "00:00:01.5000000"),
+            (-15_000_000, "-00:00:01.5000000"),
+            (600_000_000, "00:01:00"),
+            (36_000_000_000, "01:00:00"),
+            (863_999_999_999, "23:59:59.9999999"),
+            (864_000_000_000, "1.00:00:00"),
+            (937_845_000_000, "1.02:03:04.5000000"),
+            (i64::MAX, "10675199.02:48:05.4775807"),
+            (i64::MIN, "-10675199.02:48:05.4775808"),
+        ];
+        for (ticks, text) in cases {
+            assert_eq!(format_timespan(ticks), text, "{ticks}");
+            assert_eq!(parse_timespan(text), Some(ticks), "{text}");
+        }
+    }
+
+    #[test]
+    fn parses_shorter_forms() {
+        assert_eq!(parse_timespan("0:0:1"), Some(10_000_000));
+        assert_eq!(parse_timespan("00:00:01.5"), Some(15_000_000));
+        assert_eq!(parse_timespan("00:00:00.0000001"), Some(1));
+        assert_eq!(parse_timespan("00:00:00.1"), Some(1_000_000));
+        assert_eq!(parse_timespan("-0:00:00"), Some(0));
+        assert_eq!(parse_timespan("2.3:04:05"), Some(1_838_450_000_000));
+    }
+
+    #[test]
+    fn rejects_other_texts() {
+        for text in [
+            "",
+            "-",
+            "1",
+            "00:00",
+            "00:00:00:00",
+            "24:00:00",
+            "00:60:00",
+            "00:00:60",
+            "000:00:00",
+            "00:00:00.",
+            "00:00:00.12345678",
+            ".00:00:00",
+            "1.:00:00:00",
+            "123456789.00:00:00",
+            "10675199.02:48:05.4775808",
+            "-10675199.02:48:05.4775809",
+            " 00:00:00",
+            "00:00:00 ",
+            "+00:00:00",
+            "--00:00:00",
+            "0a:00:00",
+            "00:00:0x",
+            "00:00:00.-1",
+        ] {
+            assert_eq!(parse_timespan(text), None, "{text:?}");
+        }
+    }
+
+    /// Every tick count survives the text, and every whole-tick time survives the tick count.
+    #[test]
+    fn round_trips() {
+        let mut ticks: i64 = 1;
+        let mut values = vec![0, 1, -1, i64::MAX, i64::MIN];
+        while ticks < i64::MAX / 3 {
+            values.extend([ticks, -ticks, ticks + 1, ticks * 3 - 1]);
+            ticks = ticks * 3 + 7;
+        }
+        values.extend((0..100_000).map(|i| i * 7_919 + 13));
+        for ticks in values {
+            let text = format_timespan(ticks);
+            assert_eq!(parse_timespan(&text), Some(ticks), "{text}");
+            // a time of flight comes from `ticks / 1e7`; below 2^50 ticks (3.5 years) it comes
+            // back as the same count
+            if ticks.unsigned_abs() < 1 << 50 {
+                let time = ticks_to_time(ticks);
+                assert_eq!(time_to_ticks(time), Some(ticks), "{ticks}");
+            }
+        }
+    }
+
+    #[test]
+    fn time_to_ticks_converts_and_rounds() {
+        assert_eq!(time_to_ticks(TimeUnit::Millisecond.new(1.5)), Some(15_000));
+        assert_eq!(time_to_ticks(TimeUnit::Minute.new(1.0)), Some(600_000_000));
+        assert_eq!(time_to_ticks(TimeUnit::Second.new(0.3)), Some(3_000_000));
+        assert_eq!(time_to_ticks(TimeUnit::Second.new(f64::NAN)), None);
+        assert_eq!(time_to_ticks(TimeUnit::Second.new(f64::INFINITY)), None);
+        assert_eq!(time_to_ticks(TimeUnit::Second.new(1e12)), None);
+    }
+
+    #[test]
+    fn milliseconds_truncate_like_dotnet() {
+        assert_eq!(milliseconds_to_ticks(1.5), Some(15_000));
+        assert_eq!(milliseconds_to_ticks(0.00001), Some(0));
+        assert_eq!(milliseconds_to_ticks(0.00019), Some(1));
+        assert_eq!(milliseconds_to_ticks(-0.00019), Some(-1));
+        assert_eq!(milliseconds_to_ticks(f64::NAN), None);
+        assert_eq!(milliseconds_to_ticks(f64::INFINITY), None);
+        assert_eq!(milliseconds_to_ticks(1e30), None);
     }
 }

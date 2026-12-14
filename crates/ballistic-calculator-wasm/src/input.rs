@@ -41,6 +41,12 @@ pub struct AmmunitionInput {
     #[tsify(optional, type = "DistanceString")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bullet_length: Option<String>,
+    /// The file name of the custom drag table the ammunition is used with, as ammunition files
+    /// store it (`readAmmunition` / `writeAmmunition`). The calculation ignores it: pass the
+    /// table itself as `dragTable`.
+    #[tsify(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_table_file_name: Option<String>,
 }
 
 impl AmmunitionInput {
@@ -55,6 +61,7 @@ impl AmmunitionInput {
             muzzle_velocity: parse(&self.muzzle_velocity, &field("muzzleVelocity"))?,
             bullet_diameter: parse_opt(self.bullet_diameter.as_deref(), &field("bulletDiameter"))?,
             bullet_length: parse_opt(self.bullet_length.as_deref(), &field("bulletLength"))?,
+            custom_table_file_name: self.custom_table_file_name.clone(),
         })
     }
 
@@ -66,6 +73,7 @@ impl AmmunitionInput {
             muzzle_velocity: ammunition.muzzle_velocity.to_string(),
             bullet_diameter: ammunition.bullet_diameter.map(|d| d.to_string()),
             bullet_length: ammunition.bullet_length.map(|l| l.to_string()),
+            custom_table_file_name: ammunition.custom_table_file_name.clone(),
         }
     }
 }
@@ -628,6 +636,7 @@ mod tests {
             muzzle_velocity: "2700ft/s".into(),
             bullet_diameter: Some("0.308in".into()),
             bullet_length: None,
+            custom_table_file_name: Some("x.drg".into()),
         }
     }
 

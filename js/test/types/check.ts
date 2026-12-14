@@ -1,6 +1,8 @@
 // TypeScript check of the generated declarations: compiled with `tsc -p test/types` (no emit).
 // The `@ts-expect-error` lines must fail to type-check, or tsc reports the directive as unused.
 import {
+    ammunitionCalibers,
+    ammunitionTypes,
     calculateTrajectory,
     calculateZero,
     convertBallisticCoefficient,
@@ -9,8 +11,15 @@ import {
     measurementValue,
     movingTargetLead,
     pointBlankRange,
+    readAmmunition,
     readDrg,
     recommendTwist,
+    writeAmmunition,
+    writeDrg,
+    type AmmunitionCaliber,
+    type AmmunitionCaliberType,
+    type AmmunitionLibraryEntry,
+    type AmmunitionType,
     type AmmunitionInput,
     type AngleString,
     type AtmosphereInput,
@@ -77,6 +86,19 @@ const shotsFor90: number | undefined = hits.shotsFor90Percent;
 const drg: DrgDragTable = readDrg("...");
 const withDrg = calculateTrajectory({ ammunition: drg.ammunition, rifle, shot, dragTable: drg });
 
+const entry: AmmunitionLibraryEntry = readAmmunition("<ammo-info-ex ... />");
+const caliberName: string | undefined = entry.caliber;
+const barrel: DistanceString | undefined = entry.barrelLength;
+const customTable: string | undefined = entry.ammunition.customTableFileName;
+const fromLibrary = calculateTrajectory({ ammunition: entry.ammunition, rifle, shot });
+const bxml: string = writeAmmunition({ ...entry, barrelLength: "24in" });
+const drgText: string = writeDrg(drg);
+const calibers: AmmunitionCaliber[] = ammunitionCalibers();
+const caliberType: AmmunitionCaliberType = calibers[0].typeOfAmmunition;
+const group: DistanceString | undefined = calibers[0].caliberGroup;
+const types: AmmunitionType[] = ammunitionTypes();
+const abbreviation: string = types[0].abbreviation;
+
 // @ts-expect-error — not a distance unit
 const wrongUnit: RifleInput = { sight: { sightHeight: "1.5kg" }, zero: { distance: "100yd" } };
 // @ts-expect-error — no number
@@ -91,6 +113,12 @@ const wrongOutputUnit = calculateZero({ ammunition, rifle, options: { outputUnit
 const wrongDirection: RifleInput = { ...rifle, rifling: { riflingStep: "10in", direction: "up" } };
 // @ts-expect-error — the shot is required
 const noShot = calculateTrajectory({ ammunition, rifle });
+// @ts-expect-error — an entry needs its ammunition
+const noAmmunition = writeAmmunition({ name: "x" });
+// @ts-expect-error — the barrel length is a distance
+const wrongBarrel = writeAmmunition({ ...entry, barrelLength: "24kg" });
+// @ts-expect-error — not a caliber type
+const wrongCaliberType: AmmunitionCaliberType = "artillery";
 
 async function web(): Promise<string> {
     await init();
@@ -100,5 +128,6 @@ async function web(): Promise<string> {
 export {
     formFactor, elevation, stability, inches, converted, nearZero, g1, twist, lead, shotsFor90,
     withDrg, wrongUnit, noNumber, wrongKind, wrongTable, wrongOutputUnit, wrongDirection, noShot,
-    web,
+    caliberName, barrel, customTable, fromLibrary, bxml, drgText, caliberType, group, abbreviation,
+    noAmmunition, wrongBarrel, wrongCaliberType, web,
 };

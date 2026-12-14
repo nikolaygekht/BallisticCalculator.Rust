@@ -10,6 +10,8 @@ use std::fmt;
 use std::str::FromStr;
 use std::sync::LazyLock;
 
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
 pub use ballistic_coefficient::{BallisticCoefficient, BallisticCoefficientValueType};
 pub use bc_curve::BcAtMach;
 pub use drg::DrgDragTable;
@@ -91,8 +93,53 @@ impl FromStr for DragTableId {
     }
 }
 
+impl Serialize for DragTableId {
+    /// The name, `"G7"`.
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.name())
+    }
+}
+
+impl<'de> Deserialize<'de> for DragTableId {
+    /// The exact (case-sensitive) name.
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        deserializer.deserialize_str(FromStrVisitor::<DragTableId>::new(
+            "a drag table name such as \"G7\"",
+        ))
+    }
+}
+
+/// A serde visitor that reads a string through `FromStr` (the text forms of the drag table id
+/// and the ballistic coefficient).
+pub(crate) struct FromStrVisitor<T> {
+    expecting: &'static str,
+    marker: std::marker::PhantomData<T>,
+}
+
+impl<T> FromStrVisitor<T> {
+    pub(crate) fn new(expecting: &'static str) -> Self {
+        FromStrVisitor {
+            expecting,
+            marker: std::marker::PhantomData,
+        }
+    }
+}
+
+impl<T: FromStr<Err = Error>> serde::de::Visitor<'_> for FromStrVisitor<T> {
+    type Value = T;
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.expecting)
+    }
+
+    fn visit_str<E: serde::de::Error>(self, text: &str) -> Result<T, E> {
+        text.parse().map_err(E::custom)
+    }
+}
+
 /// A source point of a drag table (C# `DragTableDataPoint`).
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DragTablePoint {
     /// The velocity as a Mach number.
     pub mach: f64,

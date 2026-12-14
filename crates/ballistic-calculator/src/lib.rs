@@ -34,18 +34,23 @@
 //! assert!(trajectory[10].drop.value_in(DistanceUnit::Inch) < -300.0);
 //! ```
 //!
-//! Status: phase 2 — the data model and the trajectory calculation. See `CLAUDE/PLAN0.md`.
+//! Status: phases 1–5 — drag tables, atmosphere, the data model, the trajectory calculation and
+//! zeroing, the tools ([`tools`]), and the files: JSON (serde, camelCase), ammunition XML
+//! ([`xml`]), `.drg` read and write ([`DrgDragTable`]), the caliber and ammunition type
+//! dictionaries ([`dictionary`]). See `CLAUDE/PLAN0.md`.
 
 #![forbid(unsafe_code)]
 
 mod atmosphere;
 mod calculator;
 mod data;
+pub mod dictionary;
 pub mod drag;
 mod error;
 mod shot;
 pub mod time;
 pub mod tools;
+pub mod xml;
 
 pub use atmosphere::{Atmosphere, STANDARD_DENSITY};
 pub use calculator::{IntegrationMethod, MAXIMUM_DROP, MINIMUM_VELOCITY, TrajectoryCalculator};

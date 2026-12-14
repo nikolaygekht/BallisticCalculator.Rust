@@ -1,0 +1,3 @@
+<ammunition-library-entry name="7.62x54 146gr FMJ" source="Federal" caliber="7.62x54mmR" ammunition-type="FMJ" barrel-length="24in">
+  <ammunition bullet-weight="146gr" ballistic-coefficient="0.426G1" muzzle-velocity="2950ft/s" bullet-diameter="7.92mm" />
+</ammunition-library-entry>

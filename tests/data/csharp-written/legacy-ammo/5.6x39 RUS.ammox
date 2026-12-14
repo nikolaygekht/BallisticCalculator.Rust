@@ -1,0 +1,3 @@
+<ammunition-library-entry name="5.6x39 RUS" source="ADA" caliber="5.6.x39" ammunition-type="SP" barrel-length="600mm">
+  <ammunition bullet-weight="3.5g" ballistic-coefficient="0.139G1" muzzle-velocity="925m/s" />
+</ammunition-library-entry>

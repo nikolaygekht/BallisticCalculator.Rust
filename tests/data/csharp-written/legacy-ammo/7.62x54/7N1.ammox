@@ -1,0 +1,3 @@
+<ammunition-library-entry name="7N1" source="GRAU" caliber="7.62x54mmR" ammunition-type="FMJ" barrel-length="610mm">
+  <ammunition bullet-weight="9.8g" ballistic-coefficient="0.43G1" muzzle-velocity="838m/s" bullet-diameter="7.92mm" bullet-length="32mm" />
+</ammunition-library-entry>

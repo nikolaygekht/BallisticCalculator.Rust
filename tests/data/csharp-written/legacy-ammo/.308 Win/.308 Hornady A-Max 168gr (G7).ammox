@@ -1,0 +1,3 @@
+<ammunition-library-entry name=".308 Hornady A-Max 168gr (G7)" source="Litz" caliber=".308 Win" ammunition-type="FMJ" barrel-length="20in">
+  <ammunition bullet-weight="168gr" ballistic-coefficient="0.223G7" muzzle-velocity="2600ft/s" bullet-diameter="0.308in" bullet-length="1.282in" />
+</ammunition-library-entry>

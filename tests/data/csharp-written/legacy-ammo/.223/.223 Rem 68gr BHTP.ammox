@@ -1,0 +1,3 @@
+<ammunition-library-entry name=".223 Rem 68gr BHTP" source="Hornady" caliber=".223 Remington" ammunition-type="BTHP" barrel-length="24in">
+  <ammunition bullet-weight="68gr" ballistic-coefficient="0.355G1" muzzle-velocity="2960ft/s" bullet-diameter="0.224in" bullet-length="0.98in" />
+</ammunition-library-entry>

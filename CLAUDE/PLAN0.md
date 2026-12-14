@@ -62,7 +62,7 @@ tests/data/                        the C# test resources (36 .txt reference tabl
 
 - Coarse-grained facade (generics do not cross wasm-bindgen): e.g.
   `calculateZero(input) → ZeroResult`, `calculateTrajectory(input) → TrajectoryPoint[]`,
-  `readDrg(text)`, `readAmmo(text)`, tools (`barrelTwist…`, `pointBlankRange`, `movingTargetLead`,
+  `readDrg(text)`, `readAmmunition(text)` (phase 5), tools (`barrelTwist…`, `pointBlankRange`, `movingTargetLead`,
   `hitProbability`, `convertBallisticCoefficient`, `radarDragTable`).
 - Input/output objects are serde structs with `#[derive(Tsify)]` → precise TS interfaces;
   measurements are strings typed by the template-literal types from `gehtsoft-measurements`.
@@ -176,8 +176,8 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    - `Atmosphere`: the C# bool `pressureAtSeaLevel` ctor split into `new` (station pressure)
      and `with_sea_level_pressure`; `Default` = C# `new Atmosphere()`; `icao(altitude,
      humidity)`; `at_altitude` is public (C# internal). `STANDARD_DENSITY` const.
-   - Ported: `AtmosphereTest` (not `SaveAndRestore`: JSON, phase 5), `BallisticCoefficientTest`
-     (not `Serialize`: JSON), `DragTableTest.TestTable` for **all 9** tables (C#: 5). The
+   - Ported: `AtmosphereTest` (`SaveAndRestore`, JSON, in phase 5), `BallisticCoefficientTest`
+     (`Serialize`, JSON, in phase 5), `DragTableTest.TestTable` for **all 9** tables (C#: 5). The
      `.drg` tests come with phase 2/5.
 2. ✅ (2026-12-13, uncommitted) **Calculator** (main milestone): data model (`Ammunition`, `Rifle`, `Sight`, `Rifling`,
    `ZeroingParameters`, `Wind`, `ShotParameters`, `TrajectoryPoint`, `ZeroCalculatedParameters`),
@@ -211,12 +211,17 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    the C# comment says "well under 0.1", not re-measured in C#), `ThreadSafetyTest`
    (`std::thread::scope`), `ExbalReportTest`, `WarnerReportTest` (partly), `AmmunitionTest`,
    `DrgDragTableTest`, `DrgDragTableFactoryTest`, the `.drg` parts of `DragTableTest`.
-   **Still to port** (they need later phases): `WarnerReportTest.RadarTable_*`,
-   `MultiBcAndRadarTables_DifferOnlyByAirDensity`, `BothPaths_AgreeOnTheWholeTrajectory`
-   (`RadarDragTableFactory`, phase 3); `WarnerReportTest.MultiBcTable_SurvivesTheDrgRoundTrip`,
-   `DrgDragTableTest.SaveToFile_ThenOpenFromFile_RoundTrips`, `DrgDragTableFactoryTest.Save_RoundTrips`,
-   `Build_SaveOpen_ProducesTheSameTrajectory`, the save half of `RealDrgFile_SaveRoundTrips`
-   (`DrgDragTable.Save`, phase 5). Not portable: the C# `null`-argument tests.
+   **Still to port:** nothing of phases 1–5 — the tests that waited for later phases
+   (`WarnerReportTest.RadarTable_*`, `MultiBcAndRadarTables_DifferOnlyByAirDensity`,
+   `BothPaths_AgreeOnTheWholeTrajectory` in phase 3; `MultiBcTable_SurvivesTheDrgRoundTrip`,
+   `DrgDragTableTest.SaveToFile_ThenOpenFromFile_RoundTrips`,
+   `DrgDragTableFactoryTest.Save_RoundTrips`, `Build_SaveOpen_ProducesTheSameTrajectory`,
+   `RealDrgFile_SaveRoundTrips` in phase 5) are ported. Unported (checked 2026-12-13 against
+   the C# test files): the C# `null`-argument tests (not portable: references cannot be null);
+   by scope, the reticle tests (`Reticle/*`, `ReticleSerializerTest`: phase 6), the generic
+   reflection-based BXml serializer `SerializerTest` and the non-ammunition round trips of
+   `CalculatorSerializerTest` (only ammunition XML is in scope; see the header of
+   `tests/xml_ammunition.rs`).
 3. ✅ (2026-12-13, uncommitted) **Tools**: `BallisticCoefficientConverter`, `BarrelTwist`, `MovingTargetLead`,
    `PointBlankRange`, `RadarDragTableFactory`, `HitProbability`.
    Done in `src/tools/` (module per C# class, free functions, result structs with public
@@ -236,7 +241,7 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    entered/left). Tests: all six C# tool test files ported (data and tolerances unchanged; no C#
    test depended on a specific `System.Random` sequence) + the three Warner tests that needed
    the radar factory. **151 tests in the crate, all pass, none ignored.** Still skipped: the C#
-   `null`-argument tests; the `.drg` save/reopen halves (phase 5, listed under phase 2).
+   `null`-argument tests; the `.drg` save/reopen halves (since ported in phase 5, see phase 2).
 4. ✅ (2026-12-13, uncommitted; browser and Vite pages checked in Chrome: PASS, identical rows) **wasm + npm + TypeScript**: full facade on top of the 0b slice, smoke tests, the reference tests under
    wasm. Done: the API of "Phase 4 facade API" (`convertDistance` of 0b removed), see
    `js/README.md`. Choices where the design was open: `wind` is an array (`WindInput[]`);
@@ -265,21 +270,83 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    `DragTable::custom` (strictly ascending Mach), while `DrgDragTable::parse` (C# `Open`) skips
    that check — a `.drg` with non-ascending points reads but is rejected as `dragTable`
    (`INVALID_DRAG_TABLE`); the reference files are fine.
-5. **Files**: `.drg` read/write (`DrgDragTable`, `DrgDragTableFactory`), `.ammo` legacy +
+5. ✅ (2026-12-13, uncommitted) **Files**: `.drg` read/write (`DrgDragTable`, `DrgDragTableFactory`), `.ammo` legacy +
    BXml reader (`quick-xml`), `AmmunitionLibraryEntry`, caliber/ammo-type dictionaries, JSON
    (serde) for the data model; exposed through the wasm facade too.
+   Done (the decisions of "Decided at the start of phase 5" as implemented):
+   - **JSON** (serde derives on the data model, camelCase, `None` omitted): measurements are
+     their full-precision strings (`gehtsoft-measurements` `src/serde_impl.rs`: bare string
+     written; the C# `System.Text.Json` default `{"value":"100yd"}` is read too), a
+     `BallisticCoefficient` its text (`"0.325G7"`, `"F1GC"`), `DragTableId` its name, enums
+     camelCase (`"formFactor"`, `"left"`/`"right"`); `Atmosphere` writes only its inputs
+     (`altitude`, `pressure` = station pressure, `temperature`, `humidity`) and recomputes the
+     rest on reading. `TrajectoryPoint.time` (the only time) is the .NET `TimeSpan` constant
+     text `[-][d.]hh:mm:ss[.fffffff]` (`time::format_timespan`/`parse_timespan`,
+     `time::serde_timespan`), read also from a number of milliseconds (C# BXml); whole ticks
+     either way. Tests `tests/json.rs`: ports of `AtmosphereTest.SaveAndRestore`,
+     `BallisticCoefficientTest.Serialize`, the shape of every type, bit-exact round trips incl.
+     a whole calculated trajectory.
+   - **Ammunition XML** (`src/xml.rs`): `read_ammunition`/`read_ammunition_from` read the BXml
+     `<ammunition-library-entry>` (also via `data-type`) and the legacy `<ammo-info-ex>` (C#
+     `ReadLegacyAmmunitionLibraryEntry`, its attribute table in order; BOM ignored);
+     `write_ammunition` writes **only BXml** (the legacy form is read-only), byte for byte as
+     the C# `BallisticXmlSerializer`: no declaration, two-space indent, `\r\n`, attributes in
+     the C# property order, the .NET `XmlTextWriter` attribute escaping. New:
+     `Ammunition.custom_table_file_name` (C# `CustomTableFileName`, `custom-table`, last
+     attribute of `<ammunition>`; JSON `customTableFileName`), `AmmunitionLibraryEntry::new`
+     (the C# parameterized constructor; `AmmunitionLibraryEntryTest` ported with it). Errors:
+     `Error::InvalidXml(detail)`. Tests: `tests/xml_ammunition.rs` (`LegacyDeserializerTest`,
+     the ammunition parts of `CalculatorSerializerTest`, `AmmunitionLibraryEntryTest`, every
+     real legacy file in `tests/data/legacy-ammo/` — 69, copied from the C# `data/`),
+     `tests/xml_csharp_compat.rs`.
+   - **C# compatibility, checked by the XML agent with one-off .NET 8 consoles over the C#
+     library 1.1.13** (outputs kept in `tests/data/csharp-written/`, verbatim by
+     `.gitattributes` `-text`): the 69 legacy files converted to BXml by Rust are
+     **byte-identical** to C#'s conversion (`csharp-written/legacy-ammo/`, re-checked by
+     `xml_csharp_compat.rs`); **71 Rust-written files read by C#**; the
+     C#-written samples (`csharp-written/ammox/`: escaping, control characters, `E` notation, a
+     form factor, empty strings, `custom-table`) read and write back byte for byte; `.drg`
+     `Save` is **byte-identical** to C# (`csharp-written/drg/`, `tests/drg.rs`
+     `save_writes_exactly_as_csharp`).
+   - **`.drg` writing** (`src/drag/drg.rs`): `to_drg_text` (C# `Save` before the encoding:
+     `CFM` header, `{0:R}` numbers, `\r\n` after every line) and `write` (ASCII, a `?` per
+     non-ASCII UTF-16 unit, like .NET `Encoding.ASCII`). The `.drg` save tests listed under
+     phase 2 are ported.
+   - **Dictionaries** (`src/dictionary/`): `AmmunitionCaliberDictionary` (the C# embedded
+     `Calibers.csv` as `DEFAULT_CALIBERS_CSV`, `create`/`from_text`/`read_text` with C#
+     line splitting; an invalid line is `Error::InvalidData` with the C# message and 1-based
+     line number, e.g. `Can't parse group '4xx' (line 2)`), `AmmunitionTypeDictionary`
+     (the 18 C# types, sorted), each with a shared `standard()`; C# `Equals`/`GetHashCode`
+     semantics. Tests: `tests/dictionary.rs` (`AmmunitionDictionaryTest` + the reader).
+   - **Facade** (`crates/ballistic-calculator-wasm/src/files.rs`): `readAmmunition(text)` →
+     `AmmunitionLibraryEntry { name, source?, caliber?, ammunitionType?, barrelLength?,
+     ammunition }` (both forms; `ammunition` is an `AmmunitionInput`, now with
+     `customTableFileName?`, so it goes straight into `calculateTrajectory`),
+     `writeAmmunition(entry)` (BXml only), `writeDrg(table)` (the `DrgDragTable` of
+     `readDrg`/`radarDragTable`; returns `to_drg_text`, encoding left to the caller),
+     `ammunitionCalibers()`, `ammunitionTypes()`. New codes `INVALID_XML`, `INVALID_DATA`.
+     Node tests: a real legacy `.ammo` read → calculated → BXml → read back, `writeDrg` →
+     `readDrg`, the dictionaries; `tsc` checks the new types (3 more `@ts-expect-error`).
+   - Totals (2026-12-13): engine 209 tests + 11 doctests, facade 23 unit tests (243 in the
+     workspace, none ignored); Node 28/28; `tsc` clean; `vite build` passes. Browser pages
+     not re-checked for phase 5.
 6. **Reticles** (if/when wanted): reticle model, BXml `.reticle` read (and write), draw controller,
    SVG canvas. Decide then whether to port the open C# defect (`MilDotReticle` BDC points only
    below centre, `CLAUDE/DEFECTS.md` #1) as-is or fixed.
 
+## Decided at the start of phase 5 (user, 2026-12-13)
+
+- **JSON field naming: camelCase** ("as is customary"; JS convention). No conflict with C#: the
+  C# app exchanges only XML (`.ammo`/BXml, `.reticle`) and `.drg`; JSON appears in C# only in two
+  round-trip tests.
+- **Time** exists only in `TrajectoryPoint.time`. Written as a .NET `TimeSpan` string,
+  `hh:mm:ss.fffffff` (the user: "hours:minutes:seconds.fraction"; 7 digits = ticks, C# reads
+  it); reading also accepts a number of milliseconds (what C# BXml writes).
+- **XML writing:** needed for ammunition files, **only the new BXml form**
+  (`<ammunition-library-entry>`, the app's `.ammox`); the legacy `.ammo` (`<ammo-info-ex>`) is
+  read-only. Rifle/atmosphere/trajectory/reticle XML: not requested.
+
 ## Open questions (decide when the phase starts)
 
-- JSON field naming: C# `System.Text.Json` writes PascalCase property names; idiomatic JS is
-  camelCase. Keep C#-compatible JSON files (PascalCase) and choose separately for the JS API?
-- Form of time in files: `TrajectoryPoint.Time` is a C# `TimeSpan` — BXml writes it as total
-  milliseconds (reads a number as ms, else `TimeSpan.Parse`); System.Text.Json writes the
-  `"hh:mm:ss.fffffff"` form. The Rust API uses `Measurement<TimeUnit>`; emit the C# forms in the
-  C#-compatible file formats?
-- BXml **writing** (`BallisticXmlSerializer`): needed in v1, or reading only?
 - npm package name/scope and whether the wasm package is published at all while the repo is
   private.

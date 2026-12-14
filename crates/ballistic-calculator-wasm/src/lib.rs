@@ -7,6 +7,8 @@
 //! - the tools: `convertBallisticCoefficient`, `barrelTwistStability`, `recommendedTwist`,
 //!   `recommendTwist`, `movingTargetLead`, `pointBlankRange`, `hitProbability`,
 //!   `radarDragTable`, and `readDrg` ([`tools`]);
+//! - the files and dictionaries: `readAmmunition`, `writeAmmunition`, `writeDrg`,
+//!   `ammunitionCalibers`, `ammunitionTypes` ([`files`]);
 //! - `convertMeasurement`, `measurementValue` ([`measurement`]); `version`.
 //!
 //! Measurements cross the boundary as strings (`"100yd"`) typed by template-literal TypeScript
@@ -22,6 +24,7 @@
 #![forbid(unsafe_code)]
 
 pub mod error;
+pub mod files;
 pub mod input;
 pub mod measurement;
 pub mod output;

@@ -11,12 +11,13 @@ Units come from `../measurements` (crate `gehtsoft-measurements`, path dependenc
 License: LGPL-2.1-or-later. Repo is private for now.
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **phases 0, 0b, 1, 2, 3 and 4 done** (workspace skeleton, C# probe tool, `TimeSpan` tick probe; JS
-vertical slice: npm package for Node / bundlers / browsers with generated TS types; drag tables,
-ballistic coefficient, atmosphere; the trajectory calculation and zeroing; the tools; the full
-JS/TS facade with the reference tables run through the npm package — 170 Rust tests, 25 Node
-tests pass) — see
-`CLAUDE/PLAN0.md`.
+Status: **phases 0, 0b, 1, 2, 3, 4 and 5 done** (workspace skeleton, C# probe tool, `TimeSpan`
+tick probe; JS vertical slice: npm package for Node / bundlers / browsers with generated TS
+types; drag tables, ballistic coefficient, atmosphere; the trajectory calculation and zeroing;
+the tools; the full JS/TS facade with the reference tables run through the npm package; files:
+JSON, ammunition XML (legacy + BXml read, BXml write, byte-compatible with C#), `.drg` write,
+the caliber / ammunition type dictionaries — 243 Rust tests (engine 209 + 11 doctests, facade
+23), 28 Node tests pass). Next: phase 6 (reticles), if wanted — see `CLAUDE/PLAN0.md`.
 
 ## Layout
 
@@ -24,15 +25,22 @@ tests pass) — see
   loop and zeroing — `TrajectoryCalculator.cs`), `src/data.rs` (ammunition, rifle, sight,
   rifling, zeroing, wind), `src/shot.rs` (shot parameters, zero result, output row),
   `src/tools/` (the C# `Tools` namespace, one module per class), `src/drag/` (`DragTableId`,
-  `DragTable`, generated `standard.rs`, `BallisticCoefficient`,
-  `drg.rs`), `src/atmosphere.rs`, `src/error.rs`, `src/time.rs` (.NET `TimeSpan` tick
-  truncation used by the hot loop). `tests/`: ported C# tests; `tests/common` = the C#
+  `DragTable`, generated `standard.rs`, `BallisticCoefficient`, `bc_curve.rs`,
+  `drg.rs` — `.drg` read and write), `src/xml.rs` (ammunition files: BXml + legacy read, BXml
+  write), `src/dictionary/` (caliber and ammunition type dictionaries, embedded
+  `Calibers.csv`), `src/atmosphere.rs`, `src/error.rs`, `src/time.rs` (.NET `TimeSpan` tick
+  truncation used by the hot loop, and the `TimeSpan` text of the JSON time). JSON = serde
+  derives on the data model (camelCase). `tests/`: ported C# tests; `tests/common` = the C#
   `TableLoader` + comparison helpers; reference data in `tests/data/reference/` (copied from the
-  C# test resources).
+  C# test resources); `tests/data/legacy-ammo/` (the 69 legacy `.ammo` files of the C#
+  `data/`); `tests/data/csharp-written/` (files the C# library wrote — BXml conversions of the
+  legacy files, BXml samples, `.drg` saves — compared byte for byte; `.gitattributes` keeps them
+  verbatim with `-text`).
 - `crates/ballistic-calculator-wasm/` — the wasm-bindgen facade (API: `js/README.md`).
   `src/input.rs` (input structs → engine types, measurement parsing with the property path in
   the error), `output.rs` (engine → result structs), `trajectory.rs` (`calculateZero`,
-  `calculateTrajectory`), `tools.rs` (the tools, `readDrg`), `measurement.rs`
+  `calculateTrajectory`), `tools.rs` (the tools, `readDrg`), `files.rs` (`readAmmunition`,
+  `writeAmmunition`, `writeDrg`, `ammunitionCalibers`, `ammunitionTypes`), `measurement.rs`
   (`convertMeasurement`, `measurementValue`), `error.rs` (`FacadeError` → JS `Error` with a
   `code`), `types.d.ts` (hand-written TS types: `DragTableName`, `BallisticCoefficientString`,
   `MeasurementString`, `UnitName`). Pure Rust layer (testable natively) + a thin

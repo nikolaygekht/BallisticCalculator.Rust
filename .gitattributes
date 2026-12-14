@@ -2,3 +2,5 @@
 *.drg text
 *.ammo text
 *.reticle text
+# files written by the C# library, compared byte for byte (\r\n line ends): keep them verbatim
+tests/data/csharp-written/** -text

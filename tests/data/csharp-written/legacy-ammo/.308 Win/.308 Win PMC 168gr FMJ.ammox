@@ -1,0 +1,3 @@
+<ammunition-library-entry name=".308 Win PMC 168gr FMJ" source="PMC" caliber=".308 Win" ammunition-type="FMJ" barrel-length="24in">
+  <ammunition bullet-weight="168gr" ballistic-coefficient="0.402G1" muzzle-velocity="2410ft/s" bullet-diameter="0.308in" bullet-length="1.22in" />
+</ammunition-library-entry>

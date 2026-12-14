@@ -1,0 +1,3 @@
+<ammunition-library-entry name=".22LR 38 gr SS Rem" source="Remington" caliber=".22 Long Rifle" ammunition-type="HP" barrel-length="24in">
+  <ammunition bullet-weight="38gr" ballistic-coefficient="0.125G1" muzzle-velocity="1050ft/s" bullet-diameter="0.223in" />
+</ammunition-library-entry>

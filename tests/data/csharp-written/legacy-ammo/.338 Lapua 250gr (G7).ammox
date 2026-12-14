@@ -1,0 +1,3 @@
+<ammunition-library-entry name=".338 Lapua 250gr (G7)" source="Lapua/Litz" caliber=".338 Lapua Magnum" ammunition-type="FMJ" barrel-length="24in">
+  <ammunition bullet-weight="250gr" ballistic-coefficient="0.305G7" muzzle-velocity="2960ft/s" bullet-diameter="0.338in" bullet-length="1.55in" />
+</ammunition-library-entry>

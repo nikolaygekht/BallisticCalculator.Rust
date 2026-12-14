@@ -2,9 +2,6 @@
 //! custom-drag-curve paths against real published Doppler-radar reports (Warner Tool Company
 //! .338 Flatline 285 gr and 6.5 mm Flatline 123 gr, `tests/data/reference/warner_*.txt`).
 //!
-//! Not ported yet: `MultiBcTable_SurvivesTheDrgRoundTrip` — it needs `DrgDragTable.Save`
-//! (phase 5).
-//!
 //! `the_reports_load` is not a C# test: it checks the loader against both resources.
 
 mod common;
@@ -411,6 +408,46 @@ fn multi_bc_and_radar_tables_differ_only_by_air_density() {
             0.02,
             &format!("{resource}: the measured atmosphere carries that density"),
         );
+    }
+}
+
+/// The multi-BC table written to a `.drg` file and read back is the same curve and still
+/// reproduces the report's velocity table (C# `MultiBcTable_SurvivesTheDrgRoundTrip`).
+#[test]
+fn multi_bc_table_survives_the_drg_round_trip() {
+    for resource in REPORTS {
+        let report = WarnerReport::from_resource(resource);
+        let built = multi_bc_table(&report, None);
+
+        let mut stream = Vec::new();
+        built.write(&mut stream).unwrap();
+        let mut loaded = DrgDragTable::read(&stream[..]).unwrap();
+
+        assert_eq!(loaded.table.len(), built.table.len(), "{resource}");
+        for (l, b) in loaded.table.nodes().iter().zip(built.table.nodes()) {
+            assert_eq!(l.mach(), b.mach(), "{resource}");
+            assert_eq!(l.drag_coefficient(), b.drag_coefficient(), "{resource}");
+        }
+
+        // the drg header carries no muzzle velocity, so put the report's back before shooting it
+        loaded.ammunition.ammunition.muzzle_velocity = report.muzzle_velocity();
+
+        let trajectory = run(
+            &loaded.ammunition.ammunition,
+            &measured_atmosphere(),
+            &loaded.table,
+        );
+        for row in &report.velocity {
+            let expected = row.velocity.value_in(VelocityUnit::FeetPerSecond);
+            approx(
+                at(&trajectory, row.distance)
+                    .velocity
+                    .value_in(VelocityUnit::FeetPerSecond),
+                expected,
+                expected * 0.005,
+                &format!("{resource}: velocity@{}", row.distance),
+            );
+        }
     }
 }
 

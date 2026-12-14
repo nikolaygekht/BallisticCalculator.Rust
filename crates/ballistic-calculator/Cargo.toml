@@ -11,8 +11,13 @@ publish.workspace = true
 
 [dependencies]
 gehtsoft-measurements.workspace = true
+quick-xml = "0.42.0"
+serde = { workspace = true, features = ["derive"] }
 thiserror.workspace = true
 
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }

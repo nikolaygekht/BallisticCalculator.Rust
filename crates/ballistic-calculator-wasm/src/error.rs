@@ -97,6 +97,8 @@ pub fn engine_code(error: &ballistic_calculator::Error) -> &'static str {
         Error::TrajectoryCannotBeCalculated(_) => "TRAJECTORY_CANNOT_BE_CALCULATED",
         Error::ZeroRangeCannotBeReached(_) => "ZERO_RANGE_CANNOT_BE_REACHED",
         Error::NoSolution(_) => "NO_SOLUTION",
+        Error::InvalidXml(_) => "INVALID_XML",
+        Error::InvalidData(_) => "INVALID_DATA",
         // the enum is non-exhaustive: a variant added later gets a code here
         _ => "ERROR",
     }
@@ -130,6 +132,8 @@ mod tests {
             Error::TrajectoryCannotBeCalculated("x"),
             Error::ZeroRangeCannotBeReached("x"),
             Error::NoSolution("x"),
+            Error::InvalidXml("x".into()),
+            Error::InvalidData("x".into()),
         ];
         let mut codes: Vec<&str> = errors.iter().map(engine_code).collect();
         assert!(codes.iter().all(|c| *c != "ERROR"));

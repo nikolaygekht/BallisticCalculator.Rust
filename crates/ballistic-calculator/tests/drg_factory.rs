@@ -1,15 +1,13 @@
 //! Port of the C# `DrgDragTableFactoryTest`: custom (`GC`) tables synthesized from a BC-vs-Mach
-//! profile (`DrgDragTable::from_bc_curve`, C# `DrgDragTableFactory.Build`) and `.drg` header
-//! reading.
+//! profile (`DrgDragTable::from_bc_curve`, C# `DrgDragTableFactory.Build`) and `.drg` files:
+//! header reading, saving and reopening.
 //!
 //! Unlike C#, `from_bc_curve` takes the entry by value and returns the stamped `GC` form-factor
 //! ammunition in the table's `.ammunition.ammunition`, so the assertions the C# tests make on
 //! the mutated input entry are made on the returned table's entry here.
 //!
-//! Not ported yet (they need `DrgDragTable.Save`, phase 5): `Save_RoundTrips`,
-//! `Build_SaveOpen_ProducesTheSameTrajectory`, and the save/reopen part of
-//! `RealDrgFile_SaveRoundTrips` (its assertions on the file as read are ported in
-//! `real_drg_file_header`).
+//! C# `Save` + `Open` over a `MemoryStream` is `DrgDragTable::write` into a `Vec<u8>` +
+//! `DrgDragTable::read` here.
 //!
 //! Not portable: the `null` entry / `null` knots cases of `Build_GuardsBadInput`, and its entry
 //! without ammunition (`AmmunitionLibraryEntry { Name = "no-ammo" }`) — a Rust entry always has
@@ -214,17 +212,99 @@ fn bc_interpolates_between_knots() {
     }
 }
 
-/// The open-only part of C# `RealDrgFile_SaveRoundTrips`: the 5th and the 6th header fields of
-/// the reference file are the length in meters and the data source.
-#[test]
-fn real_drg_file_header() {
-    let original = reference_drg("sierra_168_brl.drg");
+/// C# `Save` + `Open` through memory.
+fn save_and_open(table: &DrgDragTable) -> DrgDragTable {
+    let mut stream = Vec::new();
+    table.write(&mut stream).unwrap();
+    DrgDragTable::read(&stream[..]).unwrap()
+}
 
-    let length = original
-        .ammunition
-        .ammunition
-        .bullet_length
-        .expect("bullet length");
+/// Synthesize -> Save -> Open must round-trip the points and ammo metadata.
+#[test]
+fn save_round_trips() {
+    let entry = sample_entry();
+    let knots = [
+        BcAtMach::new(0.0, 0.30),
+        BcAtMach::new(1.0, 0.28),
+        BcAtMach::new(3.0, 0.33),
+    ];
+    let table = DrgDragTable::from_bc_curve(entry.clone(), DragTableId::G1, &knots).unwrap();
+
+    let reopened = save_and_open(&table);
+
+    assert_eq!(reopened.table.len(), table.table.len());
+    for (r, t) in reopened.table.nodes().iter().zip(table.table.nodes()) {
+        approx(r.mach(), t.mach(), 1e-9, "mach");
+        approx(r.drag_coefficient(), t.drag_coefficient(), 1e-9, "cd");
+    }
+    let ammo = &reopened.ammunition.ammunition;
+    assert_eq!(reopened.ammunition.name, "test-bullet");
+    approx(
+        ammo.weight.value_in(WeightUnit::Kilogram),
+        entry.ammunition.weight.value_in(WeightUnit::Kilogram),
+        1e-9,
+        "weight",
+    );
+    approx(
+        ammo.bullet_diameter.unwrap().value_in(DistanceUnit::Meter),
+        entry
+            .ammunition
+            .bullet_diameter
+            .unwrap()
+            .value_in(DistanceUnit::Meter),
+        1e-9,
+        "diameter",
+    );
+    let length = ammo.bullet_length.expect("bullet length");
+    approx(
+        length.value_in(DistanceUnit::Meter),
+        entry
+            .ammunition
+            .bullet_length
+            .unwrap()
+            .value_in(DistanceUnit::Meter),
+        1e-9,
+        "length",
+    );
+    assert_eq!(reopened.ammunition.source.as_deref(), Some("unit-test"));
+}
+
+/// A real 3rd-party .drg (BRL header, radar data) must survive Open -> Save -> Open.
+#[test]
+fn real_drg_file_save_round_trips() {
+    let original = reference_drg("sierra_168_brl.drg");
+    let reopened = save_and_open(&original);
+
+    assert_eq!(reopened.table.len(), original.table.len());
+    for (r, o) in reopened.table.nodes().iter().zip(original.table.nodes()) {
+        approx(r.mach(), o.mach(), 1e-9, "mach");
+        approx(r.drag_coefficient(), o.drag_coefficient(), 1e-9, "cd");
+    }
+    let original_ammo = &original.ammunition.ammunition;
+    let reopened_ammo = &reopened.ammunition.ammunition;
+    assert_eq!(reopened.ammunition.name, original.ammunition.name);
+    approx(
+        reopened_ammo.weight.value_in(WeightUnit::Kilogram),
+        original_ammo.weight.value_in(WeightUnit::Kilogram),
+        1e-9,
+        "weight",
+    );
+    approx(
+        reopened_ammo
+            .bullet_diameter
+            .unwrap()
+            .value_in(DistanceUnit::Meter),
+        original_ammo
+            .bullet_diameter
+            .unwrap()
+            .value_in(DistanceUnit::Meter),
+        1e-9,
+        "diameter",
+    );
+
+    // the 5th and the 6th header fields of the reference file: length in meters and the data
+    // source
+    let length = original_ammo.bullet_length.expect("bullet length");
     approx(
         length.value_in(DistanceUnit::Meter),
         0.03114,
@@ -232,6 +312,105 @@ fn real_drg_file_header() {
         "length",
     );
     assert_eq!(original.ammunition.source.as_deref(), Some("Radar Data"));
+
+    approx(
+        reopened_ammo
+            .bullet_length
+            .expect("bullet length")
+            .value_in(DistanceUnit::Meter),
+        length.value_in(DistanceUnit::Meter),
+        1e-9,
+        "length",
+    );
+    assert_eq!(reopened.ammunition.source, original.ammunition.source);
+}
+
+/// C# `Trajectory`: zeroed at 100 yd, 100..1000 yd every 100 yd, standard atmosphere.
+fn trajectory(ammunition: &Ammunition, table: &DragTable) -> Vec<TrajectoryPoint> {
+    let cal = TrajectoryCalculator::default();
+    let rifle = test_rifle();
+    let atmo = Atmosphere::default();
+    let mut shot = ShotParameters::new(
+        DistanceUnit::Yard.new(100.0),
+        DistanceUnit::Yard.new(1000.0),
+    );
+    let zero = cal
+        .calculate_zero_parameters(
+            ammunition,
+            Some(&atmo),
+            &rifle,
+            &rifle.zero,
+            None,
+            &[],
+            Some(table),
+            None,
+        )
+        .unwrap();
+    shot.apply(&zero);
+    cal.calculate(ammunition, &rifle, Some(&atmo), &shot, &[], Some(table))
+        .unwrap()
+}
+
+/// The point of putting the synthesized curve on the physical (drg) scale: a table built from a
+/// BC profile is a drg file like any other, so writing it out and reading it back gives the
+/// same drag curve, the same effective ballistic coefficient and the same trajectory.
+#[test]
+fn build_save_open_produces_the_same_trajectory() {
+    let table = DrgDragTable::from_bc_curve(
+        sample_entry(),
+        DragTableId::G7,
+        &[
+            BcAtMach::new(0.8, 0.21),
+            BcAtMach::new(1.6, 0.23),
+            BcAtMach::new(3.0, 0.25),
+        ],
+    )
+    .unwrap();
+    // C#: the entry Build stamped with the GC form factor of one
+    let built_ammo = &table.ammunition.ammunition;
+
+    let mut reopened = save_and_open(&table);
+
+    // the curve itself survives exactly - Save writes round-trippable doubles
+    assert_eq!(reopened.table.len(), table.table.len());
+    for (r, t) in reopened.table.nodes().iter().zip(table.table.nodes()) {
+        assert_eq!(r.mach(), t.mach());
+        assert_eq!(r.drag_coefficient(), t.drag_coefficient());
+    }
+
+    // ... and so does the ballistic coefficient the engine derives from the pair
+    approx(
+        reopened
+            .ammunition
+            .ammunition
+            .ballistic_coefficient_value()
+            .unwrap(),
+        built_ammo.ballistic_coefficient_value().unwrap(),
+        1e-9,
+        "bc",
+    );
+
+    // the drg header has no slot for the muzzle velocity, so restore it before comparing
+    reopened.ammunition.ammunition.muzzle_velocity = built_ammo.muzzle_velocity;
+
+    let built = trajectory(built_ammo, &table.table);
+    let loaded = trajectory(&reopened.ammunition.ammunition, &reopened.table);
+
+    assert_eq!(loaded.len(), built.len());
+    for (l, b) in loaded.iter().zip(&built) {
+        approx(
+            l.velocity.value_in(VelocityUnit::FeetPerSecond),
+            b.velocity.value_in(VelocityUnit::FeetPerSecond),
+            1e-6,
+            &format!("velocity@{}", b.distance),
+        );
+        approx(
+            l.drop.value_in(DistanceUnit::Inch),
+            b.drop.value_in(DistanceUnit::Inch),
+            1e-6,
+            &format!("drop@{}", b.distance),
+        );
+    }
 }
 
 #[test]

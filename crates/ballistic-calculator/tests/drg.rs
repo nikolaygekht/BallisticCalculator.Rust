@@ -1,9 +1,9 @@
 //! Port of the C# `DrgDragTableTest` and of the `.drg` tests of `DragTableTest` (`Drg`,
 //! `DrgFromFile_ExposesAllMetadata`, `DrgConstructor_CarriesMetadata`,
-//! `DrgConstructor_GuardsPoints`): reading `.drg` files and the public constructor.
+//! `DrgConstructor_GuardsPoints`): reading and writing `.drg` files and the public constructor.
 //!
-//! Not ported yet: `SaveToFile_ThenOpenFromFile_RoundTrips` (needs `DrgDragTable.Save` and
-//! `DrgDragTableFactory`, phase 5).
+//! `save_writes_exactly_as_csharp` is not a C# test: it compares the writer with `.drg` files the
+//! C# `Save` wrote (`tests/data/csharp-written/drg/`, made by a one-off .NET 8 console).
 
 mod common;
 
@@ -249,4 +249,131 @@ fn drg_constructor_guards_points() {
             "{what}: {error:?}"
         );
     }
+}
+
+fn sample_entry() -> AmmunitionLibraryEntry {
+    AmmunitionLibraryEntry {
+        name: "file-bullet".to_owned(),
+        source: Some("unit-test".to_owned()),
+        caliber: None,
+        ammunition_type: None,
+        barrel_length: None,
+        ammunition: Ammunition {
+            bullet_diameter: Some(DistanceUnit::Inch.new(0.308)),
+            ..Ammunition::new(
+                WeightUnit::Grain.new(168.0),
+                BallisticCoefficient::new(1.0, DragTableId::GC),
+                VelocityUnit::FeetPerSecond.new(2700.0),
+            )
+        },
+    }
+}
+
+/// C# `DrgDragTableTest.SaveToFile_ThenOpenFromFile_RoundTrips`.
+#[test]
+fn save_to_file_then_open_from_file_round_trips() {
+    let knots = [
+        BcAtMach::new(0.0, 0.30),
+        BcAtMach::new(1.0, 0.28),
+        BcAtMach::new(3.0, 0.33),
+    ];
+    let table = DrgDragTable::from_bc_curve(sample_entry(), DragTableId::G1, &knots).unwrap();
+
+    let path = std::env::temp_dir().join(format!(
+        "bc-drg-save-{}-{}.drg",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let result = std::fs::File::create(&path)
+        .and_then(|file| table.write(file))
+        .map_err(|e| e.to_string())
+        .and_then(|()| std::fs::File::open(&path).map_err(|e| e.to_string()))
+        .and_then(|file| DrgDragTable::read(file).map_err(|e| e.to_string()));
+    let _ = std::fs::remove_file(&path);
+    let reopened = result.unwrap();
+
+    assert_eq!(reopened.table.len(), table.table.len());
+    for (r, t) in reopened.table.nodes().iter().zip(table.table.nodes()) {
+        approx(r.mach(), t.mach(), 1e-9, "mach");
+        approx(r.drag_coefficient(), t.drag_coefficient(), 1e-9, "cd");
+    }
+    assert_eq!(reopened.ammunition.name, "file-bullet");
+}
+
+/// The C#-written file with `\r\n` line ends, whatever the checkout did to them
+/// (`.gitattributes` keeps `tests/data/csharp-written/` verbatim, `-text`).
+fn csharp_drg(name: &str) -> String {
+    let path = format!(
+        "{}/../../tests/data/csharp-written/drg/{name}",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    text.replace("\r\n", "\n").replace('\n', "\r\n")
+}
+
+/// `to_drg_text`/`write` produce exactly what the C# `Save` writes: the reference files read and
+/// saved again, a table built from a BC curve, and the ASCII replacement of non-ASCII text.
+#[test]
+fn save_writes_exactly_as_csharp() {
+    for (reference, written) in [
+        ("drg.txt", "drg.drg"),
+        ("drg2.txt", "drg2.drg"),
+        ("sierra_168_brl.drg", "sierra_168_brl.drg"),
+    ] {
+        assert_eq!(
+            reference_drg(reference).to_drg_text(),
+            csharp_drg(written),
+            "{reference}"
+        );
+    }
+
+    let entry = AmmunitionLibraryEntry {
+        name: "test-bullet".to_owned(),
+        ammunition: Ammunition::with_dimensions(
+            WeightUnit::Grain.new(168.0),
+            BallisticCoefficient::new(1.0, DragTableId::GC),
+            VelocityUnit::FeetPerSecond.new(2700.0),
+            DistanceUnit::Inch.new(0.308),
+            DistanceUnit::Inch.new(1.215),
+        ),
+        ..sample_entry()
+    };
+    let built = DrgDragTable::from_bc_curve(
+        entry,
+        DragTableId::G7,
+        &[
+            BcAtMach::new(0.8, 0.21),
+            BcAtMach::new(1.6, 0.23),
+            BcAtMach::new(3.0, 0.25),
+        ],
+    )
+    .unwrap();
+    assert_eq!(built.to_drg_text(), csharp_drg("factory.drg"));
+
+    // the name is not trimmed, the source is; commas become spaces; non-ASCII becomes `?`
+    // per UTF-16 code unit
+    let unicode = DrgDragTable::new(
+        &[
+            DragTablePoint::new(0.0, 0.14),
+            DragTablePoint::new(1.0, 0.3),
+        ],
+        "\u{dc}n\u{ef}\u{1F600},x",
+        WeightUnit::Gram.new(10.7),
+        DistanceUnit::Millimeter.new(7.83),
+        None,
+        Some(" a,b\u{a0} "),
+        None,
+    )
+    .unwrap();
+    let mut bytes = Vec::new();
+    unicode.write(&mut bytes).unwrap();
+    assert_eq!(String::from_utf8(bytes).unwrap(), csharp_drg("unicode.drg"));
+    assert!(
+        unicode
+            .to_drg_text()
+            .starts_with("CFM,\u{dc}n\u{ef}\u{1F600} x,")
+    );
 }

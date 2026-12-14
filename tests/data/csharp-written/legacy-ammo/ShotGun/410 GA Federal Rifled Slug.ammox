@@ -1,0 +1,3 @@
+<ammunition-library-entry name="410 GA Federal Rifled Slug" source="Federal" caliber="410 GA" ammunition-type="Slug" barrel-length="24in">
+  <ammunition bullet-weight="109gr" ballistic-coefficient="0.071G1" muzzle-velocity="1775ft/s" />
+</ammunition-library-entry>

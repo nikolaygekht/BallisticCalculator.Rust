@@ -1,0 +1,3 @@
+<ammunition-library-entry name="12 GA Remington Rackmaster 490gr" source="Remington" caliber="12 GA" ammunition-type="Slug" barrel-length="24in">
+  <ammunition bullet-weight="490gr" ballistic-coefficient="0.072G1" muzzle-velocity="1700ft/s" />
+</ammunition-library-entry>

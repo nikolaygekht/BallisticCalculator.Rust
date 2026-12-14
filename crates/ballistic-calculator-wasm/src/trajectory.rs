@@ -216,6 +216,7 @@ pub(crate) mod tests {
             muzzle_velocity: "2600ft/s".into(),
             bullet_diameter: Some("0.308in".into()),
             bullet_length: Some("1.630in".into()),
+            custom_table_file_name: None,
         }
     }
 

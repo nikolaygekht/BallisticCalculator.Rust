@@ -146,11 +146,13 @@ pub fn create(
         ammunition_type: None,
         barrel_length: None,
         ammunition: Ammunition {
-            weight: bullet_weight,
-            ballistic_coefficient: BallisticCoefficient::form_factor(1.0, DragTableId::GC),
-            muzzle_velocity: sorted[0].velocity,
             bullet_diameter: Some(bullet_diameter),
             bullet_length,
+            ..Ammunition::new(
+                bullet_weight,
+                BallisticCoefficient::form_factor(1.0, DragTableId::GC),
+                sorted[0].velocity,
+            )
         },
     };
 

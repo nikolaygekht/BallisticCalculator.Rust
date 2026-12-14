@@ -1,0 +1,3 @@
+<ammunition-library-entry name="45acp 230gr FMJ" source="Hornady" caliber=".45 ACP" ammunition-type="FMJ" barrel-length="5in">
+  <ammunition bullet-weight="230gr" ballistic-coefficient="0.188G1" muzzle-velocity="850ft/s" bullet-diameter="0.451in" bullet-length="0.642in" />
+</ammunition-library-entry>

@@ -25,8 +25,8 @@ rejects without `vite-plugin-wasm` (checked with Vite 7.3).
 
 ## API
 
-Every function takes one object and returns a plain object or array (`readDrg` and the
-measurement helpers take strings). Property names are camelCase. Every measurement is a string,
+Every function takes one object and returns a plain object or array (`readDrg`,
+`readAmmunition` and the measurement helpers take strings; the dictionaries take nothing). Property names are camelCase. Every measurement is a string,
 `"<number><unit>"` (`"100yd"`, `"2600ft/s"`, `"59°F"`), typed by template-literal types generated
 from the Rust unit tables (`DistanceString = \`${number}${DistanceUnitName}\``, …), so a wrong
 unit is a compile error in TypeScript. Results are full-precision strings (they read back as
@@ -59,12 +59,18 @@ measurementValue(trajectory[5].drop, "in");                     // → a number 
 | `hitProbability` | `HitProbabilityInput { …a trajectory input, parameters: { targetSize, …, seed? } }` | `HitProbabilityResult` |
 | `radarDragTable` | `RadarDragTableInput { readings, bulletWeight, bulletDiameter, … }` | `DrgDragTable` |
 | `readDrg` | the text of a `.drg` file | `DrgDragTable { name, source?, ammunition, points }` |
+| `writeDrg` | `DrgDragTable` (as `readDrg` / `radarDragTable` return it) | the text of a `.drg` file |
+| `readAmmunition` | the text of an ammunition file (`<ammunition-library-entry>` or legacy `<ammo-info-ex>`) | `AmmunitionLibraryEntry { name, source?, caliber?, ammunitionType?, barrelLength?, ammunition }` |
+| `writeAmmunition` | `AmmunitionLibraryEntry` | the text of an `<ammunition-library-entry>` file |
+| `ammunitionCalibers` | — | `AmmunitionCaliber[] { typeOfAmmunition, caliberGroup?, bulletDiameter, name, alternativeNames }` |
+| `ammunitionTypes` | — | `AmmunitionType[] { abbreviation, name }` |
 | `convertMeasurement` | `(value: MeasurementString, unit: UnitName)` | `MeasurementString` |
 | `measurementValue` | `(value: MeasurementString, unit: UnitName)` | `number` |
 | `version` | — | `string` |
 
 - The inputs mirror the engine: `AmmunitionInput { weight, ballisticCoefficient ("0.325G7",
-  "F1GC"), muzzleVelocity, bulletDiameter?, bulletLength? }`, `AtmosphereInput { altitude,
+  "F1GC"), muzzleVelocity, bulletDiameter?, bulletLength?, customTableFileName? }` (the file
+  name is kept for the ammunition files; the calculation ignores it), `AtmosphereInput { altitude,
   pressure, temperature, humidity (0…1), pressureAtSeaLevel? }` (omitted: the engine default),
   `RifleInput { sight, zero, rifling? }`, `WindInput { velocity, direction, maximumRange? }`,
   `ShotInput { step, maximumDistance, zeroDropAdjustment?, … }`, `DragTableInput { points }` (a
@@ -76,6 +82,18 @@ measurementValue(trajectory[5].drop, "in");                     // → a number 
 - `calculateZero` uses only `shotAngle`, `barrelAzimuth` and `latitude` of its `shot` (every
   property is optional, so a whole `ShotInput` can be passed).
 - `hitProbability` without `parameters.seed` is seeded from `Math.random()`.
+- Files: the functions take and return **text**; reading and saving the file is the caller's
+  business. `readAmmunition` reads both XML forms of the C# application (a byte order mark is
+  ignored); `writeAmmunition` writes only the current `<ammunition-library-entry>` form, exactly
+  as the C# application does (`\r\n` line ends, no XML declaration; save it as UTF-8) — the
+  legacy `<ammo-info-ex>` form is read-only. The `ammunition` of an entry is an
+  `AmmunitionInput` and goes straight into `calculateTrajectory`. `writeDrg` writes the text the
+  C# `DrgDragTable.Save` writes (`CFM` header with `name`, `source` and the projectile's weight,
+  diameter and length; `\r\n` line ends; numbers in their shortest exact form); C# saves it as
+  ASCII, so non-ASCII characters become `?` there, while the text here keeps them.
+- `ammunitionCalibers()` / `ammunitionTypes()`: the standard dictionaries of the C# application
+  (the caliber `name` and the type `abbreviation` are the values of
+  `AmmunitionLibraryEntry.caliber` / `.ammunitionType`).
 - `convertMeasurement` / `measurementValue` work for every kind; unit names that belong to
   several kinds (`N`, …) are resolved by trying the kinds in a fixed order (distance, velocity,
   angle, weight, energy, pressure, temperature, time, density, acceleration, area, force, gas
@@ -96,11 +114,14 @@ Errors are thrown as `Error` objects with a `code` property:
 | `UNUSABLE_BALLISTIC_COEFFICIENT` | a coefficient that is not a positive finite number |
 | `TRAJECTORY_CANNOT_BE_CALCULATED`, `ZERO_RANGE_CANNOT_BE_REACHED` | the engine's calculation failures |
 | `NO_SOLUTION` | valid input without an answer (the path never enters/leaves the point-blank corridor) |
+| `INVALID_XML` | an ammunition file that is not well-formed XML or not an ammunition entry (another root, a required attribute missing, a value that cannot be read); the message says which |
+| `INVALID_DATA` | an invalid line of a data list (the engine's caliber list reader; the standard dictionaries returned here never fail) |
 | `INTERNAL` | a result could not be converted to JS (a bug) |
 
 Known limitation: `readDrg` accepts a `.drg` whose Mach numbers are not strictly ascending (as
-the C# reader does), but such points are rejected as `dragTable` (`INVALID_DRAG_TABLE`): the
-engine builds a table from points only through its checked constructor.
+the C# reader does), but such points are rejected as `dragTable` and by `writeDrg`
+(`INVALID_DRAG_TABLE`): the engine builds a table from points only through its checked
+constructor.
 
 ## Tests
 
@@ -108,7 +129,9 @@ All from `js/` in WSL, after `bash build.sh` and `npm install`:
 
 - **Node**: `node --test test/node/` —
   - `package.test.mjs`: ESM import and CommonJS `require` through the package `exports`, zero +
-    trajectory, output units, every tool, the measurement helpers, the error codes, 20 000
+    trajectory, output units, every tool, the measurement helpers, the files (a real legacy
+    `.ammo` from `../tests/data/legacy-ammo/` read, calculated with, written as BXml and read
+    back; `writeDrg` → `readDrg` round trips), the dictionaries, the error codes, 20 000
     failing calls without a leak;
   - `reference.test.mjs`: the C# reference tables (`../tests/data/reference/`) through the
     package — a JS port of the C# `TableLoader` and the `TrajectoryCalculatorTest` comparisons
@@ -127,4 +150,5 @@ Last run 2026-12-13 (wasm-bindgen 0.2.130, wasm-pack 0.15.1, tsify 0.5.8, Node 2
 TypeScript 5, Vite 7.3.8): Node 25/25 (16 reference tables) pass, `tsc` clean, `vite build`
 succeeds; the plain-browser and Vite pages show PASS in Chrome (identical rows). The
 reference trajectories of the wasm build are bit-identical to the native ones (430 rows compared
-as full-precision text).
+as full-precision text). After the phase 5 file functions (2026-12-13): Node 28/28, `tsc` clean
+(10 `@ts-expect-error` negatives), `vite build` succeeds (the browser pages were not re-checked).

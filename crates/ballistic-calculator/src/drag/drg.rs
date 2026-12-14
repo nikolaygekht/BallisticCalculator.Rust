@@ -1,5 +1,5 @@
-//! Custom drag tables from `.drg` files (C# `Drag/DrgDragTable.cs`; reading only so far —
-//! writing comes with the file formats in phase 5).
+//! Custom drag tables in `.drg` files (C# `Drag/DrgDragTable.cs`): reading (`Open`) and writing
+//! (`Save`).
 
 use gehtsoft_measurements::{
     Distance, DistanceUnit, Measurement, Velocity, VelocityUnit, Weight, WeightUnit, dotnet,
@@ -45,12 +45,13 @@ fn make_entry(
         ammunition_type: None,
         barrel_length: None,
         ammunition: Ammunition {
-            weight,
-            ballistic_coefficient: BallisticCoefficient::form_factor(1.0, DragTableId::GC),
-            muzzle_velocity: muzzle_velocity
-                .unwrap_or(Measurement::new(500.0, VelocityUnit::MetersPerSecond)),
             bullet_diameter: Some(diameter),
             bullet_length: length,
+            ..Ammunition::new(
+                weight,
+                BallisticCoefficient::form_factor(1.0, DragTableId::GC),
+                muzzle_velocity.unwrap_or(Measurement::new(500.0, VelocityUnit::MetersPerSecond)),
+            )
         },
     }
 }
@@ -135,6 +136,61 @@ impl DrgDragTable {
             .read_to_string(&mut text)
             .map_err(|e| Error::InvalidDrgFile(e.to_string()))?;
         Self::parse(&text)
+    }
+
+    /// The text of the `.drg` file (C# `Save`, before the encoding): the header
+    /// `CFM,<name>,<weight kg>,<diameter m>,<length m>,<source>`, then one `"<Cd> <Mach>"` line
+    /// per point. Numbers are written as .NET's shortest round-trip form (`{0:R}`), so the curve
+    /// reads back bit for bit; commas in the name and the source become spaces, the source is
+    /// trimmed, a missing diameter or length is written as `0`, a missing source as nothing.
+    /// Every line, the last one included, ends with `\r\n` (C# `WriteLine` on Windows, where
+    /// the C# application runs).
+    ///
+    /// The text keeps non-ASCII characters; [`write`](Self::write) produces the bytes the C#
+    /// `Save` writes by default.
+    pub fn to_drg_text(&self) -> String {
+        let entry = &self.ammunition;
+        let ammo = &entry.ammunition;
+        let weight_kg = ammo.weight.value_in(WeightUnit::Kilogram);
+        let diameter_m = ammo
+            .bullet_diameter
+            .map_or(0.0, |d| d.value_in(DistanceUnit::Meter));
+        let length_m = ammo
+            .bullet_length
+            .map_or(0.0, |l| l.value_in(DistanceUnit::Meter));
+        let name = entry.name.replace(',', " ");
+        let source = entry.source.as_deref().unwrap_or("").replace(',', " ");
+        let mut text = format!(
+            "CFM,{name},{},{},{},{}\r\n",
+            dotnet::to_string(weight_kg),
+            dotnet::to_string(diameter_m),
+            dotnet::to_string(length_m),
+            source.trim()
+        );
+        for node in self.table.nodes() {
+            text.push_str(&dotnet::to_string(node.drag_coefficient()));
+            text.push(' ');
+            text.push_str(&dotnet::to_string(node.mach()));
+            text.push_str("\r\n");
+        }
+        text
+    }
+
+    /// Writes the `.drg` file (C# `Save` with the default encoding):
+    /// [`to_drg_text`](Self::to_drg_text) in ASCII, every non-ASCII UTF-16 code unit replaced
+    /// by `?` (so a character outside the Basic Multilingual Plane becomes `??`), like .NET's
+    /// `Encoding.ASCII`.
+    pub fn write(&self, mut writer: impl std::io::Write) -> std::io::Result<()> {
+        let text = self.to_drg_text();
+        let mut bytes = Vec::with_capacity(text.len());
+        for c in text.chars() {
+            if c.is_ascii() {
+                bytes.push(c as u8);
+            } else {
+                bytes.resize(bytes.len() + c.len_utf16(), b'?');
+            }
+        }
+        writer.write_all(&bytes)
     }
 }
 

@@ -1,0 +1,3 @@
+<ammunition-library-entry name=".22LR 40gr" source="" caliber=".22 Long Rifle" ammunition-type="">
+  <ammunition bullet-weight="2.592g" ballistic-coefficient="0.112RA4" muzzle-velocity="-1090.25km/h" bullet-diameter="5.6mm" />
+</ammunition-library-entry>

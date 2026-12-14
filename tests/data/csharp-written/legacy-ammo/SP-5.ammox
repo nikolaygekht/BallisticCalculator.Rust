@@ -1,0 +1,3 @@
+<ammunition-library-entry name="SP-5" source="ADA" caliber="9x39mm" ammunition-type="AP" barrel-length="410mm">
+  <ammunition bullet-weight="16.1g" ballistic-coefficient="0.779G1" muzzle-velocity="270m/s" bullet-diameter="9.3mm" bullet-length="35mm" />
+</ammunition-library-entry>

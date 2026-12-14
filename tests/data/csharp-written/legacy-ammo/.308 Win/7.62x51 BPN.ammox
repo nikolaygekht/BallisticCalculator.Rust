@@ -1,0 +1,3 @@
+<ammunition-library-entry name="7.62x51 M80 BPN" source="BPN" caliber="7.62x51mm (NATO)" ammunition-type="FMJ" barrel-length="550mm">
+  <ammunition bullet-weight="9.5g" ballistic-coefficient="0.397G1" muzzle-velocity="810m/s" bullet-diameter="0.308in" bullet-length="1.2in" />
+</ammunition-library-entry>

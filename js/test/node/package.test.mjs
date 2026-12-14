@@ -2,8 +2,11 @@
 // the wasm, calculates, and throws Errors with a code. Run: node --test test/node/
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import {
+    ammunitionCalibers,
+    ammunitionTypes,
     calculateTrajectory,
     calculateZero,
     convertBallisticCoefficient,
@@ -12,10 +15,15 @@ import {
     measurementValue,
     movingTargetLead,
     pointBlankRange,
+    readAmmunition,
     readDrg,
     recommendTwist,
     version,
+    writeAmmunition,
+    writeDrg,
 } from "ballistic-calculator";
+
+const DATA = new URL("../../../tests/data/", import.meta.url);
 
 const ammunition = {
     weight: "220gr",
@@ -132,6 +140,85 @@ test("tools", () => {
     const drg = readDrg("BRL, test, 0.01, 0.00782, 0.03\n0.2 0\n0.3 1\n0.25 2\n");
     assert.equal(drg.name, "test");
     assert.equal(drg.points.length, 3);
+});
+
+test("ammunition files: a legacy .ammo reads, writes as BXml and reads back", () => {
+    // a real file of the old application, with its UTF-8 byte order mark
+    const text = readFileSync(new URL("legacy-ammo/6.8 SPC 115gr Federal (G7).ammo", DATA), "utf8");
+    assert.equal(text.charCodeAt(0), 0xfeff);
+    const entry = readAmmunition(text);
+    assert.equal(entry.name, "6.8 SPC 115gr Federal (G7)");
+    assert.equal(entry.source, "Federal/Litz");
+    assert.equal(entry.caliber, "6.8mm Remington SPC");
+    assert.equal(entry.ammunitionType, "FMJ");
+    assert.equal(entry.barrelLength, "16in");
+    assert.deepEqual(entry.ammunition, {
+        weight: "115gr",
+        ballisticCoefficient: "0.162G7",
+        muzzleVelocity: "2675ft/s",
+        bulletDiameter: "0.277in",
+        bulletLength: "0.959in",
+    });
+
+    // the entry's ammunition goes straight into the calculation
+    const zero = calculateZero({ ammunition: entry.ammunition, rifle });
+    const trajectory = calculateTrajectory({
+        ammunition: entry.ammunition,
+        rifle,
+        shot: { ...zero, step: "100yd", maximumDistance: "300yd" },
+    });
+    assert.equal(trajectory.length, 4);
+
+    const bxml = writeAmmunition({ ...entry, ammunition: { ...entry.ammunition, customTableFileName: "6.8.drg" } });
+    assert.ok(bxml.startsWith('<ammunition-library-entry name="6.8 SPC 115gr Federal (G7)" source="Federal/Litz"'), bxml);
+    assert.ok(bxml.includes(' custom-table="6.8.drg" />\r\n</ammunition-library-entry>'), bxml);
+    const back = readAmmunition(bxml);
+    assert.equal(back.ammunition.customTableFileName, "6.8.drg");
+    delete back.ammunition.customTableFileName;
+    assert.deepEqual(back, entry);
+    assert.equal(writeAmmunition(back), writeAmmunition(entry));
+
+    assert.equal(thrown(() => readAmmunition("<rifle />")).code, "INVALID_XML");
+    assert.equal(thrown(() => readAmmunition("not xml at all")).code, "INVALID_XML");
+    assert.match(thrown(() => readAmmunition('<ammo-info-ex name="x" />')).message, /table/);
+    assert.equal(thrown(() => readAmmunition(123)).code, "INVALID_INPUT");
+    assert.equal(thrown(() => writeAmmunition({ ...entry, barrelLength: "16 parsecs" })).code, "INVALID_MEASUREMENT");
+    assert.equal(thrown(() => writeAmmunition({ name: "no ammunition" })).code, "INVALID_INPUT");
+});
+
+test("writeDrg → readDrg round trip", () => {
+    const text = readFileSync(new URL("reference/sierra_168_brl.drg", DATA), "utf8");
+    const table = readDrg(text);
+    const written = writeDrg(table);
+    assert.match(written, /^CFM,/);
+    assert.ok(written.endsWith("\r\n"));
+    assert.deepEqual(readDrg(written), table);
+    assert.equal(writeDrg(readDrg(written)), written);
+
+    const radar = readDrg("BRL, test, 0.01, 0.00782, 0.03, my source\n0.2 0\n0.25 1\n0.3 2\n");
+    assert.equal(writeDrg(radar), "CFM,test,0.01,0.00782,0.03,my source\r\n0.2 0\r\n0.25 1\r\n0.3 2\r\n");
+    assert.equal(
+        thrown(() => writeDrg({ ...radar, points: [{ mach: 1, dragCoefficient: 0.3 }] })).code,
+        "INVALID_DRAG_TABLE",
+    );
+});
+
+test("caliber and ammunition type dictionaries", () => {
+    const calibers = ammunitionCalibers();
+    assert.ok(calibers.length > 100);
+    const wcf = calibers.find((c) => c.name === ".32 WCF");
+    assert.equal(wcf.typeOfAmmunition, "pistol");
+    assert.ok(wcf.alternativeNames.includes(".32-20 Marlin"));
+    assert.equal(calibers[0].name, "10ga");
+    assert.equal(calibers[0].typeOfAmmunition, "shotgun");
+    assert.ok(calibers.every((c) => measurementValue(c.bulletDiameter, "mm") > 0));
+    assert.equal(calibers[0].bulletDiameter, "19.69mm");
+    assert.equal(calibers[0].caliberGroup, undefined);
+
+    const types = ammunitionTypes();
+    assert.equal(types.length, 18);
+    assert.equal(types[0].abbreviation, "AP");
+    assert.deepEqual(types.find((t) => t.abbreviation === "FMJ"), { abbreviation: "FMJ", name: "Full Metal Jacket" });
 });
 
 test("measurement helpers", () => {

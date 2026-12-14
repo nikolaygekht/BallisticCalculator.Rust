@@ -51,4 +51,17 @@ pub enum Error {
     /// the point-blank corridor (C# `InvalidOperationException`).
     #[error("{0}")]
     NoSolution(&'static str),
+
+    /// An ammunition file is not well-formed XML, or not an ammunition library entry in the
+    /// BXml or the legacy form (a missing or unreadable attribute, another root element). The
+    /// text says what is wrong (C# `XmlException`, `InvalidOperationException`,
+    /// `ArgumentException`, … from `BallisticXmlDeserializer`).
+    #[error("invalid ammunition XML: {0}")]
+    InvalidXml(String),
+
+    /// A data text (the `;`-separated caliber list) has an invalid line. The text is the C#
+    /// message, with the 1-based line number, e.g. `Can't parse bullet diameter 'x' (line 3)`
+    /// (C# `ArgumentException` from `AmmunitionCaliberFactory.ReadStream`).
+    #[error("invalid data: {0}")]
+    InvalidData(String),
 }

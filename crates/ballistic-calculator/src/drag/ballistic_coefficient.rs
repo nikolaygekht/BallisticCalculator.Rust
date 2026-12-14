@@ -4,12 +4,16 @@ use std::fmt;
 use std::str::FromStr;
 
 use gehtsoft_measurements::dotnet;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use super::DragTableId;
+use super::{DragTableId, FromStrVisitor};
 use crate::Error;
 
 /// What the number of a [`BallisticCoefficient`] means (C# `BallisticCoefficientValueType`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
+///
+/// JSON: `"coefficient"`, `"formFactor"`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum BallisticCoefficientValueType {
     /// The usual BC: the bullet's sectional density relative to the reference bullet of the
     /// table.
@@ -133,6 +137,23 @@ impl FromStr for BallisticCoefficient {
     /// Same as [`BallisticCoefficient::parse`].
     fn from_str(text: &str) -> Result<Self, Error> {
         BallisticCoefficient::parse(text)
+    }
+}
+
+impl Serialize for BallisticCoefficient {
+    /// The text form, `"0.325G7"`, `"F1GC"` (the value with all its digits, so it reads back
+    /// exactly).
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.collect_str(self)
+    }
+}
+
+impl<'de> Deserialize<'de> for BallisticCoefficient {
+    /// The text form, read by [`BallisticCoefficient::parse`].
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        deserializer.deserialize_str(FromStrVisitor::<BallisticCoefficient>::new(
+            "a ballistic coefficient such as \"0.325G7\"",
+        ))
     }
 }
 

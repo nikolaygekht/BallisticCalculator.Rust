@@ -8,6 +8,7 @@ use gehtsoft_measurements::{
     AccelerationUnit, Angle, AngularUnit, Distance, DistanceUnit, Measurement, PressureUnit,
     TemperatureUnit, TimeUnit, Velocity, VelocityUnit, Weight, WeightUnit,
 };
+use serde::{Deserialize, Serialize};
 
 use crate::Error;
 use crate::atmosphere::Atmosphere;
@@ -17,13 +18,17 @@ use crate::shot::{ShotParameters, TrajectoryPoint, ZeroCalculatedParameters};
 use crate::time::{TICK_SECONDS, timespan_seconds};
 
 /// The numerical integration scheme (C# `IntegrationMethod`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
+///
+/// JSON: `"euler"`, `"midpointRK2"` (the strings of the wasm facade).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 pub enum IntegrationMethod {
     /// Semi-implicit (symplectic) Euler, the original scheme.
+    #[serde(rename = "euler")]
     Euler,
     /// Midpoint (second-order Runge-Kutta): two drag evaluations per step, so the step can be
     /// about ten times coarser at equal accuracy.
     #[default]
+    #[serde(rename = "midpointRK2")]
     MidpointRK2,
 }
 

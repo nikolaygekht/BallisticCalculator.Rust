@@ -1,0 +1,3 @@
+<ammunition-library-entry name="50BMG M2" source="US Mil" caliber="12.7x99 mm NATO" ammunition-type="FMJ" barrel-length="24in">
+  <ammunition bullet-weight="700gr" ballistic-coefficient="0.67G1" muzzle-velocity="3000ft/s" />
+</ammunition-library-entry>

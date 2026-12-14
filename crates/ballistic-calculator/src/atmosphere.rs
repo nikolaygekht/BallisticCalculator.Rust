@@ -5,6 +5,7 @@ use gehtsoft_measurements::{
     Density, DensityUnit, Distance, DistanceUnit, Measurement, Pressure, PressureUnit, Temperature,
     TemperatureUnit, Velocity, VelocityUnit,
 };
+use serde::{Deserialize, Serialize};
 
 /// The air the projectile flies through. Immutable; the derived values (density, speed of sound,
 /// density altitude) are computed on construction.
@@ -16,7 +17,12 @@ use gehtsoft_measurements::{
 /// let air = Atmosphere::icao(DistanceUnit::Foot.new(5000.0), 0.0);
 /// assert!((air.density_altitude().value_in(DistanceUnit::Foot) - 5000.0).abs() < 0.01);
 /// ```
-#[derive(Clone, Debug)]
+///
+/// JSON: only the inputs are written, `{"altitude":"1234ft","pressure":"31.02inHg",
+/// "temperature":"21°C","humidity":0.65}` (the pressure is the station pressure); reading builds
+/// the atmosphere with [`Atmosphere::new`], so the derived values are recomputed.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(from = "AtmosphereJson", into = "AtmosphereJson")]
 pub struct Atmosphere {
     altitude: Distance,
     pressure: Pressure,
@@ -25,6 +31,38 @@ pub struct Atmosphere {
     sound_velocity: Velocity,
     density: Density,
     density_altitude: Distance,
+}
+
+/// The JSON form of [`Atmosphere`]: its inputs.
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct AtmosphereJson {
+    altitude: Distance,
+    pressure: Pressure,
+    temperature: Temperature,
+    humidity: f64,
+}
+
+impl From<AtmosphereJson> for Atmosphere {
+    fn from(json: AtmosphereJson) -> Self {
+        Atmosphere::new(
+            json.altitude,
+            json.pressure,
+            json.temperature,
+            json.humidity,
+        )
+    }
+}
+
+impl From<Atmosphere> for AtmosphereJson {
+    fn from(atmosphere: Atmosphere) -> Self {
+        AtmosphereJson {
+            altitude: atmosphere.altitude,
+            pressure: atmosphere.pressure,
+            temperature: atmosphere.temperature,
+            humidity: atmosphere.humidity,
+        }
+    }
 }
 
 /// The reference air density of the drag tables, 0.076474 lb/ft³ (C# `StandardDensity`). Not the
