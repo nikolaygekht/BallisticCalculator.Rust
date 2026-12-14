@@ -26,7 +26,8 @@ rejects without `vite-plugin-wasm` (checked with Vite 7.3).
 ## API
 
 Every function takes one object and returns a plain object or array (`readDrg`,
-`readAmmunition` and the measurement helpers take strings; the dictionaries take nothing). Property names are camelCase. Every measurement is a string,
+`readAmmunition`, `readReticle` and the measurement helpers take strings; the dictionaries and
+`milDotReticle` take nothing; `drawReticleSvg` takes a reticle and its options). Property names are camelCase. Every measurement is a string,
 `"<number><unit>"` (`"100yd"`, `"2600ft/s"`, `"59°F"`), typed by template-literal types generated
 from the Rust unit tables (`DistanceString = \`${number}${DistanceUnitName}\``, …), so a wrong
 unit is a compile error in TypeScript. Results are full-precision strings (they read back as
@@ -64,6 +65,10 @@ measurementValue(trajectory[5].drop, "in");                     // → a number 
 | `writeAmmunition` | `AmmunitionLibraryEntry` | the text of an `<ammunition-library-entry>` file |
 | `ammunitionCalibers` | — | `AmmunitionCaliber[] { typeOfAmmunition, caliberGroup?, bulletDiameter, name, alternativeNames }` |
 | `ammunitionTypes` | — | `AmmunitionType[] { abbreviation, name }` |
+| `readReticle` | the text of a `.reticle` file | `ReticleDefinition { name, size, zero?, elements, bulletDropCompensator? }` |
+| `writeReticle` | `ReticleDefinition` | the text of a `.reticle` file |
+| `milDotReticle` | — | `ReticleDefinition` (the Mil-Dot reticle) |
+| `drawReticleSvg` | `(reticle: ReticleDefinition, options: DrawReticleSvgOptions { width, height, title?, viewBoxWidth?, yToXRatio?, bdc?: BdcOverlay, targets?: TargetOverlay[] })` | the text of an SVG document |
 | `convertMeasurement` | `(value: MeasurementString, unit: UnitName)` | `MeasurementString` |
 | `measurementValue` | `(value: MeasurementString, unit: UnitName)` | `number` |
 | `version` | — | `string` |
@@ -94,6 +99,34 @@ measurementValue(trajectory[5].drop, "in");                     // → a number 
 - `ammunitionCalibers()` / `ammunitionTypes()`: the standard dictionaries of the C# application
   (the caliber `name` and the type `abbreviation` are the values of
   `AmmunitionLibraryEntry.caliber` / `.ammunitionType`).
+- Reticles: a `ReticleDefinition` is `{ name, size: { x, y }, zero?: { x, y }, elements,
+  bulletDropCompensator? }`; every coordinate and size is an angle (`AngleString`, e.g.
+  `"1mil"`, `"0.5moa"`), `x` to the right and `y` up from the zero point (`zero` itself is
+  measured from the top-left corner, `y` down; omitted = the center). `elements` are tagged by
+  `type`: `{ type: "line", start, end }`, `{ type: "circle", center, radius, fill? }`,
+  `{ type: "rectangle", topLeft, size, fill? }`, `{ type: "text", position, textHeight, text,
+  anchor?: "left" | "right" | "center" }`, `{ type: "path", fill?, elements }` with the steps
+  `{ type: "moveTo" | "lineTo", position }` and `{ type: "arc", position, radius, clockwise,
+  majorArc }`; every element but the text also has `lineWidth?`, `color?` (an SVG color,
+  default black) and `lineStyle?: "solid" | "dashed" | "dotted"`, the text `color?`.
+  `bulletDropCompensator` points are `{ position, textOffset, textHeight }`. The shape is the
+  engine's JSON. `readReticle` / `writeReticle` read and write the `.reticle` XML of the C#
+  application (byte-compatible with it; `\r\n` line ends, save as UTF-8). `milDotReticle()`
+  has 8 BDC points, at the dots −1…−4 **and** +1…+4 mrad (the C# library 1.1.13 has only the
+  lower four, so a near BDC could not label the dots above the center).
+- `drawReticleSvg(reticle, options)` returns an SVG document (put it into a page as inline SVG,
+  an `<img src="data:image/svg+xml,…">`, or save it): the reticle fills the view box
+  (`viewBoxWidth`, default 10000, × `viewBoxWidth · yToXRatio`, default 1) shown `width` ×
+  `height` big (CSS sizes: `"5in"`, `"400px"`). Draw order: the reticle, the BDC labels, the
+  targets. `bdc: { trajectory, zero, near, units, color? }` labels each BDC point with the
+  distance (in `units`, rounded) of the first trajectory row after the trajectory crosses the
+  point's height — `near: false` looks at the rows from `zero` on, `near: true` at the rows
+  before it; use a step of 25 yd or less; labels are black by default. Each of `targets: [{
+  trajectory, size, distance, color?, lineWidth? }]` is a square `size` wide drawn where the
+  trajectory is at `distance` (red by default; outline `lineWidth` wide, an angle, by default
+  1/500 of the reticle's width — the C# library draws one canvas unit, too thin to see; nothing
+  is drawn when the trajectory does not extend past `distance`). `trajectory` is the array `calculateTrajectory` returns, as is (any
+  `outputUnits`; only `distance`, `dropAdjustment`, `windageAdjustment` are read).
 - `convertMeasurement` / `measurementValue` work for every kind; unit names that belong to
   several kinds (`N`, …) are resolved by trying the kinds in a fixed order (distance, velocity,
   angle, weight, energy, pressure, temperature, time, density, acceleration, area, force, gas
@@ -110,11 +143,11 @@ Errors are thrown as `Error` objects with a `code` property:
 | `INVALID_BALLISTIC_COEFFICIENT`, `UNKNOWN_DRAG_TABLE` | bad `"0.325G7"` text / table name |
 | `CUSTOM_DRAG_TABLE_REQUIRED` | a `GC` coefficient without `dragTable` |
 | `INVALID_DRAG_TABLE`, `INVALID_DRG_FILE` | fewer than 2 points / Mach not ascending; an unreadable `.drg` |
-| `INVALID_ARGUMENT` | an unusable argument (a form factor without the diameter, a zero step, …) |
+| `INVALID_ARGUMENT` | an unusable argument (a form factor without the diameter, a zero step, a view box smaller than 1 × 1, …) |
 | `UNUSABLE_BALLISTIC_COEFFICIENT` | a coefficient that is not a positive finite number |
 | `TRAJECTORY_CANNOT_BE_CALCULATED`, `ZERO_RANGE_CANNOT_BE_REACHED` | the engine's calculation failures |
 | `NO_SOLUTION` | valid input without an answer (the path never enters/leaves the point-blank corridor) |
-| `INVALID_XML` | an ammunition file that is not well-formed XML or not an ammunition entry (another root, a required attribute missing, a value that cannot be read); the message says which |
+| `INVALID_XML` | an ammunition or reticle file that is not well-formed XML or not an ammunition entry / a reticle (another root, a required attribute missing, a value that cannot be read); the message (`invalid XML: …`) says which |
 | `INVALID_DATA` | an invalid line of a data list (the engine's caliber list reader; the standard dictionaries returned here never fail) |
 | `INTERNAL` | a result could not be converted to JS (a bug) |
 
@@ -131,7 +164,10 @@ All from `js/` in WSL, after `bash build.sh` and `npm install`:
   - `package.test.mjs`: ESM import and CommonJS `require` through the package `exports`, zero +
     trajectory, output units, every tool, the measurement helpers, the files (a real legacy
     `.ammo` from `../tests/data/legacy-ammo/` read, calculated with, written as BXml and read
-    back; `writeDrg` → `readDrg` round trips), the dictionaries, the error codes, 20 000
+    back; `writeDrg` → `readDrg` round trips), the dictionaries, the reticles (the sample
+    `.reticle` files read, written and read back, the C#-written ones written back byte for
+    byte; Mil-Dot; `drawReticleSvg` with a real trajectory passed as returned: far and near BDC
+    labels, a target, a well-formedness check of the SVG, escaping), the error codes, 20 000
     failing calls without a leak;
   - `reference.test.mjs`: the C# reference tables (`../tests/data/reference/`) through the
     package — a JS port of the C# `TableLoader` and the `TrajectoryCalculatorTest` comparisons
@@ -141,7 +177,9 @@ All from `js/` in WSL, after `bash build.sh` and `npm install`:
   `@ts-expect-error` lines prove the types reject wrong units, kinds, drag tables, enum values
   and missing properties.
 - **Plain browser**: `python3 -m http.server 8765` in `js/`, open
-  `http://127.0.0.1:8765/test/browser/` — a short zero + trajectory; shows `PASS` and the rows.
+  `http://127.0.0.1:8765/test/browser/` — a short zero + trajectory, and the Mil-Dot reticle
+  with a far BDC and a target drawn into the page as inline SVG (parsed with `DOMParser`);
+  shows `PASS` and the rows.
 - **Vite**: in `test/vite/`: `npm install`, `npx vite build`,
   `npx vite preview --port 8766 --host 127.0.0.1`, open `http://127.0.0.1:8766/` — the same zero
   + trajectory; shows `PASS` and the rows.
@@ -152,3 +190,6 @@ succeeds; the plain-browser and Vite pages show PASS in Chrome (identical rows).
 reference trajectories of the wasm build are bit-identical to the native ones (430 rows compared
 as full-precision text). After the phase 5 file functions (2026-12-13): Node 28/28, `tsc` clean
 (10 `@ts-expect-error` negatives), `vite build` succeeds (the browser pages were not re-checked).
+After the phase 6 reticle functions (2026-12-13): Node 32/32, `tsc` clean (16
+`@ts-expect-error` negatives), `vite build` succeeds; the plain-browser page now also draws the
+Mil-Dot reticle (not yet opened in a browser).

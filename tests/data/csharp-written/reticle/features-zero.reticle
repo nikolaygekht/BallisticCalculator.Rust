@@ -1,0 +1,7 @@
+<reticle name="" size-x="10mil" size-y="20mil" zero-x="5mil" zero-y="10mil">
+  <elements />
+  <bdc>
+    <bdc position-x="0mil" position-y="-1mil" text-offset="-0.25mil" text-height="0.5mil" />
+    <bdc position-x="0.125moa" position-y="2moa" text-offset="1mrad" text-height="0.3mrad" />
+  </bdc>
+</reticle>

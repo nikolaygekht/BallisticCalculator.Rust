@@ -9,6 +9,8 @@
 //!   `radarDragTable`, and `readDrg` ([`tools`]);
 //! - the files and dictionaries: `readAmmunition`, `writeAmmunition`, `writeDrg`,
 //!   `ammunitionCalibers`, `ammunitionTypes` ([`files`]);
+//! - the reticles: `readReticle`, `writeReticle`, `milDotReticle`, `drawReticleSvg`
+//!   ([`reticle`]);
 //! - `convertMeasurement`, `measurementValue` ([`measurement`]); `version`.
 //!
 //! Measurements cross the boundary as strings (`"100yd"`) typed by template-literal TypeScript
@@ -28,6 +30,7 @@ pub mod files;
 pub mod input;
 pub mod measurement;
 pub mod output;
+pub mod reticle;
 pub mod tools;
 pub mod trajectory;
 

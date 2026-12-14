@@ -7,15 +7,19 @@ import {
     calculateZero,
     convertBallisticCoefficient,
     convertMeasurement,
+    drawReticleSvg,
     hitProbability,
     measurementValue,
+    milDotReticle,
     movingTargetLead,
     pointBlankRange,
     readAmmunition,
     readDrg,
+    readReticle,
     recommendTwist,
     writeAmmunition,
     writeDrg,
+    writeReticle,
     type AmmunitionCaliber,
     type AmmunitionCaliberType,
     type AmmunitionLibraryEntry,
@@ -24,10 +28,17 @@ import {
     type AngleString,
     type AtmosphereInput,
     type BallisticCoefficientString,
+    type BdcOverlay,
     type DistanceString,
+    type DrawReticleSvgOptions,
     type DrgDragTable,
     type MeasurementString,
+    type ReticleDefinition,
+    type ReticleElement,
+    type ReticleLineStyle,
+    type ReticlePathElement,
     type RifleInput,
+    type TextAnchor,
     type ShotInput,
     type TrajectoryPoint,
     type ZeroResult,
@@ -99,6 +110,45 @@ const group: DistanceString | undefined = calibers[0].caliberGroup;
 const types: AmmunitionType[] = ammunitionTypes();
 const abbreviation: string = types[0].abbreviation;
 
+const milDot: ReticleDefinition = milDotReticle();
+const fromFile: ReticleDefinition = readReticle("<reticle ... />");
+const reticleXml: string = writeReticle(fromFile);
+const bdcHeight: AngleString | undefined = milDot.bulletDropCompensator?.[0].position.y;
+const dashed: ReticleLineStyle = "dashed";
+const centered: TextAnchor = "center";
+const custom: ReticleDefinition = {
+    name: "custom",
+    size: { x: "10mil", y: "10mil" },
+    zero: { x: "5mil", y: "4mil" },
+    elements: [
+        { type: "line", start: { x: "-5mil", y: "0mil" }, end: { x: "5mil", y: "0mil" }, lineStyle: dashed },
+        { type: "circle", center: { x: "0mil", y: "0mil" }, radius: "1moa", fill: true, color: "red" },
+        { type: "rectangle", topLeft: { x: "-1mil", y: "1mil" }, size: { x: "2mil", y: "2mil" }, lineWidth: "0.1mil" },
+        { type: "text", position: { x: "1mil", y: "-1mil" }, textHeight: "0.5mil", text: "1", anchor: centered },
+        {
+            type: "path",
+            fill: true,
+            elements: [
+                { type: "moveTo", position: { x: "0mil", y: "0mil" } },
+                { type: "lineTo", position: { x: "1mil", y: "0mil" } },
+                { type: "arc", position: { x: "0mil", y: "0mil" }, radius: "1mil", clockwise: true, majorArc: false },
+            ],
+        },
+    ],
+};
+const bdc: BdcOverlay = { trajectory, zero: "100yd", near: false, units: "yd", color: "black" };
+const svgOptions: DrawReticleSvgOptions = {
+    title: "Mil-Dot",
+    width: "5in",
+    height: "5in",
+    viewBoxWidth: 10000,
+    yToXRatio: 1,
+    bdc,
+    targets: [{ trajectory, size: "8in", distance: "500yd", color: "red" }],
+};
+const svg: string = drawReticleSvg(milDot, svgOptions);
+const customSvg: string = drawReticleSvg(custom, { width: "100px", height: "100px" });
+
 // @ts-expect-error — not a distance unit
 const wrongUnit: RifleInput = { sight: { sightHeight: "1.5kg" }, zero: { distance: "100yd" } };
 // @ts-expect-error — no number
@@ -119,6 +169,18 @@ const noAmmunition = writeAmmunition({ name: "x" });
 const wrongBarrel = writeAmmunition({ ...entry, barrelLength: "24kg" });
 // @ts-expect-error — not a caliber type
 const wrongCaliberType: AmmunitionCaliberType = "artillery";
+// @ts-expect-error — not an element type
+const wrongElement: ReticleElement = { type: "triangle", center: { x: "0mil", y: "0mil" } };
+// @ts-expect-error — an arc needs its radius
+const noRadius: ReticlePathElement = { type: "arc", position: { x: "0mil", y: "0mil" }, clockwise: true, majorArc: false };
+// @ts-expect-error — reticle coordinates are angles
+const linearSize: ReticleDefinition = { name: "x", size: { x: "10in", y: "10in" }, elements: [] };
+// @ts-expect-error — not a line style
+const wrongStyle: ReticleLineStyle = "wavy";
+// @ts-expect-error — the label unit is a distance unit
+const wrongBdcUnits: BdcOverlay = { trajectory, zero: "100yd", near: true, units: "moa" };
+// @ts-expect-error — the width and the height of the image are required
+const noSize = drawReticleSvg(milDot, { title: "x" });
 
 async function web(): Promise<string> {
     await init();
@@ -130,4 +192,6 @@ export {
     withDrg, wrongUnit, noNumber, wrongKind, wrongTable, wrongOutputUnit, wrongDirection, noShot,
     caliberName, barrel, customTable, fromLibrary, bxml, drgText, caliberType, group, abbreviation,
     noAmmunition, wrongBarrel, wrongCaliberType, web,
+    reticleXml, bdcHeight, svg, customSvg, wrongElement, noRadius, linearSize, wrongStyle,
+    wrongBdcUnits, noSize,
 };

@@ -1,0 +1,27 @@
+<reticle name="A &amp; B &lt;&quot;quoted&quot;&gt; 'apos' Ünïcödé ✓ 😀 line1&#xA;line2	tab" size-x="150moa" size-y="1.5E+21moa">
+  <elements>
+    <reticle-line start-x="1mil" start-y="2mil" end-x="-3.25mil" end-y="1E-07mil" line-width="0.30000000000000004mrad" line-color="dark&lt;red&gt;" line-style="Dashed" />
+    <reticle-line start-x="0°" start-y="0°" end-x="1in/100yd" end-y="1in/100yd" />
+    <reticle-line start-x="5cm/100m" start-y="6cm/100m" end-x="7ths" end-y="8ths" line-style="Solid" />
+    <reticle-circle center-x="0.5mrad" center-y="-0.5mrad" radius="2mrad" fill="false" line-width="0.01mrad" color="blue" line-style="Dotted" />
+    <reticle-circle center-x="1%" center-y="1%" radius="12345678901.5rad" />
+    <reticle-rectangle position-x="-1moa" position-y="1moa" size-x="2moa" size-y="2moa" fill="true" line-width="0.25moa" color="green" line-style="Solid" />
+    <reticle-rectangle position-x="3mil" position-y="4mil" size-x="0.5mil" size-y="0.75mil" />
+    <reticle-text position-x="1moa" position-y="-7moa" text-height="1moa" text="Text" anchor="Center" text-color="black" />
+    <reticle-text position-x="2moa" position-y="-8moa" text-height="1.5moa" text="&lt;10&gt; &amp; &quot;x&quot;&#xA;	y" anchor="Left" />
+    <reticle-text position-x="3moa" position-y="-9moa" text-height="2moa" text="" anchor="Right" text-color="" />
+    <reticle-text position-x="4moa" position-y="-10moa" text-height="2moa" text="no anchor" />
+    <reticle-path>
+      <elements />
+    </reticle-path>
+    <reticle-path fill="false" line-width="0.4moa" color="red" line-style="Dashed">
+      <elements>
+        <reticle-path-move-to position-x="28moa" position-y="12.5moa" />
+        <reticle-path-line-to position-x="32moa" position-y="12.5moa" />
+        <reticle-path-arc radius="33.9moa" clockwise="true" major-arc="true" position-x="12.5moa" position-y="32moa" />
+        <reticle-path-arc radius="31.1moa" clockwise="false" major-arc="false" position-x="28moa" position-y="12.5moa" />
+      </elements>
+    </reticle-path>
+  </elements>
+  <bdc />
+</reticle>

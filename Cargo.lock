@@ -21,6 +21,7 @@ dependencies = [
  "gehtsoft-measurements",
  "js-sys",
  "serde",
+ "serde_json",
  "tsify",
  "wasm-bindgen",
 ]

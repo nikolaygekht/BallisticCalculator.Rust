@@ -52,11 +52,12 @@ pub enum Error {
     #[error("{0}")]
     NoSolution(&'static str),
 
-    /// An ammunition file is not well-formed XML, or not an ammunition library entry in the
-    /// BXml or the legacy form (a missing or unreadable attribute, another root element). The
-    /// text says what is wrong (C# `XmlException`, `InvalidOperationException`,
-    /// `ArgumentException`, … from `BallisticXmlDeserializer`).
-    #[error("invalid ammunition XML: {0}")]
+    /// An ammunition or reticle file is not well-formed XML, or not an ammunition library
+    /// entry in the BXml or the legacy form / not a BXml reticle (a missing or unreadable
+    /// attribute, an unknown element kind, another root element). The text says what is wrong
+    /// (C# `XmlException`, `InvalidOperationException`, `ArgumentException`, … from
+    /// `BallisticXmlDeserializer`). The message starts with "invalid XML: ".
+    #[error("invalid XML: {0}")]
     InvalidXml(String),
 
     /// A data text (the `;`-separated caliber list) has an invalid line. The text is the C#

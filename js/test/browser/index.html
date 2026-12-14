@@ -8,11 +8,17 @@
   <h1>ballistic-calculator — plain browser (dist/web)</h1>
   <p>Serve the <code>js/</code> folder over HTTP (e.g. <code>python3 -m http.server</code> in
      <code>js/</code>) and open <code>/test/browser/</code>. The result appears below and in the
-     page title.</p>
+     page title; the reticle is drawn below it.</p>
   <pre id="result">running…</pre>
+  <h2>Mil-Dot reticle, far BDC (300 yd zero) and an 18 in target at 500 yd</h2>
+  <p>Expected: the Mil-Dot crosshair with dots, four black distance labels to the right of the
+     dots below the center (about 400, 500, 580, 650 yd), and a red square below the center.</p>
+  <div id="reticle" style="width: 400px; height: 400px; border: 1px solid #ccc"></div>
   <script type="module">
-    import init, { calculateTrajectory, calculateZero, convertMeasurement, measurementValue, version }
-      from "../../dist/web/ballistic_calculator.js";
+    import init, {
+      calculateTrajectory, calculateZero, convertMeasurement, drawReticleSvg, measurementValue,
+      milDotReticle, version,
+    } from "../../dist/web/ballistic_calculator.js";
 
     const failures = [];
     const check = (name, actual, expected) => {
@@ -48,6 +54,34 @@
         check("error is Error", e instanceof Error, true);
         check("error code", e.code, "INVALID_MEASUREMENT");
       }
+
+      // the reticle: Mil-Dot + far BDC + a target, from a long-zero load (C# DEFECTS.md #1)
+      const load = { weight: "175gr", ballisticCoefficient: "0.243G7", muzzleVelocity: "2600ft/s" };
+      const longZero = { sight: { sightHeight: "3in" }, zero: { distance: "300yd" } };
+      const reticleZero = calculateZero({ ammunition: load, rifle: longZero });
+      const reticleTrajectory = calculateTrajectory({
+        ammunition: load, rifle: longZero,
+        shot: { ...reticleZero, step: "5yd", maximumDistance: "1000yd" },
+      });
+      const reticle = milDotReticle();
+      check("Mil-Dot BDC points", reticle.bulletDropCompensator.length, 8);
+      const svg = drawReticleSvg(reticle, {
+        title: "Mil-Dot", width: "400px", height: "400px",
+        bdc: { trajectory: reticleTrajectory, zero: "300yd", near: false, units: "yd" },
+        targets: [{ trajectory: reticleTrajectory, size: "18in", distance: "500yd" }],
+      });
+      const parsed = new DOMParser().parseFromString(svg, "image/svg+xml");
+      check("SVG well-formed", parsed.getElementsByTagName("parsererror").length, 0);
+      check("SVG root", parsed.documentElement.localName, "svg");
+      check("SVG circles", parsed.getElementsByTagName("circle").length, 17);
+      check("SVG lines", parsed.getElementsByTagName("line").length, 6);
+      check("SVG BDC labels", parsed.getElementsByTagName("text").length, 4);
+      check("SVG target", parsed.getElementsByTagName("rect").length, 1);
+      const labels = [...parsed.getElementsByTagName("text")].map((t) => Number(t.textContent));
+      check("BDC labels past the zero", labels.every((d) => d > 300), true);
+      const host = document.getElementById("reticle");
+      host.replaceChildren(document.importNode(parsed.documentElement, true));
+      lines.push("", `BDC labels: ${labels.join(", ")} yd`);
     } catch (e) {
       failures.push(`exception: ${e}`);
     }

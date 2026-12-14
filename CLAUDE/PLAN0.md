@@ -218,10 +218,10 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    `DrgDragTableFactoryTest.Save_RoundTrips`, `Build_SaveOpen_ProducesTheSameTrajectory`,
    `RealDrgFile_SaveRoundTrips` in phase 5) are ported. Unported (checked 2026-12-13 against
    the C# test files): the C# `null`-argument tests (not portable: references cannot be null);
-   by scope, the reticle tests (`Reticle/*`, `ReticleSerializerTest`: phase 6), the generic
-   reflection-based BXml serializer `SerializerTest` and the non-ammunition round trips of
-   `CalculatorSerializerTest` (only ammunition XML is in scope; see the header of
-   `tests/xml_ammunition.rs`).
+   by scope, the generic reflection-based BXml serializer `SerializerTest` and the
+   non-ammunition round trips of `CalculatorSerializerTest` (only ammunition and reticle XML
+   are in scope; see the header of `tests/xml_ammunition.rs`). The reticle tests (`Reticle/*`,
+   `ReticleSerializerTest`) came with phase 6.
 3. ✅ (2026-12-13, uncommitted) **Tools**: `BallisticCoefficientConverter`, `BarrelTwist`, `MovingTargetLead`,
    `PointBlankRange`, `RadarDragTableFactory`, `HitProbability`.
    Done in `src/tools/` (module per C# class, free functions, result structs with public
@@ -330,9 +330,104 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    - Totals (2026-12-13): engine 209 tests + 11 doctests, facade 23 unit tests (243 in the
      workspace, none ignored); Node 28/28; `tsc` clean; `vite build` passes. Browser pages
      not re-checked for phase 5.
-6. **Reticles** (if/when wanted): reticle model, BXml `.reticle` read (and write), draw controller,
-   SVG canvas. Decide then whether to port the open C# defect (`MilDotReticle` BDC points only
-   below centre, `CLAUDE/DEFECTS.md` #1) as-is or fixed.
+6. ✅ (2026-12-13, uncommitted; the browser page not yet opened) **Reticles** (wanted, user
+   2026-12-13): the reticle model, `MilDotReticle`, `.reticle` BXml read **and** write, the
+   draw controller and the SVG renderer; exposed through the wasm facade.
+   Decided (user, 2026-12-13): the **Mil-Dot BDC defect is fixed** (C# `CLAUDE/DEFECTS.md` #1,
+   a deliberate divergence from C# 1.1.13); the **SVG need not be byte-identical** to C#
+   ("improvements allowed": same drawing, start from the C# output, change it only for a
+   reason and document it). Done:
+   - **Model** (`src/reticle/data/`, C# `Reticle/Data`): `ReticleDefinition` (`zero:
+     Option` — `None` = the center), `ReticlePosition`, `ReticleElement` enum (`Line`, `Circle`,
+     `Rectangle`, `Text`, `Path`) with one struct per kind, `ReticlePathElement` enum (`MoveTo`,
+     `LineTo`, `Arc`), `ReticleBulletDropCompensatorPoint`, `ReticleLineStyle`, `TextAnchor`;
+     the C# collection classes are `Vec`s, `Clone()` is `Clone`; equality as C# (measurements in
+     the base unit within the C# tolerance); `Display` = the C# `ToString()` element format;
+     `sort_bullet_drop_compensator` (descending Y). JSON (serde, camelCase): elements internally
+     tagged `{"type":"line"|"circle"|"rectangle"|"text"|"path"}`, path steps
+     `{"type":"moveTo"|"lineTo"|"arc"}`, measurements as strings. `reticle::mil_dot_reticle()`
+     (`src/reticle/mildot.rs`).
+   - **`.reticle` files** (`src/xml/reticle.rs`): `xml::read_reticle` / `read_reticle_from` /
+     `write_reticle`, byte for byte as the C# `BallisticXmlSerializer` (same conventions as the
+     ammunition XML of phase 5; the format is in the rustdoc of `read_reticle`).
+   - **Drawing** (`src/reticle/draw/`): `ReticleCanvas` (associated `type Path:
+     ReticleCanvasPath`; `path()` returns `Result`) = C# `IReticleCanvas` / `IReticleCanvasPath`;
+     `CoordinateTranslator` (public here, `f32` as in C#; `from_angular`, `transform_angular`,
+     `transform_length_angular(None) = 1`); `ReticleDrawController<'a, C: ReticleCanvas>`
+     (`new(&reticle, &mut canvas)`, `draw_element`, `draw_reticle`,
+     `draw_bullet_drop_compensator(trajectory: &[TrajectoryPoint], zero, close_bdc, units,
+     color)`, `draw_target(trajectory, target_size, target_distance, color)`, all
+     `Result<(), Error>`) and the free function `bullet_drop_compensator_labels` (C# private
+     `CalculateBdc`); ported literally (`f32`, the rectangle `x0 + transform_length(size.x)`,
+     windage negated / drop not for the target, `FindByDistance`); the label text is C#
+     `Math.Round(d).ToString()` = `round_ties_even` + `dotnet::to_string` (`"195"`, `"-0"`,
+     `"1E+16"`). `SvgCanvas::new` / `with_view_box` / `to_svg` (C# `SvgCanvas` +
+     `SvgCanvasFactory`), `SvgPath`.
+   - **Deliberate differences from C#** (all documented in the rustdoc and tested):
+     - Mil-Dot: BDC points at −1…−4 **and** +1…+4 mrad (C# only −1…−4; DEFECTS.md #1).
+     - `CalculateBdc`: C# never assigns `previousPoint` while it is `null` (the `continue`
+       skips the only assignment), so a **near BDC labels nothing** in C#, and neither does a
+       far BDC of a trajectory that starts at or past the zero. Fixed (lead's decision): the
+       first considered row is remembered and starts the first pair, **except a row at distance
+       0** (the muzzle row: its `drop_adjustment` is 0 by convention, `CalculateAdjustment` at
+       distance 0, and the next row is ≈ −80 mrad at 1 yd, so a pair starting there would label
+       every point below the center with the first step's distance).
+     - Target outline: C# draws the target with no line width (one canvas unit, invisible in
+       an SVG 10000 units wide); the engine adds `draw_target_with_line_width` (`draw_target`
+       keeps the C# behaviour) and the facade's `targets[].lineWidth` defaults to 1/500 of the
+       reticle's width (found when the browser page was checked in Chrome).
+     - Text element color: C# passes `text.Color` without the `?? "black"` of the other
+       elements (the C# SVG writes `fill=""`); here `None` is `"black"` (same rendering).
+     - A reticle without a zero point is drawn with the zero in its center (C#
+       `NullReferenceException`).
+     - SVG: characters XML 1.0 does not allow are written as U+FFFD (C# writes `&#x1;`, a
+       document that is not well-formed); coordinates out of the `i32` range / NaN saturate as
+       .NET 9+ converts (C# targets .NET 8: `int.MinValue`).
+     - `ReticleText` equality compares the anchor (the C# `Equals` ignores it, its hash code
+       does not). The BDC sort compares Y in radians with `total_cmp` (no C# tolerance; only
+       matters within 1e-12). An out-of-range enum number in a `.reticle` file is an error
+       (C# keeps the undefined enum value).
+     - API shape: no `SvgCanvasFactory` (`SvgCanvas::new`/`to_svg`); a path of another canvas
+       and a foreign canvas for `ToSvg` are compile-time errors (associated `Path` type), so the
+       C# `ArgumentException`s and their tests do not exist; the controller borrows the canvas
+       (`&mut C`) so it can be serialized afterwards; the C# default arguments are explicit.
+   - **C# compatibility, checked with one-off .NET 8 consoles over the C# library 1.1.13**
+     (outputs kept in `tests/data/csharp-written/{reticle,svg}/`, verbatim by `.gitattributes`
+     `-text`): reticles — the **7** C#-written files (the four `data/reticle` samples written
+     back by C#, the C# `MilDotReticle`, `features`, `features-zero`) are read and written back
+     **byte for byte**; **13** Rust-written files were read by C# and re-serialized
+     identically; **13/13** element `Display` strings equal the C# `ToString()`. SVG — **6**
+     C#-written documents are reproduced **byte-identical** (`tests/reticle_svg_csharp_compat.rs`).
+   - **Error text**: `Error::InvalidXml` now displays `invalid XML: …` (it was `invalid
+     ammunition XML: …`, also for reticles).
+   - **Facade** (`crates/ballistic-calculator-wasm/src/reticle.rs`): `readReticle(text)`,
+     `writeReticle(reticle)`, `milDotReticle()` → `ReticleDefinition` — the engine's JSON
+     shape, declared again with `Tsify` (TS: `ReticleElement` / `ReticlePathElement` unions on
+     `type`, `ReticleLineStyle` / `TextAnchor` string unions, `AngleString` everywhere) so a bad
+     measurement is `INVALID_MEASUREMENT` with its property path (`elements[3].start.x: …`); a
+     unit test checks the facade JSON equals the engine's serde JSON both ways for every element
+     kind (`elements` may be omitted in an input, as in the engine; TS still requires it). `drawReticleSvg(reticle, { title?, width, height, viewBoxWidth? (default 10000),
+     yToXRatio? (default 1), bdc?: { trajectory, zero, near, units: DistanceUnitName, color?
+     (default "black") }, targets?: [{ trajectory, size, distance, color? (default "red") }] })`
+     → SVG text; `trajectory` is the `calculateTrajectory` result as is (TS `Pick<TrajectoryPoint,
+     "distance" | "dropAdjustment" | "windageAdjustment">[]`, any output units); draw order:
+     reticle, BDC, targets; a view box under 1 × 1 is `INVALID_ARGUMENT`, a bad `bdc.units`
+     `UNKNOWN_UNIT`.
+   - Tests (2026-12-13): engine **320 tests + 16 doctests** (reticle: `reticle_model` 44,
+     `xml_reticle` 18, `reticle_svg` 18, `reticle_svg_csharp_compat` 9, `reticle_translator` 3,
+     `reticle_controller` 19), facade **28** unit tests — **364** in the workspace, none
+     ignored. `reticle_controller.rs` ports `ReticleControllerTest` fully (a recording canvas
+     whose path logs into the same call list: order, arguments, path identity) + the BDC fix
+     with the DEFECTS.md load (.308 175 gr, 0.243 G7, 2600 ft/s, 3 in sight, 300 yd zero, 1 yd
+     step): near BDC labels +1 mrad at **65 and 163 yd**, the lower points at 24 / 18 / 15 /
+     13 yd, +2…+4 nothing; far BDC 405 / 496 / 578 / 651 yd
+     for −1…−4, identical with and without the upper points; the label rounding (ties to even)
+     and .NET number text; an end-to-end Mil-Dot + BDC + target SVG parsed back with quick-xml.
+     Node **32/32** (4 new: the sample and C#-written `.reticle` files, Mil-Dot, `drawReticleSvg`
+     with a real trajectory passed as returned — far and near BDC, a target, a well-formedness
+     check —, the error codes); `tsc` clean (16 `@ts-expect-error`, 6 new); `vite build`
+     passes; `cargo doc` without warnings. `js/test/browser/index.html` also draws the Mil-Dot
+     with a far BDC and a target (inline SVG, `DOMParser` checks) — not opened yet.
 7. **C API** (user, 2026-12-13): a new crate `crates/ballistic-calculator-ffi` — the third facade
    next to the engine and the wasm one, so the engine stays free of `unsafe`. `cdylib` (`.dll` /
    `.so`) + `staticlib`; header generated by `cbindgen`. Proposed shape (decide details at the
@@ -380,7 +475,8 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
   it); reading also accepts a number of milliseconds (what C# BXml writes).
 - **XML writing:** needed for ammunition files, **only the new BXml form**
   (`<ammunition-library-entry>`, the app's `.ammox`); the legacy `.ammo` (`<ammo-info-ex>`) is
-  read-only. Rifle/atmosphere/trajectory/reticle XML: not requested.
+  read-only. Rifle/atmosphere/trajectory/reticle XML: not requested (reticle XML was added
+  with phase 6, read and write).
 
 ## Decided about publishing (user, 2026-12-13)
 

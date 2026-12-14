@@ -11,16 +11,20 @@ import {
     calculateZero,
     convertBallisticCoefficient,
     convertMeasurement,
+    drawReticleSvg,
     hitProbability,
     measurementValue,
+    milDotReticle,
     movingTargetLead,
     pointBlankRange,
     readAmmunition,
     readDrg,
+    readReticle,
     recommendTwist,
     version,
     writeAmmunition,
     writeDrg,
+    writeReticle,
 } from "@nikolaygekht/ballistic-calculator";
 
 const DATA = new URL("../../../tests/data/", import.meta.url);
@@ -236,6 +240,188 @@ test("measurement helpers", () => {
     assert.equal(thrown(() => readDrg(123)).code, "INVALID_INPUT");
     assert.equal(thrown(() => readDrg()).code, "INVALID_INPUT");
     assert.equal(convertMeasurement("1km", "m"), "1000m", "still working after the bad calls");
+});
+
+/**
+ * A minimal XML well-formedness check for the SVG documents (Node has no DOMParser): one root,
+ * tags properly nested and closed, attributes quoted, no `<` or bare `&` in text or values.
+ */
+function assertWellFormedXml(xml) {
+    const tag = /<(\/?)([A-Za-z_][\w.:-]*)((?:\s+[A-Za-z_][\w.:-]*="[^"<]*")*)\s*(\/?)>/y;
+    const entity = /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9A-Fa-f]+);)/;
+    const stack = [];
+    let roots = 0;
+    let i = 0;
+    while (i < xml.length) {
+        if (xml[i] === "<") {
+            tag.lastIndex = i;
+            const m = tag.exec(xml);
+            assert.ok(m, `not a tag at ${i}: ${xml.slice(i, i + 40)}`);
+            const [, close, name, attributes, empty] = m;
+            assert.doesNotMatch(attributes, entity, `a bare & in ${m[0]}`);
+            if (close) {
+                assert.equal(stack.pop(), name, `</${name}> at ${i}`);
+            } else {
+                if (stack.length === 0) roots++;
+                if (!empty) stack.push(name);
+            }
+            i = tag.lastIndex;
+        } else {
+            const next = xml.indexOf("<", i);
+            const end = next < 0 ? xml.length : next;
+            assert.ok(stack.length > 0, `text outside the root at ${i}`);
+            assert.doesNotMatch(xml.slice(i, end), entity, `a bare & at ${i}`);
+            i = end;
+        }
+    }
+    assert.deepEqual(stack, [], "unclosed elements");
+    assert.equal(roots, 1, "one root element");
+}
+
+/** The `<text>` elements of an SVG document: `{ y, fill, text }`. */
+function svgTexts(svg) {
+    return [...svg.matchAll(/<text x="(-?\d+)" y="(-?\d+)"[^>]* fill="([^"]*)"[^>]*>([^<]*)<\/text>/g)].map((m) => ({
+        y: Number(m[2]),
+        fill: m[3],
+        text: m[4],
+    }));
+}
+
+test("reticle files: read, write, read back", () => {
+    const text = readFileSync(new URL("reticle/mildot.reticle", DATA), "utf8");
+    const reticle = readReticle(text);
+    assert.equal(reticle.name, "Mil-Dot Reticle");
+    assert.deepEqual(reticle.size, { x: "12mrad", y: "12mrad" });
+    assert.deepEqual(reticle.zero, { x: "6mrad", y: "6mrad" });
+    assert.equal(reticle.elements[0].type, "circle");
+    assert.equal(reticle.elements[1].type, "line");
+    const written = writeReticle(reticle);
+    assert.match(written, /^<reticle name="Mil-Dot Reticle"/);
+    assert.ok(written.includes("\r\n"));
+    assert.deepEqual(readReticle(written), reticle);
+
+    // every sample reads and survives a write/read round trip; the C#-written files are
+    // written back byte for byte
+    for (const name of ["bdc", "chevron", "mildot", "segmented"]) {
+        const r = readReticle(readFileSync(new URL(`reticle/${name}.reticle`, DATA), "utf8"));
+        assert.deepEqual(readReticle(writeReticle(r)), r, name);
+        const cs = readFileSync(new URL(`csharp-written/reticle/${name}.reticle`, DATA), "utf8");
+        assert.equal(writeReticle(readReticle(cs)), cs, `csharp-written/${name}`);
+    }
+    const chevron = readReticle(readFileSync(new URL("reticle/chevron.reticle", DATA), "utf8"));
+    const path = chevron.elements.find((e) => e.type === "path");
+    assert.ok(path, "the chevron has a path");
+    assert.ok(path.elements.every((s) => ["moveTo", "lineTo", "arc"].includes(s.type)));
+});
+
+test("Mil-Dot reticle: 8 BDC points, above and below the center", () => {
+    const reticle = milDotReticle();
+    assert.equal(reticle.name, "Mil-Dot Reticle");
+    assert.equal(reticle.elements.length, 23);
+    assert.equal(reticle.elements.filter((e) => e.type === "circle").length, 17);
+    assert.equal(reticle.bulletDropCompensator.length, 8);
+    assert.deepEqual(
+        reticle.bulletDropCompensator.map((p) => measurementValue(p.position.y, "mrad")),
+        [-1, -2, -3, -4, 1, 2, 3, 4],
+    );
+    assert.ok(reticle.bulletDropCompensator.every((p) => p.textOffset === "1mrad" && p.textHeight === "0.3mrad"));
+    assert.deepEqual(readReticle(writeReticle(reticle)), reticle);
+});
+
+test("drawReticleSvg: Mil-Dot with near and far BDC and a target", () => {
+    // C# DEFECTS.md #1: .308 175 gr at 2600 ft/s, 3 in sight height, 300 yd zero
+    const load = { weight: "175gr", ballisticCoefficient: "0.243G7", muzzleVelocity: "2600ft/s" };
+    const longZero = { sight: { sightHeight: "3in" }, zero: { distance: "300yd" } };
+    const zero = calculateZero({ ammunition: load, rifle: longZero });
+    const shot = { ...zero, step: "5yd", maximumDistance: "1000yd" };
+    const raw = calculateTrajectory({ ammunition: load, rifle: longZero, shot });
+    const inUnits = calculateTrajectory({
+        ammunition: load,
+        rifle: longZero,
+        shot,
+        options: { outputUnits: { distance: "yd", drop: "in", windage: "in", angle: "moa" } },
+    });
+    const reticle = milDotReticle();
+    const draw = (trajectory, near, extra = {}) =>
+        drawReticleSvg(reticle, {
+            title: "Mil-Dot",
+            width: "5in",
+            height: "5in",
+            bdc: { trajectory, zero: "300yd", near, units: "yd" },
+            targets: [{ trajectory, size: "18in", distance: "500yd" }],
+            ...extra,
+        });
+
+    const far = draw(raw, false);
+    assertWellFormedXml(far);
+    assert.match(far, /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" version="1.1" width="5in" height="5in" viewBox="0 0 10000 10000"><title>Mil-Dot<\/title>/);
+    assert.equal(draw(inUnits, false), far, "the trajectory's output units do not matter");
+    assert.equal((far.match(/<circle /g) ?? []).length, 17);
+    assert.equal((far.match(/<line /g) ?? []).length, 6);
+    assert.equal((far.match(/<rect [^>]*stroke="red"/g) ?? []).length, 1, "the target, red by default");
+    // the outline: 1/500 of the 12 mrad reticle by default (20 of 10000 units), or as given
+    assert.match(far, /<rect [^>]*stroke="red" stroke-width="20"/);
+    assert.match(
+        draw(raw, false, { targets: [{ trajectory: raw, size: "18in", distance: "500yd", lineWidth: "0.12mrad" }] }),
+        /<rect [^>]*stroke="red" stroke-width="100"/,
+    );
+    assert.ok(far.lastIndexOf("<rect ") > far.lastIndexOf("<text "), "the target is drawn last");
+    // far: one label per point below the center, the deeper the farther
+    const farTexts = svgTexts(far);
+    assert.equal(farTexts.length, 4);
+    assert.ok(farTexts.every((t) => t.y > 5000 && t.fill === "black"));
+    const farDistances = farTexts.sort((a, b) => a.y - b.y).map((t) => Number(t.text));
+    assert.ok(farDistances[0] > 300 && farDistances.every((d, i) => i === 0 || d > farDistances[i - 1]), String(farDistances));
+
+    // near: the +1 mrad dot (above the center) is labelled twice, where the bullet climbs
+    // through it and where it comes back down
+    const near = draw(inUnits, true, { targets: undefined, bdc: { trajectory: inUnits, zero: "300yd", near: true, units: "yd", color: "green" } });
+    assertWellFormedXml(near);
+    const above = svgTexts(near).filter((t) => t.y < 5000);
+    assert.equal(above.length, 2, near);
+    assert.ok(above.every((t) => t.fill === "green"));
+    const [climb, fall] = above.map((t) => Number(t.text)).sort((a, b) => a - b);
+    assert.ok(climb >= 40 && climb <= 80, String(climb));
+    assert.ok(fall >= 150 && fall <= 200, String(fall));
+    // below the center: one crossing per point inside the near zero, none from the muzzle row
+    const below = svgTexts(near).filter((t) => t.y > 5000).map((t) => Number(t.text));
+    assert.equal(below.length, 4, String(below));
+    assert.ok(below.every((d) => d > 5 && d < 30), String(below));
+
+    // escaping: the title and the texts are XML-escaped
+    const escaped = drawReticleSvg(
+        { ...reticle, elements: [{ type: "text", position: { x: "0mrad", y: "0mrad" }, textHeight: "1mrad", text: "a < b & c" }] },
+        { title: "<&>", width: "100px", height: "100px", viewBoxWidth: 1200, yToXRatio: 0.5 },
+    );
+    assertWellFormedXml(escaped);
+    assert.ok(escaped.includes('viewBox="0 0 1200 600"'));
+    assert.ok(escaped.includes("<title>&lt;&amp;&gt;</title>"));
+    assert.ok(escaped.includes(">a &lt; b &amp; c</text>"));
+});
+
+test("reticle errors have codes", () => {
+    const reticle = milDotReticle();
+    const options = { width: "1in", height: "1in" };
+    const readError = thrown(() => readReticle("<rifle />"));
+    assert.equal(readError.code, "INVALID_XML");
+    assert.match(readError.message, /^invalid XML: /);
+    assert.equal(thrown(() => readReticle("not xml")).code, "INVALID_XML");
+    assert.equal(thrown(() => readReticle(5)).code, "INVALID_INPUT");
+
+    const badLine = { ...reticle, elements: [{ ...reticle.elements[1], start: { x: "1parsec", y: "0mrad" } }] };
+    const measurement = thrown(() => writeReticle(badLine));
+    assert.equal(measurement.code, "INVALID_MEASUREMENT");
+    assert.match(measurement.message, /^elements\[0\]\.start\.x: /);
+    assert.equal(thrown(() => drawReticleSvg(badLine, options)).code, "INVALID_MEASUREMENT");
+    assert.equal(thrown(() => writeReticle({ ...reticle, elements: [{ type: "triangle" }] })).code, "INVALID_INPUT");
+    assert.equal(thrown(() => writeReticle({ name: "no size", elements: [] })).code, "INVALID_INPUT");
+
+    const unit = thrown(() => drawReticleSvg(reticle, { ...options, bdc: { trajectory: [], zero: "100yd", near: false, units: "mph" } }));
+    assert.equal(unit.code, "UNKNOWN_UNIT");
+    assert.match(unit.message, /^bdc\.units: /);
+    assert.equal(thrown(() => drawReticleSvg(reticle, { ...options, viewBoxWidth: 0 })).code, "INVALID_ARGUMENT");
+    assert.equal(thrown(() => drawReticleSvg(reticle, { ...options, viewBoxWidth: 1.5 })).code, "INVALID_INPUT");
+    assert.equal(thrown(() => drawReticleSvg(reticle, { width: "1in" })).code, "INVALID_INPUT");
 });
 
 test("CommonJS require resolves to the same build", () => {

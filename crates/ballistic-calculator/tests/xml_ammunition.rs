@@ -524,7 +524,7 @@ fn errors_describe_the_problem() {
     let error = read_ammunition(&BXML.replace("bullet-weight=\"168gr\" ", "")).unwrap_err();
     assert_eq!(
         error.to_string(),
-        "invalid ammunition XML: `ammunition` has no `bullet-weight`"
+        "invalid XML: `ammunition` has no `bullet-weight`"
     );
     let error = read_ammunition("<rifle />").unwrap_err();
     assert!(error.to_string().contains("`rifle`"), "{error}");

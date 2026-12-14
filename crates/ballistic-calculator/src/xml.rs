@@ -1,6 +1,9 @@
-//! Ammunition files in the XML of the C# application (C# `Serialization/`).
+//! Ammunition and reticle files in the XML of the C# application (C# `Serialization/`).
 //!
-//! Two forms are read:
+//! Reticle files (`.reticle`, BXml `<reticle>`): [`read_reticle`], [`read_reticle_from`],
+//! [`write_reticle`]; [`read_reticle`] describes the format.
+//!
+//! For ammunition files two forms are read:
 //! - the BXml form the C# `BallisticXmlSerializer` writes (the application's `.ammox` files):
 //!   `<ammunition-library-entry name=… [source=…] [caliber=…] [ammunition-type=…]
 //!   [barrel-length=…]>` with a child `<ammunition bullet-weight=… ballistic-coefficient=…
@@ -40,6 +43,10 @@ use quick_xml::events::{BytesStart, Event};
 use crate::Error;
 use crate::data::{Ammunition, AmmunitionLibraryEntry};
 use crate::drag::{BallisticCoefficient, DragTableId};
+
+mod reticle;
+
+pub use reticle::{read_reticle, read_reticle_from, write_reticle};
 
 /// The root element of the BXml form (C# `[BXmlElement]` of `AmmunitionLibraryEntry`).
 const ENTRY_ELEMENT: &str = "ammunition-library-entry";
@@ -82,16 +89,20 @@ pub fn read_ammunition(text: &str) -> Result<AmmunitionLibraryEntry, Error> {
 
 /// Reads an ammunition file from a reader: UTF-8, with or without a byte order mark (the
 /// encoding named in an XML declaration is not looked at). See [`read_ammunition`].
-pub fn read_ammunition_from(
-    mut reader: impl std::io::Read,
-) -> Result<AmmunitionLibraryEntry, Error> {
+pub fn read_ammunition_from(reader: impl std::io::Read) -> Result<AmmunitionLibraryEntry, Error> {
+    read_ammunition(&read_text(reader)?)
+}
+
+/// The whole text of a reader: UTF-8, a byte order mark dropped.
+fn read_text(mut reader: impl std::io::Read) -> Result<String, Error> {
     let mut bytes = Vec::new();
     reader
         .read_to_end(&mut bytes)
         .map_err(|e| invalid(e.to_string()))?;
     let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
-    let text = std::str::from_utf8(bytes).map_err(|e| invalid(e.to_string()))?;
-    read_ammunition(text)
+    std::str::from_utf8(bytes)
+        .map(str::to_owned)
+        .map_err(|e| invalid(e.to_string()))
 }
 
 /// Writes an ammunition library entry in the BXml form, exactly as the C#
@@ -217,51 +228,45 @@ fn is_xml_whitespace(text: &str) -> bool {
     text.chars().all(|c| matches!(c, ' ' | '\t' | '\r' | '\n'))
 }
 
-/// Parses the whole document (it must be well-formed, with one root element) and keeps the
-/// root and its direct children.
+/// Parses the whole document (it must be well-formed, with one root element) into the tree of
+/// its elements (text content is checked, not kept).
 fn parse_document(text: &str) -> Result<Element, Error> {
     let mut reader = Reader::from_str(text);
     let mut root: Option<Element> = None;
-    let mut depth = 0usize;
-    let mut root_closed = false;
+    // the open elements, innermost last
+    let mut open: Vec<Element> = Vec::new();
+    // a closed element goes to its parent, or becomes the root
+    let close =
+        |e: Element, open: &mut Vec<Element>, root: &mut Option<Element>| match open.last_mut() {
+            Some(parent) => parent.children.push(e),
+            None => *root = Some(e),
+        };
     loop {
         let event = reader.read_event().map_err(|e| invalid(e.to_string()))?;
-        let empty = matches!(event, Event::Empty(_));
         match event {
-            Event::Start(start) | Event::Empty(start) => {
-                if root_closed {
-                    return Err(invalid("more than one root element".to_owned()));
-                }
-                let e = element(&start)?;
-                match (depth, root.as_mut()) {
-                    (0, _) => root = Some(e),
-                    (1, Some(parent)) => parent.children.push(e),
-                    _ => {}
-                }
-                if empty {
-                    root_closed |= depth == 0;
-                } else {
-                    depth += 1;
-                }
+            Event::Start(_) | Event::Empty(_) if root.is_some() => {
+                return Err(invalid("more than one root element".to_owned()));
             }
+            Event::Start(start) => open.push(element(&start)?),
+            Event::Empty(start) => close(element(&start)?, &mut open, &mut root),
             Event::End(_) => {
-                depth = depth
-                    .checked_sub(1)
+                let e = open
+                    .pop()
                     .ok_or_else(|| invalid("an unmatched end tag".to_owned()))?;
-                root_closed |= depth == 0;
+                close(e, &mut open, &mut root);
             }
             Event::Text(t) => {
-                if depth == 0 && !is_xml_whitespace(&t) {
+                if open.is_empty() && !is_xml_whitespace(&t) {
                     return Err(invalid("text outside the root element".to_owned()));
                 }
             }
             Event::CData(_) => {
-                if depth == 0 {
+                if open.is_empty() {
                     return Err(invalid("CDATA outside the root element".to_owned()));
                 }
             }
             Event::GeneralRef(r) => {
-                if depth == 0 {
+                if open.is_empty() {
                     return Err(invalid("a reference outside the root element".to_owned()));
                 }
                 quick_xml::escape::unescape(&format!("&{};", &*r))
@@ -271,7 +276,7 @@ fn parse_document(text: &str) -> Result<Element, Error> {
             Event::Eof => break,
         }
     }
-    if depth != 0 {
+    if !open.is_empty() {
         return Err(invalid("the document ends inside an element".to_owned()));
     }
     root.ok_or_else(|| invalid("no root element".to_owned()))
