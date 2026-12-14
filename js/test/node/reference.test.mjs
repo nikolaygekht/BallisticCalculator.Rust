@@ -11,7 +11,7 @@ import {
     calculateZero,
     measurementValue,
     readDrg,
-} from "ballistic-calculator";
+} from "@nikolaygekht/ballistic-calculator";
 
 const DATA = new URL("../../../tests/data/reference/", import.meta.url);
 

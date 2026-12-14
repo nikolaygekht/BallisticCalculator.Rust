@@ -31,8 +31,8 @@ import {
     type ShotInput,
     type TrajectoryPoint,
     type ZeroResult,
-} from "ballistic-calculator";
-import init, { calculateTrajectory as trajectoryOnWeb } from "ballistic-calculator/web";
+} from "@nikolaygekht/ballistic-calculator";
+import init, { calculateTrajectory as trajectoryOnWeb } from "@nikolaygekht/ballistic-calculator/web";
 
 const ammunition: AmmunitionInput = {
     weight: "168gr",

@@ -1,5 +1,5 @@
 {
-  "name": "ballistic-calculator",
+  "name": "@nikolaygekht/ballistic-calculator",
   "version": "0.1.0",
   "private": true,
   "description": "3DOF exterior ballistics compiled to WebAssembly; a port of the C# BallisticCalculator library",

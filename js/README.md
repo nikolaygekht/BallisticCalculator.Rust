@@ -1,7 +1,7 @@
-# npm package `ballistic-calculator`
+# npm package `@nikolaygekht/ballistic-calculator`
 
 The wasm facade (`crates/ballistic-calculator-wasm`) packaged for JavaScript and TypeScript.
-Private for now (`"private": true`); the package name is a placeholder.
+Private for now (`"private": true`); released as a `.tgz` on GitHub Releases first (see `CLAUDE/PLAN0.md`, phase 10).
 
 ## Layout of the package
 
@@ -14,8 +14,8 @@ Private for now (`"private": true`); the package name is a placeholder.
 | `dist/web` | `wasm-pack --target web` (ESM, `init()` fetches the `.wasm` by URL) | plain browsers, `<script type="module">` | `"./web"` |
 
 ```js
-import { calculateTrajectory } from "ballistic-calculator";          // Node, bundlers: ready on import
-import init, { calculateTrajectory } from "ballistic-calculator/web"; // plain browser: await init() first
+import { calculateTrajectory } from "@nikolaygekht/ballistic-calculator";          // Node, bundlers: ready on import
+import init, { calculateTrajectory } from "@nikolaygekht/ballistic-calculator/web"; // plain browser: await init() first
 ```
 
 No bundler configuration is needed: Vite and webpack 5 understand

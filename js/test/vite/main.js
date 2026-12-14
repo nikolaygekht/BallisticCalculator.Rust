@@ -1,6 +1,6 @@
 // Imported by package name: Vite resolves the "default" condition of the package "exports",
 // i.e. dist/esm. No init() call — that entry initializes itself (top-level await).
-import { calculateTrajectory, calculateZero, convertMeasurement, measurementValue, version } from "ballistic-calculator";
+import { calculateTrajectory, calculateZero, convertMeasurement, measurementValue, version } from "@nikolaygekht/ballistic-calculator";
 
 const failures = [];
 const check = (name, actual, expected) => {

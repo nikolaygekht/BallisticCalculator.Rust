@@ -7,7 +7,7 @@
     "preview": "vite preview --port 8766 --strictPort"
   },
   "dependencies": {
-    "ballistic-calculator": "file:../.."
+    "@nikolaygekht/ballistic-calculator": "file:../.."
   },
   "devDependencies": {
     "vite": "^7"

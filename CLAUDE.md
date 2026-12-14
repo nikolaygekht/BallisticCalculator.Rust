@@ -8,7 +8,8 @@ and published as one npm package usable from bundlers, plain browsers and Node, 
 types.
 
 Units come from `../measurements` (crate `gehtsoft-measurements`, path dependency for now).
-License: LGPL-2.1-or-later. Repo is private for now.
+License: LGPL-2.1-or-later. Repo is private until the port is done (then public; GitHub Releases
+first, npm name `@nikolaygekht/ballistic-calculator` — `CLAUDE/PLAN0.md` phase 10).
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
 Status: **phases 0, 0b, 1, 2, 3, 4 and 5 done** (workspace skeleton, C# probe tool, `TimeSpan`
@@ -17,7 +18,7 @@ types; drag tables, ballistic coefficient, atmosphere; the trajectory calculatio
 the tools; the full JS/TS facade with the reference tables run through the npm package; files:
 JSON, ammunition XML (legacy + BXml read, BXml write, byte-compatible with C#), `.drg` write,
 the caliber / ammunition type dictionaries — 243 Rust tests (engine 209 + 11 doctests, facade
-23), 28 Node tests pass). Next: phase 6 (reticles), if wanted — see `CLAUDE/PLAN0.md`.
+23), 28 Node tests pass). Next: phase 6 (reticles), if wanted; phase 7 (C API), phase 8 (samples in Rust / JS / C), phase 9 (docgen documentation), phase 10 (publish) — see `CLAUDE/PLAN0.md`.
 
 ## Layout
 

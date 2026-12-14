@@ -21,7 +21,7 @@ import {
     version,
     writeAmmunition,
     writeDrg,
-} from "ballistic-calculator";
+} from "@nikolaygekht/ballistic-calculator";
 
 const DATA = new URL("../../../tests/data/", import.meta.url);
 
@@ -240,7 +240,7 @@ test("measurement helpers", () => {
 
 test("CommonJS require resolves to the same build", () => {
     const require = createRequire(import.meta.url);
-    const cjs = require("ballistic-calculator");
+    const cjs = require("@nikolaygekht/ballistic-calculator");
     assert.equal(cjs.convertMeasurement("1mi", "ft"), "5280ft");
     const zero = cjs.calculateZero({ ammunition, rifle });
     assert.deepEqual(zero, calculateZero({ ammunition, rifle }));
