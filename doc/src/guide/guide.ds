@@ -34,8 +34,8 @@
     # Getting the library
 
     * **Rust**: add the crates from their git repositories; see [link=rust.install]Adding the crate[/link].
-    * **JavaScript**: install the npm package from its `.tgz`; see [link=js.install]Installing and loading[/link].
-    * **C**: build the library with Cargo and link with it; see [link=c.build]Building and linking[/link].
+    * **JavaScript**: install the npm package from the `.tgz` of the GitHub release, or load the browser build from this site; see [link=js.install]Installing and loading[/link].
+    * **C**: take the built library from the GitHub release (Linux x86-64) or build it with Cargo, and link with it; see [link=c.build]Building and linking[/link].
 
     # A first trajectory
 
@@ -235,10 +235,12 @@
     make -C examples/c &amp;&amp; examples/c/build/trajectory
     ```
 
-    The browser page must be opened from a web server, not as a file: browsers do not load
-    JavaScript modules and WebAssembly from a `file://` page. In `examples/js` run
-    `npm run serve` and open `http://127.0.0.1:8765/browser/`; `examples/js/browser/README.md`
-    explains it.
+    The browser page loads the released browser build of the package from this site, so it opens
+    from any web server and also as a file. It runs here as well:
+    [eurl=https://nikolaygekht.github.io/BallisticCalculator.Rust/demo/]the calculator page[/eurl].
+    With the local package (`index.html?local`) it must come from a web server: in
+    `examples/js` run `npm run serve` and open `http://127.0.0.1:8765/browser/?local`;
+    `examples/js/browser/README.md` explains it.
 
     `examples/check.sh` builds and runs all of them and checks that the three languages print the
     same text and write the same files.

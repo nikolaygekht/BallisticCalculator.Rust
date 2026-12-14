@@ -6,20 +6,26 @@
   <title>ballistic-calculator in the browser</title>
   <!--
     The plain-browser build of the package (no bundler): an import map gives the bare
-    specifier a URL. Here it is the package installed into ../node_modules; on a web site it is
-    wherever you put the dist/web folder (or a CDN). With a bundler (Vite, webpack) import
-    "@nikolaygekht/ballistic-calculator" instead: it initializes itself.
+    specifier a URL. By default it is the released build on GitHub Pages (CORS-enabled, so this
+    page works from any server, and also opened as a file); with ?local in the address it is the
+    package installed into ../node_modules (to try a local build: in examples/js `npm install`,
+    `npm run serve`, then open http://127.0.0.1:8765/browser/?local). On your own site it is
+    wherever you put the dist/web folder. With a bundler (Vite, webpack) import
+    "@nikolaygekht/ballistic-calculator" instead: it initializes itself. See README.md next to
+    this file.
 
-    Run (browsers do not load modules and WebAssembly from file:// pages): in examples/js
-    `npm install`, then `npm run serve`, and open http://127.0.0.1:8765/browser/
-    (see README.md next to this file)
+    A classic script writes the import map: it must exist before the module script below.
   -->
-  <script type="importmap">
-    {
-      "imports": {
-        "@nikolaygekht/ballistic-calculator/web": "../node_modules/@nikolaygekht/ballistic-calculator/dist/web/ballistic_calculator.js"
-      }
-    }
+  <script>
+    const RELEASED = "https://nikolaygekht.github.io/BallisticCalculator.Rust/web/0.1.0/ballistic_calculator.js";
+    const LOCAL = "../node_modules/@nikolaygekht/ballistic-calculator/dist/web/ballistic_calculator.js";
+    const useLocal = new URLSearchParams(location.search).has("local");
+    const importMap = document.createElement("script");
+    importMap.type = "importmap";
+    importMap.textContent = JSON.stringify({
+      imports: { "@nikolaygekht/ballistic-calculator/web": useLocal ? LOCAL : RELEASED },
+    });
+    document.currentScript.after(importMap);
   </script>
   <style>
     :root { font-family: system-ui, sans-serif; line-height: 1.4; color-scheme: light; }
@@ -53,13 +59,14 @@
 <body>
   <h1>ballistic-calculator in the browser</h1>
   <p id="file-warning" class="warning" hidden>
-    This page must be opened over HTTP: browsers do not load JavaScript modules and WebAssembly
-    from a <code>file://</code> page. In <code>examples/js</code> run <code>npm install</code>, then
-    <code>npm run serve</code>, and open <a href="http://127.0.0.1:8765/browser/">http://127.0.0.1:8765/browser/</a>.
+    The local package (<code>?local</code>) needs the page opened over HTTP: browsers do not load
+    files of the disk into a <code>file://</code> page. In <code>examples/js</code> run
+    <code>npm install</code>, then <code>npm run serve</code>, and open
+    <a href="http://127.0.0.1:8765/browser/?local">http://127.0.0.1:8765/browser/?local</a>.
   </p>
   <script>
     // a classic script: it runs even where the module script below cannot load
-    if (location.protocol === "file:") document.getElementById("file-warning").hidden = false;
+    if (location.protocol === "file:" && useLocal) document.getElementById("file-warning").hidden = false;
   </script>
   <p class="hint">The engine runs as WebAssembly in this page. Every measurement is text with a unit:
     <code>2600ft/s</code> or <code>792m/s</code>, <code>100yd</code> or <code>91.44m</code>.
@@ -158,7 +165,7 @@
       readAmmunition, version,
     } from "@nikolaygekht/ballistic-calculator/web";
 
-    // the plain-browser build fetches its .wasm here (next to the .js file)
+    // the plain-browser build fetches its .wasm here (next to its .js file)
     await init();
     document.getElementById("version").textContent = version();
 

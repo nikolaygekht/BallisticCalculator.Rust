@@ -1,7 +1,15 @@
 # npm package `@nikolaygekht/ballistic-calculator`
 
 The wasm facade (`crates/ballistic-calculator-wasm`) packaged for JavaScript and TypeScript.
-Private for now (`"private": true`); released as a `.tgz` on GitHub Releases first (see `CLAUDE/PLAN0.md`, phase 10).
+Released as a `.tgz` attached to the GitHub releases of the repository (not on npmjs.com yet):
+
+```sh
+npm install https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/download/v0.1.0/nikolaygekht-ballistic-calculator-0.1.0.tgz
+```
+
+The browser build of each release is also served by the documentation site, for pages without
+npm: `https://nikolaygekht.github.io/BallisticCalculator.Rust/web/<version>/ballistic_calculator.js`.
+Documentation: <https://nikolaygekht.github.io/BallisticCalculator.Rust/>.
 
 ## Layout of the package
 

@@ -77,10 +77,12 @@ node node/typescript.ts &amp;&amp; npx tsc -p .
 
 # C
 cargo build -p ballistic-calculator-ffi --release
-make -C examples/c &amp;&amp; examples/c/build/trajectory</code></pre><p>The browser page must be opened from a web server, not as a file: browsers do not load
-JavaScript modules and WebAssembly from a <code class="ctag">file://</code> page. In <code class="ctag">examples/js</code> run
-<code class="ctag">npm run serve</code> and open <code class="ctag">http://127.0.0.1:8765/browser/</code>; <code class="ctag">examples/js/browser/README.md</code>
-explains it.</p>
+make -C examples/c &amp;&amp; examples/c/build/trajectory</code></pre><p>The browser page loads the released browser build of the package from this site, so it opens
+from any web server and also as a file. It runs here as well:
+<a href="https://nikolaygekht.github.io/BallisticCalculator.Rust/demo/" target="_blank">the calculator page</a>.
+With the local package (<code class="ctag">index.html?local</code>) it must come from a web server: in
+<code class="ctag">examples/js</code> run <code class="ctag">npm run serve</code> and open <code class="ctag">http://127.0.0.1:8765/browser/?local</code>;
+<code class="ctag">examples/js/browser/README.md</code> explains it.</p>
 <p><code class="ctag">examples/check.sh</code> builds and runs all of them and checks that the three languages print the
 same text and write the same files.</p><p>
   <center><a href="guide.html">back</a></center>

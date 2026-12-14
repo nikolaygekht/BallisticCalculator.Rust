@@ -25,6 +25,9 @@ for target in web nodejs; do
     rm -f "$OUT/$dir/.gitignore"
 done
 
+# npm packs the LICENSE of the package folder only: a copy of the repository's (git-ignored)
+cp LICENSE js/LICENSE
+
 # the package is "type": "module"; the nodejs build is CommonJS
 echo '{ "type": "commonjs" }' > "$OUT/node/package.json"
 

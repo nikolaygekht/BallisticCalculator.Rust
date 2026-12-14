@@ -44,17 +44,20 @@ node node/trajectory.mjs                                  # and the other .mjs s
 node node/typescript.ts && npx tsc -p .                   # run, then type-check
 ```
 
-The browser page must come over HTTP — browsers do not load JavaScript modules and
-WebAssembly from a `file://` page (opened that way it only shows how to start it):
+The browser page loads the released browser build of the package from GitHub Pages, so it
+opens from any web server and also as a file; it is online too:
+<https://nikolaygekht.github.io/BallisticCalculator.Rust/demo/>. To run it with the local
+package (`?local`), it must come over HTTP:
 
 ```sh
-cd examples/js && npm install && npm run serve           # then open http://127.0.0.1:8765/browser/
+cd examples/js && npm install && npm run serve           # then open http://127.0.0.1:8765/browser/?local
 ```
 
 `serve.mjs` is a static server without dependencies (the loopback interface only); any other
-works too (`python3 -m http.server 8765` in `examples/js`). Why a `file://` page cannot work, and what to try on the page:
-[js/browser/README.md](js/browser/README.md). The page loads the plain-browser build (`/web`) through an import
-map; with a bundler import `@nikolaygekht/ballistic-calculator` instead.
+works too (`python3 -m http.server 8765` in `examples/js`). Where the package comes from, why
+a `file://` page cannot load the local one, and what to try on the page:
+[js/browser/README.md](js/browser/README.md). The page loads the plain-browser build (`/web`)
+through an import map; with a bundler import `@nikolaygekht/ballistic-calculator` instead.
 
 **C** (gcc; the samples use [cJSON](c/third_party/cjson/README.md) for the JSON):
 

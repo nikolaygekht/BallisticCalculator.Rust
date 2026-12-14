@@ -6,6 +6,7 @@ obj/
 *.swp
 # npm package build output (js/build.sh) and the Vite smoke test's build
 js/dist/
+js/LICENSE
 js/test/vite/dist/
 # the C samples' default build folder (make -C examples/c)
 examples/c/build/

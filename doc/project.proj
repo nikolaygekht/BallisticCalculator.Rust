@@ -45,14 +45,19 @@
   <ContentFromPackage Package="Gehtsoft.Build.DocGen" Source="Content/template/html/pageImages"  Version="$(DocGenVersion)" Destination="$(DocTargetDir)/pageImages" />
  </Target>
 
- <!-- Replaces ../docs with the built site; .nojekyll: GitHub Pages serves the files as they are -->
+ <!-- Replaces ../docs with the built site, except ../docs/web/ (the released browser builds of
+      the npm package, one folder per version, put there by tools/release.sh: they cannot be
+      rebuilt here; emptied folders stay, git does not keep them). Adds the calculator page of examples/js/browser as ../docs/demo/.
+      .nojekyll: GitHub Pages serves the files as they are -->
  <Target Name="PublishDoc">
   <ItemGroup>
    <BuiltFile Include="$(DocTargetDir)/**/*.*" />
+   <OldPagesFile Include="$(PagesDir)/**/*" Exclude="$(PagesDir)/web/**/*" />
   </ItemGroup>
-  <RemoveDir Directories="@(CurrentPagesDir)" />
+  <Delete Files="@(OldPagesFile)" />
   <MakeDir Directories="$(PagesDir)" />
   <Copy SourceFiles="@(BuiltFile)" DestinationFolder="$(PagesDir)/%(RecursiveDir)" />
+  <Copy SourceFiles="$(MSBuildProjectDirectory)/../examples/js/browser/index.html" DestinationFolder="$(PagesDir)/demo" />
   <WriteLinesToFile File="$(PagesDir)/.nojekyll" Lines="" Overwrite="true" />
  </Target>
 </Project>

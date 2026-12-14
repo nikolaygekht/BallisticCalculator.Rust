@@ -1,10 +1,12 @@
 {
   "name": "@nikolaygekht/ballistic-calculator",
   "version": "0.1.0",
-  "private": true,
   "description": "3DOF exterior ballistics compiled to WebAssembly; a port of the C# BallisticCalculator library",
   "license": "LGPL-2.1-or-later",
   "repository": "github:nikolaygekht/BallisticCalculator.Rust",
+  "homepage": "https://nikolaygekht.github.io/BallisticCalculator.Rust/",
+  "bugs": "https://github.com/nikolaygekht/BallisticCalculator.Rust/issues",
+  "keywords": ["ballistics", "ballistic-calculator", "exterior-ballistics", "trajectory", "wasm", "webassembly"],
   "type": "module",
   "files": [
     "dist/"

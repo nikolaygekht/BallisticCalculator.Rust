@@ -24,10 +24,15 @@
 <p>How to install the package and load it in Node, with a bundler and in a plain browser.</p>
 <h2>Details</h2><p></p>
 <h2>Installing</h2>
-<p>The package is released as a <code class="ctag">.tgz</code> file attached to the GitHub release of the repository
-(it is not on npmjs.com yet). Download it and install the file:</p><pre class="example" id="example27"><code class="bash">npm install ./nikolaygekht-ballistic-calculator-0.1.0.tgz</code></pre><p>To build it from the sources instead: <code class="ctag">bash js/build.sh</code> in the repository (Rust,
+<p>The package is released as a <code class="ctag">.tgz</code> file attached to the
+<a href="https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/tag/v0.1.0" target="_blank">GitHub release</a>
+of the repository (it is not on npmjs.com yet). npm installs it from its address, or from
+the downloaded file:</p><pre class="example" id="example27"><code class="bash">npm install https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/download/v0.1.0/nikolaygekht-ballistic-calculator-0.1.0.tgz
+npm install ./nikolaygekht-ballistic-calculator-0.1.0.tgz</code></pre><p>The release also has the browser build alone, <code class="ctag">ballistic-calculator-web-0.1.0.tar.gz</code> (the
+files of <code class="ctag">dist/web</code>), for a site that does not use npm.</p>
+<p>To build it from the sources instead: <code class="ctag">bash js/build.sh</code> in the repository (Rust,
 <code class="ctag">wasm-pack</code> and the <code class="ctag">wasm32-unknown-unknown</code> target are needed) fills <code class="ctag">js/dist/</code>, and
-<code class="ctag">npm pack</code> in <code class="ctag">js/</code> makes the <code class="ctag">.tgz</code>.</p>
+<code class="ctag">npm pack</code> in <code class="ctag">js/</code> makes the <code class="ctag">.tgz</code> (<code class="ctag">tools/release.sh</code> builds all the release files).</p>
 <p></p>
 <h2>The three builds</h2>
 <p>The package contains three builds of the same API; the <code class="ctag">exports</code> of its <code class="ctag">package.json</code>
@@ -73,21 +78,30 @@ tells the browser where the package is:</p><div id="open28" style="display:none"
   await init();
   console.log(version());
 &lt;/script&gt;</code></pre>
-</div><p>Such a page must be loaded from a web server (<code class="ctag">http://</code> or <code class="ctag">https://</code>): browsers load
-neither JavaScript modules nor WebAssembly from a page opened as a file (<code class="ctag">file://</code>). The
-browser sample of the repository explains it and comes with a small server; see
-<a href="guide.samples.html">Samples</a>.</p>
+</div><p>When the package is on your own server, such a page must be loaded from a web server too
+(<code class="ctag">http://</code> or <code class="ctag">https://</code>): a page opened as a file (<code class="ctag">file://</code>) may load neither JavaScript
+modules nor WebAssembly from the disk.</p>
+<p><b>Without installing anything.</b> This documentation site serves the browser build of every
+release, with <code class="ctag">Access-Control-Allow-Origin: *</code>, at
+<code class="ctag">https://nikolaygekht.github.io/BallisticCalculator.Rust/web/&lt;version&gt;/</code>. A page can point
+its import map there; it then works from any server and even opened as a file:</p><pre class="example" id="example29"><code class="html">&lt;script type=&quot;importmap&quot;&gt;
+  { &quot;imports&quot;: { &quot;@nikolaygekht/ballistic-calculator/web&quot;:
+      &quot;https://nikolaygekht.github.io/BallisticCalculator.Rust/web/0.1.0/ballistic_calculator.js&quot; } }
+&lt;/script&gt;</code></pre><p>The browser sample of the repository does so; it runs on this site as
+<a href="https://nikolaygekht.github.io/BallisticCalculator.Rust/demo/" target="_blank">the calculator page</a>.
+See <a href="guide.samples.html">Samples</a>. The files attached to the GitHub release cannot be
+loaded this way: GitHub serves them as downloads, which browsers do not run as modules.</p>
 <p></p>
 <h2>TypeScript</h2>
 <p>The package declares every function and object (<a href="js.types.html">Types</a>). Measurements
 are typed by template-literal types generated from the unit tables (<code class="ctag">DistanceString</code> is a
 number followed by a <code class="ctag">DistanceUnitName</code>), so a misspelled unit, a unit of the
-wrong kind or an unknown drag table is a compile error:</p><div id="open29" style="display:none">
-  <p>Types catch wrong units&nbsp;<a href="javascript: showdiv('close29'); hidediv('open29');" onclick="javascript: showdiv('close29'); hidediv('open29');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+wrong kind or an unknown drag table is a compile error:</p><div id="open30" style="display:none">
+  <p>Types catch wrong units&nbsp;<a href="javascript: showdiv('close30'); hidediv('open30');" onclick="javascript: showdiv('close30'); hidediv('open30');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
 </div>
-<div id="close29" style="display:inline">
-  <p>Types catch wrong units&nbsp;<a href="javascript: showdiv('open29'); hidediv('close29');" onclick="javascript: showdiv('open29'); hidediv('close29');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
-  <pre class="example" id="example29"><code class="typescript">import type { AmmunitionInput, DistanceString } from &quot;@nikolaygekht/ballistic-calculator&quot;;
+<div id="close30" style="display:inline">
+  <p>Types catch wrong units&nbsp;<a href="javascript: showdiv('open30'); hidediv('close30');" onclick="javascript: showdiv('open30'); hidediv('close30');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example30"><code class="typescript">import type { AmmunitionInput, DistanceString } from &quot;@nikolaygekht/ballistic-calculator&quot;;
  
 const ammunition: AmmunitionInput = {
     weight: &quot;175gr&quot;, ballisticCoefficient: &quot;0.243G7&quot;, muzzleVelocity: &quot;2600ft/s&quot;,
@@ -100,12 +114,12 @@ at run time and throw an <code class="ctag">Error</code> with a <code class="cta
 <h2>Errors</h2>
 <p>Every function throws a JavaScript <code class="ctag">Error</code> whose <code class="ctag">code</code> property says what is wrong
 (<code class="ctag">INVALID_MEASUREMENT</code>, <code class="ctag">CUSTOM_DRAG_TABLE_REQUIRED</code>, ...) and whose message names the
-property, for example <code class="ctag">rifle.zero.distance: ...</code>. See <a href="guide.errors.html">Errors</a>.</p><div id="open30" style="display:none">
-  <p>Handling an error&nbsp;<a href="javascript: showdiv('close30'); hidediv('open30');" onclick="javascript: showdiv('close30'); hidediv('open30');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+property, for example <code class="ctag">rifle.zero.distance: ...</code>. See <a href="guide.errors.html">Errors</a>.</p><div id="open31" style="display:none">
+  <p>Handling an error&nbsp;<a href="javascript: showdiv('close31'); hidediv('open31');" onclick="javascript: showdiv('close31'); hidediv('open31');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
 </div>
-<div id="close30" style="display:inline">
-  <p>Handling an error&nbsp;<a href="javascript: showdiv('open30'); hidediv('close30');" onclick="javascript: showdiv('open30'); hidediv('close30');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
-  <pre class="example" id="example30"><code class="javascript">try {
+<div id="close31" style="display:inline">
+  <p>Handling an error&nbsp;<a href="javascript: showdiv('open31'); hidediv('close31');" onclick="javascript: showdiv('open31'); hidediv('close31');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example31"><code class="javascript">try {
     calculateZero({ ammunition: { ...ammunition, weight: &quot;175 grains&quot; }, rifle });
 } catch (e) {
     console.log(e.code, e.message);  // INVALID_MEASUREMENT ammunition.weight: ...

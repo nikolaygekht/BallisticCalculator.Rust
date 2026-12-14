@@ -609,6 +609,22 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    `docs/` (`doc/publish.bat`) after any API change. Enable Pages (Settings → Pages → `main`,
    `/docs`) once the repository is public (a private personal repository needs a paid plan for
    Pages, and a Pages site is public anyway).
+   **The calculator release 0.1.0 (2026-12-14)**: `tools/release.sh` (WSL) builds the release
+   files into `~/.cache/bsc-rust/release/<v>/` — the npm `.tgz` (`npm pack` of `js/`, with a
+   copy of `LICENSE`), `ballistic-calculator-web-<v>.tar.gz` (`dist/web` alone),
+   `ballistic-calculator-c-<v>-x86_64-linux-gnu.tar.gz` (header, `.so`, `.a`, LICENSE, README;
+   the `.so` needs glibc 2.34), `SHA256SUMS` — and copies the browser build into
+   `docs/web/<v>/`. Browsers cannot import release assets (GitHub serves them as
+   `application/octet-stream`, `nosniff`, attachment, no CORS — checked), so the browser build
+   is served by **GitHub Pages** (`Access-Control-Allow-Origin: *`, user's choice 2026-12-14);
+   `doc/project.proj` `PublishDoc` keeps `docs/web/` and copies the browser sample to
+   `docs/demo/`. The browser sample loads the released build by default (a classic script
+   writes the import map; `?local` = `../node_modules`), so it also works opened as a file.
+   No `.crate` assets: the crates depend on git sources (Rust users: git + tag). License kept
+   as is (LGPL-2.1-or-later, user 2026-12-14). `"private"` dropped from `js/package.json`.
+   Next release: bump the workspace version and `js/package.json` together, the version in
+   the URL of `examples/js/browser/index.html` and the docs (`js.install`, `c.build`,
+   README), run `tools/release.sh`, `doc/publish.bat`, commit, tag, attach the files.
    Also (from phase 8): the Rust examples read `../../examples/data` (outside the crate: fine for
    git dependencies, not for a crates.io package — move or embed the data then); the vendored
    cJSON (`examples/c/third_party/cjson`, MIT) keeps its `LICENSE` and needs a mention in the

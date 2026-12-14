@@ -82,6 +82,9 @@ question there: the near-BDC muzzle-row label). Next: phase 10 (publish) — see
   (+ `common/mod.rs`).
 - `js/` — npm package: `build.sh` (WSL) → `dist/{node,esm,web}`, `package.json` exports, smoke
   tests, the reference tables under wasm (`test/node/reference.test.mjs`); see its README.
+- `tools/release.sh` — builds the GitHub release files (npm `.tgz`, browser build, C library
+  archive, `SHA256SUMS`) and copies the browser build into `docs/web/<version>/` (served by
+  Pages; `PublishDoc` keeps it). `docs/demo/` = the browser sample, copied by `PublishDoc`.
 - `tools/golden/` — C# probes of .NET behaviour, dumps into `tests/data/golden/`; see its
   README.
 - `tests/data/golden/` — committed probe dumps (doubles as hex bits).

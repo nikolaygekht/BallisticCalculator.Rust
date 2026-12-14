@@ -84,6 +84,24 @@ bc_free_string(output);
 
 Complete programs for every part of the API, in all three languages: [`examples/`](examples/README.md).
 
+Try it in the browser, nothing to install: **[the calculator page](https://nikolaygekht.github.io/BallisticCalculator.Rust/demo/)**
+(the browser sample, running the released WebAssembly build).
+
+## Getting it
+
+Version 0.1.0 is a [GitHub release](https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/tag/v0.1.0)
+(nothing is on crates.io or npmjs.com yet):
+
+- **Rust**: a git dependency on the tag,
+  `ballistic-calculator = { git = "https://github.com/nikolaygekht/BallisticCalculator.Rust", tag = "v0.1.0" }`.
+- **JavaScript**: the npm package attached to the release,
+  `npm install https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/download/v0.1.0/nikolaygekht-ballistic-calculator-0.1.0.tgz`.
+  A plain browser page can also load the browser build straight from the documentation site,
+  `https://nikolaygekht.github.io/BallisticCalculator.Rust/web/0.1.0/ballistic_calculator.js`
+  (served with CORS; see [Installing and loading](https://nikolaygekht.github.io/BallisticCalculator.Rust/js.install.html)).
+- **C**: the library built for Linux x86-64 (header, `.so`, `.a`) attached to the release,
+  `ballistic-calculator-c-0.1.0-x86_64-linux-gnu.tar.gz`; or build it from the sources (below).
+
 ## Documentation
 
 The documentation site — a guide, the API references of all three languages, and *How We Calculate*,

@@ -8,6 +8,7 @@ edition = "2024"
 rust-version = "1.100"
 license = "LGPL-2.1-or-later"
 repository = "https://github.com/nikolaygekht/BallisticCalculator.Rust"
+homepage = "https://nikolaygekht.github.io/BallisticCalculator.Rust/"
 publish = false
 
 [workspace.dependencies]

@@ -50,12 +50,12 @@ calculator options.</p></td>
 <a href="js.functions.calculateTrajectory.html"><code>calculateTrajectory</code></a>.</p><h2>Details</h2><p>The impact lands on the aim point (offset by the zero offsets of <code class="ctag">rifle.zero</code>) with
 spin drift, Coriolis, the wind and the aerodynamic jump all included. A trajectory is
 not zeroed by itself: pass this result in its shot. See
-<a href="guide.zeroing.html">Zeroing and the shot</a>.</p><div id="open31" style="display:none">
-  <p>Zero, then calculate&nbsp;<a href="javascript: showdiv('close31'); hidediv('open31');" onclick="javascript: showdiv('close31'); hidediv('open31');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+<a href="guide.zeroing.html">Zeroing and the shot</a>.</p><div id="open32" style="display:none">
+  <p>Zero, then calculate&nbsp;<a href="javascript: showdiv('close32'); hidediv('open32');" onclick="javascript: showdiv('close32'); hidediv('open32');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
 </div>
-<div id="close31" style="display:inline">
-  <p>Zero, then calculate&nbsp;<a href="javascript: showdiv('open31'); hidediv('close31');" onclick="javascript: showdiv('open31'); hidediv('close31');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
-  <pre class="example" id="example31"><code class="javascript">const zero = calculateZero({ ammunition, rifle, atmosphere });
+<div id="close32" style="display:inline">
+  <p>Zero, then calculate&nbsp;<a href="javascript: showdiv('open32'); hidediv('close32');" onclick="javascript: showdiv('open32'); hidediv('close32');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example32"><code class="javascript">const zero = calculateZero({ ammunition, rifle, atmosphere });
 const trajectory = calculateTrajectory({
     ammunition, rifle, atmosphere,
     shot: { ...zero, step: &quot;100yd&quot;, maximumDistance: &quot;1000yd&quot; },

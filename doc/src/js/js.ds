@@ -51,16 +51,22 @@
 
     ## Installing
 
-    The package is released as a `.tgz` file attached to the GitHub release of the repository
-    (it is not on npmjs.com yet). Download it and install the file:
+    The package is released as a `.tgz` file attached to the
+    [eurl=https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/tag/v0.1.0]GitHub release[/eurl]
+    of the repository (it is not on npmjs.com yet). npm installs it from its address, or from
+    the downloaded file:
 
     ```bash
+    npm install https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/download/v0.1.0/nikolaygekht-ballistic-calculator-0.1.0.tgz
     npm install ./nikolaygekht-ballistic-calculator-0.1.0.tgz
     ```
 
+    The release also has the browser build alone, `ballistic-calculator-web-0.1.0.tar.gz` (the
+    files of `dist/web`), for a site that does not use npm.
+
     To build it from the sources instead: `bash js/build.sh` in the repository (Rust,
     `wasm-pack` and the `wasm32-unknown-unknown` target are needed) fills `js/dist/`, and
-    `npm pack` in `js/` makes the `.tgz`.
+    `npm pack` in `js/` makes the `.tgz` (`tools/release.sh` builds all the release files).
 
     ## The three builds
 
@@ -98,10 +104,26 @@
         !</script>
     @end
 
-    Such a page must be loaded from a web server (`http://` or `https://`): browsers load
-    neither JavaScript modules nor WebAssembly from a page opened as a file (`file://`). The
-    browser sample of the repository explains it and comes with a small server; see
-    [link=guide.samples]Samples[/link].
+    When the package is on your own server, such a page must be loaded from a web server too
+    (`http://` or `https://`): a page opened as a file (`file://`) may load neither JavaScript
+    modules nor WebAssembly from the disk.
+
+    **Without installing anything.** This documentation site serves the browser build of every
+    release, with `Access-Control-Allow-Origin: *`, at
+    `https://nikolaygekht.github.io/BallisticCalculator.Rust/web/<version>/`. A page can point
+    its import map there; it then works from any server and even opened as a file:
+
+    ```html
+    <script type="importmap">
+      { "imports": { "@nikolaygekht/ballistic-calculator/web":
+          "https://nikolaygekht.github.io/BallisticCalculator.Rust/web/0.1.0/ballistic_calculator.js" } }
+    </script>
+    ```
+
+    The browser sample of the repository does so; it runs on this site as
+    [eurl=https://nikolaygekht.github.io/BallisticCalculator.Rust/demo/]the calculator page[/eurl].
+    See [link=guide.samples]Samples[/link]. The files attached to the GitHub release cannot be
+    loaded this way: GitHub serves them as downloads, which browsers do not run as modules.
 
     ## TypeScript
 

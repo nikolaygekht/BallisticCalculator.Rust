@@ -22,17 +22,26 @@
 </script><h1>Building and linking</h1>
 <h2>Brief</h2>
 <p>How to build the C library and link a program with it.</p>
-<h2>Details</h2><p>The library is built from the repository with Cargo (Rust 1.100 or newer):</p><pre class="example" id="example32"><code class="bash">cargo build -p ballistic-calculator-ffi --release
+<h2>Details</h2><p></p>
+<h1>The released library</h1>
+<p>The <a href="https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/tag/v0.1.0" target="_blank">GitHub release</a>
+has the library built for Linux x86-64 (glibc 2.34 or newer):
+<code class="ctag">ballistic-calculator-c-0.1.0-x86_64-linux-gnu.tar.gz</code> with <code class="ctag">include/ballistic_calculator.h</code>,
+<code class="ctag">lib/libballistic_calculator_ffi.so</code>, <code class="ctag">lib/libballistic_calculator_ffi.a</code> and a short
+README. Unpacked, link with <code class="ctag">-I include -L lib</code> instead of the paths below.</p>
+<p></p>
+<h1>Building it</h1>
+<p>The library is built from the repository with Cargo (Rust 1.100 or newer):</p><pre class="example" id="example33"><code class="bash">cargo build -p ballistic-calculator-ffi --release
 # target/release/libballistic_calculator_ffi.so  (shared)
 # target/release/libballistic_calculator_ffi.a   (static)</code></pre><p>Build it with <code class="ctag">-p ballistic-calculator-ffi</code>, not as part of the whole workspace: a workspace
 build also turns on the JavaScript side of the facade crate it is built on, and the library
 would then carry an unused WebAssembly runtime and export its symbols.</p>
 <p>The header is <code class="ctag">crates/ballistic-calculator-ffi/include/ballistic_calculator.h</code>. It is
 plain C (C99 or newer) and compiles as C++ as well (<code class="ctag">extern &quot;C&quot;</code>).</p>
-<p>Linking with the shared library (the program finds the library through its <code class="ctag">rpath</code>):</p><pre class="example" id="example33"><code class="bash">gcc app.c -I crates/ballistic-calculator-ffi/include \
+<p>Linking with the shared library (the program finds the library through its <code class="ctag">rpath</code>):</p><pre class="example" id="example34"><code class="bash">gcc app.c -I crates/ballistic-calculator-ffi/include \
     -L target/release -lballistic_calculator_ffi -Wl,-rpath,target/release -lm</code></pre><p>Linking with the static library (the system libraries are those that
 <code class="ctag">cargo rustc -p ballistic-calculator-ffi --release --lib --crate-type staticlib -- --print native-static-libs</code>
-lists for the target):</p><pre class="example" id="example34"><code class="bash">gcc app.c -I crates/ballistic-calculator-ffi/include \
+lists for the target):</p><pre class="example" id="example35"><code class="bash">gcc app.c -I crates/ballistic-calculator-ffi/include \
     target/release/libballistic_calculator_ffi.a -lgcc_s -lutil -lrt -lpthread -lm -ldl -lc</code></pre><p>The library exports only the 25 <code class="ctag">bc_</code> functions.</p>
 <p>The C API exchanges JSON text, so a program needs some JSON library to build its inputs and
 read the results. The samples use <a href="https://github.com/DaveGamble/cJSON" target="_blank">cJSON</a>

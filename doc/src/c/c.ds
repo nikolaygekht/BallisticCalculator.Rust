@@ -33,6 +33,16 @@
     @ingroup=c
     @brief=How to build the C library and link a program with it.
 
+    # The released library
+
+    The [eurl=https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/tag/v0.1.0]GitHub release[/eurl]
+    has the library built for Linux x86-64 (glibc 2.34 or newer):
+    `ballistic-calculator-c-0.1.0-x86_64-linux-gnu.tar.gz` with `include/ballistic_calculator.h`,
+    `lib/libballistic_calculator_ffi.so`, `lib/libballistic_calculator_ffi.a` and a short
+    README. Unpacked, link with `-I include -L lib` instead of the paths below.
+
+    # Building it
+
     The library is built from the repository with Cargo (Rust 1.100 or newer):
 
     ```bash
