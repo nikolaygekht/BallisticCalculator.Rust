@@ -2,6 +2,7 @@
 
 use ballistic_calculator as bc;
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "js")]
 use tsify::Tsify;
 
 use crate::input::{AmmunitionInput, DragTableInput, DragTablePoint, Units};
@@ -10,14 +11,15 @@ use crate::measurement::{text, text_opt};
 /// The result of `calculateZero` (engine `ZeroCalculatedParameters`). Its properties have the
 /// names of the `ShotInput` ones, so it can be spread into a shot:
 /// `{ ...zero, step: "100yd", maximumDistance: "1000yd" }`.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ZeroResult {
     /// The vertical barrel elevation (in `outputUnits.angle`, or radians).
-    #[tsify(type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
     pub zero_drop_adjustment: String,
     /// The horizontal barrel adjustment (+ left); absent when there is nothing to correct.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zero_windage_adjustment: Option<String>,
 }
@@ -35,53 +37,54 @@ impl ZeroResult {
 /// One row of a calculated trajectory (engine `TrajectoryPoint`). The measurements are in
 /// `options.outputUnits`, or else in the engine's units (meters, the muzzle velocity's unit,
 /// joules, radians, pounds, seconds).
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct TrajectoryPoint {
     /// The time of flight (truncated to whole 100 ns ticks, like a .NET `TimeSpan`).
-    #[tsify(type = "TimeString")]
+    #[cfg_attr(feature = "js", tsify(type = "TimeString"))]
     pub time: String,
     /// The distance along the line of sight.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub distance: String,
     /// The horizontal distance.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub distance_flat: String,
     /// The velocity.
-    #[tsify(type = "VelocityString")]
+    #[cfg_attr(feature = "js", tsify(type = "VelocityString"))]
     pub velocity: String,
     /// The velocity as a Mach number.
     pub mach: f64,
     /// The drop relative to the line of sight (−sight height at the muzzle).
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub drop: String,
     /// The drop relative to the muzzle (vertical).
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub drop_flat: String,
     /// The windage (left +, right −), including spin drift and Coriolis when they apply.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub windage: String,
     /// The kinetic energy.
-    #[tsify(type = "EnergyString")]
+    #[cfg_attr(feature = "js", tsify(type = "EnergyString"))]
     pub energy: String,
     /// The height of the line of sight above the muzzle.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub line_of_sight_elevation: String,
     /// The height of the bore line (the trajectory without gravity) relative to the sight.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub line_of_departure_elevation: String,
     /// The angular drop correction: `atan(drop / distance)`.
-    #[tsify(type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
     pub drop_adjustment: String,
     /// The angular windage correction: `atan(windage / distance)`.
-    #[tsify(type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
     pub windage_adjustment: String,
     /// The optimal game weight.
-    #[tsify(type = "WeightString")]
+    #[cfg_attr(feature = "js", tsify(type = "WeightString"))]
     pub optimal_game_weight: String,
     /// The Miller gyroscopic stability at this point; absent without the rifling and the bullet
     /// dimensions.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gyroscopic_stability: Option<f64>,
 }
@@ -112,13 +115,14 @@ impl TrajectoryPoint {
 /// A custom drag table with the projectile it was measured for: the result of `readDrg` and
 /// `radarDragTable` (engine `DrgDragTable`). Pass `ammunition` as the shot's ammunition (its
 /// ballistic coefficient is the form factor `F1GC`) and the object itself as `dragTable`.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct DrgDragTable {
     /// The name of the projectile.
     pub name: String,
     /// Where the data comes from.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
     /// The projectile; its muzzle velocity is a placeholder (500 m/s) for a `.drg` file.

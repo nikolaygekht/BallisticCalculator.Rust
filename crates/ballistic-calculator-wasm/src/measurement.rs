@@ -7,6 +7,7 @@ use gehtsoft_measurements::{
     SolidAngularUnit, TemperatureUnit, TimeUnit, TorqueUnit, Unit, VelocityUnit, VolumeUnit,
     WeightUnit,
 };
+#[cfg(feature = "js")]
 use wasm_bindgen::prelude::*;
 
 use crate::error::{FacadeError, INVALID_MEASUREMENT, UNKNOWN_UNIT};
@@ -147,6 +148,7 @@ pub const KIND_ORDER: [&str; 18] = [
 ///
 /// Throws `INVALID_INPUT` (an argument is not a string), `INVALID_MEASUREMENT` (the value is
 /// not a measurement) or `UNKNOWN_UNIT` (the unit is not of the value's kind).
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = convertMeasurement, unchecked_return_type = "MeasurementString")]
 pub fn convert_measurement(
     #[wasm_bindgen(unchecked_param_type = "MeasurementString")] value: JsValue,
@@ -160,6 +162,7 @@ pub fn convert_measurement(
 /// A string argument; anything else is `INVALID_INPUT`. (A `&str` parameter would leave a
 /// non-string to the generated glue, which throws a bare `TypeError` or, for a number, reads
 /// out of bounds.)
+#[cfg(feature = "js")]
 pub fn string_argument(value: &JsValue, name: &str) -> Result<String, FacadeError> {
     value
         .as_string()
@@ -171,6 +174,7 @@ pub fn string_argument(value: &JsValue, name: &str) -> Result<String, FacadeErro
 ///
 /// Throws `INVALID_INPUT` (an argument is not a string), `INVALID_MEASUREMENT` (the value is
 /// not a measurement) or `UNKNOWN_UNIT` (the unit is not of the value's kind).
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = measurementValue)]
 pub fn measurement_value(
     #[wasm_bindgen(unchecked_param_type = "MeasurementString")] value: JsValue,

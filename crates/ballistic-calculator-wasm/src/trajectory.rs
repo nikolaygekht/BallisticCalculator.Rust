@@ -2,10 +2,14 @@
 
 use ballistic_calculator as bc;
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "js")]
 use tsify::{Ts, Tsify};
+#[cfg(feature = "js")]
 use wasm_bindgen::prelude::*;
 
-use crate::error::{FacadeError, from_serde, internal};
+use crate::error::FacadeError;
+#[cfg(feature = "js")]
+use crate::error::{from_serde, internal};
 use crate::input::{
     AmmunitionInput, AtmosphereInput, CalculatorOptions, DragTableInput, RifleInput, ShotInput,
     Units, WindInput, ZeroShotInput, atmosphere_opt, drag_table_opt, winds,
@@ -48,7 +52,8 @@ impl Setup {
 }
 
 /// The input of `calculateZero`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ZeroInput {
     /// The ammunition of the shot (`rifle.zero.ammunition` overrides it for the zero).
@@ -56,33 +61,34 @@ pub struct ZeroInput {
     /// The rifle; it is zeroed at `rifle.zero.distance`.
     pub rifle: RifleInput,
     /// The atmosphere (`rifle.zero.atmosphere` overrides it); omitted: the engine default.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub atmosphere: Option<AtmosphereInput>,
     /// The shot geometry (shot angle, azimuth, latitude) the zero is calculated for.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shot: Option<ZeroShotInput>,
     /// The winds during the zeroing; omitted: no wind.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wind: Option<Vec<WindInput>>,
     /// The custom drag table; required for a `GC` ballistic coefficient.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drag_table: Option<DragTableInput>,
     /// The accuracy of the zero at the zero distance; default 0.1 mm.
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub accuracy: Option<String>,
     /// The calculator settings; `outputUnits.angle` sets the unit of the result.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub options: Option<CalculatorOptions>,
 }
 
 /// The input of `calculateTrajectory`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct TrajectoryInput {
     /// The ammunition.
@@ -90,22 +96,22 @@ pub struct TrajectoryInput {
     /// The rifle.
     pub rifle: RifleInput,
     /// The atmosphere; omitted: the engine default.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub atmosphere: Option<AtmosphereInput>,
     /// The shot: the output rows and the barrel adjustments (spread the `calculateZero` result
     /// into it).
     pub shot: ShotInput,
     /// The winds, sorted by `maximumRange`; omitted: no wind.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wind: Option<Vec<WindInput>>,
     /// The custom drag table; required for a `GC` ballistic coefficient.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drag_table: Option<DragTableInput>,
     /// The calculator settings and the units of the result.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub options: Option<CalculatorOptions>,
 }
@@ -180,6 +186,7 @@ pub fn trajectory(input: &TrajectoryInput) -> Result<Vec<TrajectoryPoint>, Facad
 /// `INVALID_BALLISTIC_COEFFICIENT`, `CUSTOM_DRAG_TABLE_REQUIRED`, `INVALID_DRAG_TABLE`,
 /// `INVALID_ARGUMENT`, `UNUSABLE_BALLISTIC_COEFFICIENT`, `TRAJECTORY_CANNOT_BE_CALCULATED`,
 /// `ZERO_RANGE_CANNOT_BE_REACHED`.
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = calculateZero)]
 pub fn calculate_zero(input: Ts<ZeroInput>) -> Result<Ts<ZeroResult>, JsValue> {
     let input = input.to_rust().map_err(from_serde)?;
@@ -192,6 +199,7 @@ pub fn calculate_zero(input: Ts<ZeroInput>) -> Result<Ts<ZeroResult>, JsValue> {
 /// `shot`.
 ///
 /// Throws an `Error` with a `code`, like `calculateZero`.
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = calculateTrajectory)]
 pub fn calculate_trajectory(
     input: Ts<TrajectoryInput>,

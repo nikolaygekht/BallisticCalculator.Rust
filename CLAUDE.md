@@ -12,18 +12,19 @@ License: LGPL-2.1-or-later. Repo is private until the port is done (then public;
 first, npm name `@nikolaygekht/ballistic-calculator` — `CLAUDE/PLAN0.md` phase 10).
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **phases 0, 0b, 1, 2, 3, 4, 5 and 6 done** (workspace skeleton, C# probe tool,
+Status: **phases 0, 0b, 1, 2, 3, 4, 5, 6 and 7 done** (workspace skeleton, C# probe tool,
 `TimeSpan` tick probe; JS vertical slice: npm package for Node / bundlers / browsers with
 generated TS types; drag tables, ballistic coefficient, atmosphere; the trajectory calculation
 and zeroing; the tools; the full JS/TS facade with the reference tables run through the npm
 package; files: JSON, ammunition XML (legacy + BXml read, BXml write, byte-compatible with C#),
 `.drg` write, the caliber / ammunition type dictionaries; reticles: model, Mil-Dot (with the
 upper BDC points, C# defect #1 fixed), `.reticle` read/write byte-compatible with C#, the draw
-controller, the SVG renderer, and their facade — 364 Rust tests (engine 320 + 16 doctests,
-facade 28), 32 Node tests pass). Deliberate differences from C# are listed under phase 6 of
-`CLAUDE/PLAN0.md` (one open question there: the near-BDC muzzle-row label). Next: phase 7
-(C API), phase 8 (samples in Rust / JS / C), phase 9 (docgen documentation), phase 10
-(publish) — see `CLAUDE/PLAN0.md`.
+controller, the SVG renderer, and their facade; the C API (`ballistic-calculator-ffi`, JSON in /
+out, the JS facade's model and error codes; Linux only for now; Windows deferred until
+after the first release, JS + Linux) — 388 Rust tests (engine 320 + 16 doctests, facade 28, C API 24), 32 Node tests, the C reference test (gcc, shared + static library) pass).
+Deliberate differences from C# are listed under phase 6 of `CLAUDE/PLAN0.md` (one open
+question there: the near-BDC muzzle-row label). Next: phase 8 (samples in Rust / JS / C),
+phase 9 (docgen documentation), phase 10 (publish) — see `CLAUDE/PLAN0.md`.
 
 ## Layout
 
@@ -57,7 +58,17 @@ facade 28), 32 Node tests pass). Deliberate differences from C# are listed under
   `code`), `types.d.ts` (hand-written TS types: `DragTableName`, `BallisticCoefficientString`,
   `MeasurementString`, `UnitName`). Pure Rust layer (testable natively) + a thin
   `#[wasm_bindgen]` shell; `build.rs` generates the measurement TS types; objects cross as
-  `tsify::Ts<T>`.
+  `tsify::Ts<T>`. Feature `js` (default): the shell, tsify, wasm-bindgen, js-sys; without it
+  (`default-features = false`) the crate is only the pure layer — every `#[tsify]` /
+  `derive(Tsify)` is a `cfg_attr(feature = "js", …)`, every shell item `#[cfg(feature = "js")]`.
+- `crates/ballistic-calculator-ffi/` — the C API (see its README): `cdylib` + `staticlib` (+
+  `rlib` for the tests); one `bc_*` function per JS function over the facade's pure layer (same
+  JSON, same error codes as `BcStatus`). `src/lib.rs` (the functions, the calling convention in
+  the crate docs), `call.rs` (argument reading, JSON, `catch_unwind`, the output string),
+  `status.rs`; `include/ballistic_calculator.h` (cbindgen, committed; `tests/header.rs` checks
+  it, `BC_UPDATE_HEADER=1` regenerates); `tests/abi.rs` (through the C ABI); `tests/c/`
+  (`reference.c` + `run.sh`, gcc). Own `[lints]` (needs `unsafe`; the workspace forbids it).
+  Build the library with `-p ballistic-calculator-ffi` (feature unification, see README).
 - `js/` — npm package: `build.sh` (WSL) → `dist/{node,esm,web}`, `package.json` exports, smoke
   tests, the reference tables under wasm (`test/node/reference.test.mjs`); see its README.
 - `tools/golden/` — C# probes of .NET behaviour, dumps into `tests/data/golden/`; see its
@@ -66,7 +77,10 @@ facade 28), 32 Node tests pass). Deliberate differences from C# are listed under
 
 Checks (from `BallisticCalculator/`, in WSL, see `../CLAUDE.md`): `cargo fmt --all --check`,
 `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
-`cargo check --workspace --target wasm32-unknown-unknown`.
+`cargo check --workspace --target wasm32-unknown-unknown`,
+`cargo clippy -p ballistic-calculator-wasm --no-default-features --all-targets -- -D warnings`,
+`bash crates/ballistic-calculator-ffi/tests/c/run.sh`; after a facade change also `bash js/build.sh`
+and `npm test` in `js/`.
 
 ## Where to look in the C# source
 

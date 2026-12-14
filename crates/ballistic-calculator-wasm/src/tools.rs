@@ -7,15 +7,21 @@ use ballistic_calculator::tools::{
 };
 use gehtsoft_measurements::{Measurement, VelocityUnit};
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "js")]
 use tsify::{Ts, Tsify};
+#[cfg(feature = "js")]
 use wasm_bindgen::prelude::*;
 
-use crate::error::{FacadeError, from_serde, internal};
+use crate::error::FacadeError;
+#[cfg(feature = "js")]
+use crate::error::{from_serde, internal};
 use crate::input::{
     AmmunitionInput, AtmosphereInput, CalculatorOptions, DragTableInput, RifleInput, ShotInput,
     WindInput, atmosphere_opt,
 };
-use crate::measurement::{parse, parse_opt, string_argument, text};
+#[cfg(feature = "js")]
+use crate::measurement::string_argument;
+use crate::measurement::{parse, parse_opt, text};
 use crate::output::DrgDragTable;
 use crate::trajectory::Setup;
 
@@ -24,43 +30,45 @@ use crate::trajectory::Setup;
 
 /// The input of `convertBallisticCoefficient`: give exactly one of `referenceVelocity` and
 /// `referenceMach`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ConvertBallisticCoefficientInput {
     /// The coefficient to convert, e.g. `"0.325G7"` (a coefficient, not a form factor, of a
     /// standard table).
-    #[tsify(type = "BallisticCoefficientString")]
+    #[cfg_attr(feature = "js", tsify(type = "BallisticCoefficientString"))]
     pub ballistic_coefficient: String,
     /// The standard table to convert to, e.g. `"G1"`.
-    #[tsify(type = "DragTableName")]
+    #[cfg_attr(feature = "js", tsify(type = "DragTableName"))]
     pub target_table: String,
     /// The velocity the conversion is exact at (the drag curves differ in shape); its Mach
     /// number is taken in `atmosphere`. A supersonic velocity of the intended range band works
     /// best.
-    #[tsify(optional, type = "VelocityString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "VelocityString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reference_velocity: Option<String>,
     /// The Mach number the conversion is exact at, instead of `referenceVelocity`.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reference_mach: Option<f64>,
     /// The atmosphere of `referenceVelocity`; omitted: the engine default.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub atmosphere: Option<AtmosphereInput>,
 }
 
 /// A ballistic coefficient: the result of `convertBallisticCoefficient`.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct BallisticCoefficientResult {
     /// The text form, e.g. `"0.65G1"`.
-    #[tsify(type = "BallisticCoefficientString")]
+    #[cfg_attr(feature = "js", tsify(type = "BallisticCoefficientString"))]
     pub ballistic_coefficient: String,
     /// The coefficient.
     pub value: f64,
     /// The drag table.
-    #[tsify(type = "DragTableName")]
+    #[cfg_attr(feature = "js", tsify(type = "DragTableName"))]
     pub table: String,
 }
 
@@ -105,6 +113,7 @@ pub fn convert_bc(
 /// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
 /// `INVALID_BALLISTIC_COEFFICIENT`, `UNKNOWN_DRAG_TABLE`, `INVALID_ARGUMENT` (a form factor, a
 /// `GC` table, a non-positive reference).
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = convertBallisticCoefficient)]
 pub fn convert_ballistic_coefficient(
     input: Ts<ConvertBallisticCoefficientInput>,
@@ -117,22 +126,24 @@ pub fn convert_ballistic_coefficient(
 // barrel twist
 
 /// The input of `barrelTwistStability`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct BarrelTwistStabilityInput {
     /// The projectile; the bullet diameter and length are required.
     pub ammunition: AmmunitionInput,
     /// The twist as a step (distance per turn), e.g. `"8in"`.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub rifling_step: String,
     /// The atmosphere of the temperature/pressure correction; omitted: none (ICAO standard).
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub atmosphere: Option<AtmosphereInput>,
 }
 
 /// The result of `barrelTwistStability`.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct BarrelTwistStabilityResult {
     /// The Miller gyroscopic stability factor.
@@ -156,6 +167,7 @@ pub fn stability(
 ///
 /// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
 /// `INVALID_BALLISTIC_COEFFICIENT`, `INVALID_ARGUMENT` (no bullet diameter or length).
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = barrelTwistStability)]
 pub fn barrel_twist_stability(
     input: Ts<BarrelTwistStabilityInput>,
@@ -165,7 +177,8 @@ pub fn barrel_twist_stability(
 }
 
 /// The input of `recommendedTwist`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct RecommendedTwistInput {
     /// The projectile; the bullet diameter and length are required.
@@ -173,17 +186,18 @@ pub struct RecommendedTwistInput {
     /// The gyroscopic stability factor to reach (> 0).
     pub target_stability: f64,
     /// The atmosphere of the temperature/pressure correction; omitted: none (ICAO standard).
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub atmosphere: Option<AtmosphereInput>,
 }
 
 /// The result of `recommendedTwist`.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct RecommendedTwistResult {
     /// The twist as a step (distance per turn), in inches.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub rifling_step: String,
 }
 
@@ -203,6 +217,7 @@ pub fn twist_for(input: &RecommendedTwistInput) -> Result<RecommendedTwistResult
 ///
 /// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
 /// `INVALID_BALLISTIC_COEFFICIENT`, `INVALID_ARGUMENT`.
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = recommendedTwist)]
 pub fn recommended_twist(
     input: Ts<RecommendedTwistInput>,
@@ -212,42 +227,44 @@ pub fn recommended_twist(
 }
 
 /// The input of `recommendTwist`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct RecommendTwistInput {
     /// The projectile; the bullet diameter and length are required.
     pub ammunition: AmmunitionInput,
     /// The atmosphere of the temperature/pressure correction; omitted: none (ICAO standard).
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub atmosphere: Option<AtmosphereInput>,
     /// The stability of the slowest twist; default 1.5.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub minimum_stability: Option<f64>,
     /// The stability of the recommended twist; default 2.0.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub optimal_stability: Option<f64>,
     /// The stability of the fastest twist; default 3.0.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub maximum_stability: Option<f64>,
 }
 
 /// A recommended range of barrel twists (as steps: a slower twist is a longer step), the result
 /// of `recommendTwist`: `minimumTwist >= optimalTwist >= maximumTwist`.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct TwistRecommendation {
     /// The slowest twist (longest step) that still reaches `minimumStability`.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub minimum_twist: String,
     /// The twist that reaches `optimalStability`: the recommended choice.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub optimal_twist: String,
     /// The fastest twist (shortest step), at `maximumStability`.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub maximum_twist: String,
     /// The stability targeted by `minimumTwist`.
     pub minimum_stability: f64,
@@ -290,6 +307,7 @@ pub fn twist_range(input: &RecommendTwistInput) -> Result<TwistRecommendation, F
 /// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
 /// `INVALID_BALLISTIC_COEFFICIENT`, `INVALID_ARGUMENT` (no bullet dimensions, targets not
 /// ordered).
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = recommendTwist)]
 pub fn recommend_twist(input: Ts<RecommendTwistInput>) -> Result<Ts<TwistRecommendation>, JsValue> {
     let input = input.to_rust().map_err(from_serde)?;
@@ -301,33 +319,35 @@ pub fn recommend_twist(input: Ts<RecommendTwistInput>) -> Result<Ts<TwistRecomme
 
 /// The input of `movingTargetLead`. With a trajectory point: `timeOfFlight: point.time,
 /// range: point.distance`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct MovingTargetLeadInput {
     /// The target speed, e.g. `"5mph"`.
-    #[tsify(type = "VelocityString")]
+    #[cfg_attr(feature = "js", tsify(type = "VelocityString"))]
     pub target_speed: String,
     /// The direction of the target motion, like a wind direction: 0° along the line of sight
     /// (no lead), 90° a full crossing from the right, 270° from the left.
-    #[tsify(type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
     pub moving_direction: String,
     /// The time of flight to the target.
-    #[tsify(type = "TimeString")]
+    #[cfg_attr(feature = "js", tsify(type = "TimeString"))]
     pub time_of_flight: String,
     /// The range to the target (for the angular lead).
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub range: String,
 }
 
 /// The result of `movingTargetLead`; the signs follow the windage (+ left, − right).
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct MovingTargetLeadResult {
     /// The linear lead, in meters.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub lead: String,
     /// The angular lead (the hold-off), in radians.
-    #[tsify(type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
     pub lead_angle: String,
 }
 
@@ -347,6 +367,7 @@ pub fn lead(input: &MovingTargetLeadInput) -> Result<MovingTargetLeadResult, Fac
 /// matching angle at the range. Convert the results with `convertMeasurement`.
 ///
 /// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`.
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = movingTargetLead)]
 pub fn moving_target_lead_js(
     input: Ts<MovingTargetLeadInput>,
@@ -359,7 +380,8 @@ pub fn moving_target_lead_js(
 // pointBlankRange
 
 /// The aiming point within the vital zone.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 pub enum PointBlankAim {
     /// The line of sight passes through the center of the vital zone (optics); the default.
     #[serde(rename = "center")]
@@ -379,48 +401,53 @@ pub struct PointBlankRangePoint {
 }
 
 /// The input of `pointBlankRange`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct PointBlankRangeInput {
     /// The trajectory from `calculateTrajectory`, calculated with the intended zero, at the
     /// resolution needed, and extending past the corridor.
-    #[tsify(type = "Pick<TrajectoryPoint, \"distance\" | \"drop\">[]")]
+    #[cfg_attr(
+        feature = "js",
+        tsify(type = "Pick<TrajectoryPoint, \"distance\" | \"drop\">[]")
+    )]
     pub trajectory: Vec<PointBlankRangePoint>,
     /// The vital zone size (the full target height), e.g. `"8in"`.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub vital_zone_size: String,
     /// The aim; default `"center"`.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aim: Option<PointBlankAim>,
 }
 
 /// The point-blank range (danger space) of a trajectory, the result of `pointBlankRange`; all
 /// in meters.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct PointBlankRangeResult {
     /// The near edge of the corridor.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub minimum_range: String,
     /// The far edge of the corridor: the maximum point-blank range.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub maximum_range: String,
     /// The length of the corridor.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub danger_space: String,
     /// The highest point of the path above the line of sight.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub maximum_ordinate: String,
     /// The range of the maximum ordinate.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub maximum_ordinate_range: String,
     /// The range where the rising path crosses the line of sight; absent when it never does.
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub near_zero: Option<String>,
     /// The range where the falling path crosses the line of sight; absent when it never does.
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub far_zero: Option<String>,
 }
@@ -474,6 +501,7 @@ pub fn point_blank(input: &PointBlankRangeInput) -> Result<PointBlankRangeResult
 /// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`, `INVALID_ARGUMENT`
 /// (a non-positive zone), `NO_SOLUTION` (the path never enters or never leaves the corridor:
 /// extend the trajectory or change the zone).
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = pointBlankRange)]
 pub fn point_blank_range_js(
     input: Ts<PointBlankRangeInput>,
@@ -486,55 +514,57 @@ pub fn point_blank_range_js(
 // hitProbability
 
 /// The shooter's error budget of `hitProbability` (engine `HitProbabilityParameters`).
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct HitProbabilityParameters {
     /// The target size: the diameter of a circular vital zone, e.g. `"10in"`.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub target_size: String,
     /// The muzzle velocity standard deviation, in percent of the muzzle velocity; default 0.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub muzzle_velocity_deviation_percent: Option<f64>,
     /// The shooter's group size, taken as the per-axis standard deviation of the aim (about
     /// 4 MOA ordinary, 1 MOA precision); default 0.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group_size: Option<String>,
     /// Widens the horizontal aim scatter for the position (prone 2, kneeling 4, standing 5);
     /// default 1 (supported).
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub horizontal_position_multiplier: Option<f64>,
     /// Widens the vertical aim scatter for the position (prone 2, kneeling 3, standing 4);
     /// default 1 (supported).
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vertical_position_multiplier: Option<f64>,
     /// The distance estimation error, one standard deviation in percent of the range;
     /// default 0.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub distance_error_percent: Option<f64>,
     /// The wind estimation error, one standard deviation in percent of the wind speed;
     /// default 0.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wind_error_percent: Option<f64>,
     /// The number of shots to simulate; default 1000.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shots: Option<u32>,
     /// A seed (a non-negative safe integer) for a reproducible run; omitted: a random seed
     /// from `Math.random()`.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seed: Option<u64>,
 }
 
 /// The input of `hitProbability`: a calculation (the target is at `shot.maximumDistance`) and
 /// the error budget.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct HitProbabilityInput {
     /// The ammunition.
@@ -542,22 +572,22 @@ pub struct HitProbabilityInput {
     /// The rifle.
     pub rifle: RifleInput,
     /// The atmosphere; omitted: the engine default.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub atmosphere: Option<AtmosphereInput>,
     /// The shot, zeroed; the target is at `maximumDistance`.
     pub shot: ShotInput,
     /// The true winds (the shooter estimates them with `windErrorPercent`).
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wind: Option<Vec<WindInput>>,
     /// The custom drag table; required for a `GC` ballistic coefficient.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drag_table: Option<DragTableInput>,
     /// The calculator settings; `outputUnits.windage` / `outputUnits.drop` set the units of
     /// the impacts.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub options: Option<CalculatorOptions>,
     /// The shooter's error budget.
@@ -565,20 +595,22 @@ pub struct HitProbabilityInput {
 }
 
 /// A simulated impact relative to the target center (+ left, + up).
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ShotImpact {
     /// The horizontal miss (+ left), in `outputUnits.windage` or meters.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub horizontal: String,
     /// The vertical miss (+ up), in `outputUnits.drop` or meters.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub vertical: String,
 }
 
 /// The result of `hitProbability`. The `shotsFor…` counts are the minimum numbers of shots to
 /// hit at least once with that probability; absent when a hit is impossible.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct HitProbabilityResult {
     /// The simulated impacts.
@@ -586,23 +618,23 @@ pub struct HitProbabilityResult {
     /// The single-shot hit probability, 0…1.
     pub hit_probability: f64,
     /// Shots for a 50 % chance of a hit.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shots_for50_percent: Option<u32>,
     /// Shots for a 75 % chance of a hit.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shots_for75_percent: Option<u32>,
     /// Shots for a 90 % chance of a hit.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shots_for90_percent: Option<u32>,
     /// Shots for a 95 % chance of a hit.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shots_for95_percent: Option<u32>,
     /// Shots for a 98 % chance of a hit.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shots_for98_percent: Option<u32>,
 }
@@ -674,6 +706,7 @@ pub fn hit(
 
 /// A 64-bit seed from two `Math.random()` draws (std has no entropy source on
 /// wasm32-unknown-unknown).
+#[cfg(feature = "js")]
 fn random_seed() -> u64 {
     let draw = || (js_sys::Math::random() * 4_294_967_296.0) as u64;
     (draw() << 32) | draw()
@@ -686,6 +719,7 @@ fn random_seed() -> u64 {
 ///
 /// Throws an `Error` with a `code`: those of `calculateTrajectory`, and `INVALID_ARGUMENT` (a
 /// non-positive target size, zero shots, a negative error, a non-positive multiplier).
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = hitProbability)]
 pub fn hit_probability_js(
     input: Ts<HitProbabilityInput>,
@@ -698,45 +732,47 @@ pub fn hit_probability_js(
 // radarDragTable, readDrg
 
 /// A downrange velocity measurement (Doppler radar output).
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct RadarReading {
     /// The distance from the muzzle.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub distance: String,
     /// The velocity measured there.
-    #[tsify(type = "VelocityString")]
+    #[cfg_attr(feature = "js", tsify(type = "VelocityString"))]
     pub velocity: String,
 }
 
 /// The input of `radarDragTable`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct RadarDragTableInput {
     /// At least three readings, the velocity strictly decreasing with the distance (flat fire,
     /// still air).
     pub readings: Vec<RadarReading>,
     /// The bullet weight.
-    #[tsify(type = "WeightString")]
+    #[cfg_attr(feature = "js", tsify(type = "WeightString"))]
     pub bullet_weight: String,
     /// The bullet diameter.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub bullet_diameter: String,
     /// The atmosphere the data was measured in; omitted: the engine default.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub atmosphere: Option<AtmosphereInput>,
     /// The name of the projectile; default `"radar"`.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// The bullet length (not used by the drag curve; needed for spin drift and the
     /// aerodynamic jump).
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bullet_length: Option<String>,
     /// The origin of the data; default `"radar data"`.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
 }
@@ -773,6 +809,7 @@ pub fn radar(input: &RadarDragTableInput) -> Result<DrgDragTable, FacadeError> {
 /// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`, `INVALID_ARGUMENT`
 /// (too few readings, a velocity not decreasing, a non-positive weight or diameter),
 /// `INVALID_DRAG_TABLE`.
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = radarDragTable)]
 pub fn radar_drag_table(input: Ts<RadarDragTableInput>) -> Result<Ts<DrgDragTable>, JsValue> {
     let input = input.to_rust().map_err(from_serde)?;
@@ -791,6 +828,7 @@ pub fn drg(text: &str) -> Result<DrgDragTable, FacadeError> {
 ///
 /// Throws an `Error` with the `code` `INVALID_DRG_FILE`, or `INVALID_INPUT` when `text` is
 /// not a string.
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = readDrg)]
 pub fn read_drg(
     #[wasm_bindgen(unchecked_param_type = "string")] text: JsValue,

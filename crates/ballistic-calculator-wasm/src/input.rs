@@ -10,6 +10,7 @@ use gehtsoft_measurements::{
     AngularUnit, DistanceUnit, EnergyUnit, TimeUnit, VelocityUnit, WeightUnit,
 };
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "js")]
 use tsify::Tsify;
 
 use crate::error::FacadeError;
@@ -17,34 +18,35 @@ use crate::measurement::{parse, parse_opt, unit_opt};
 
 /// The projectile (engine `Ammunition`). Also the form `readDrg` and `radarDragTable` return
 /// it in, so their result can be passed back as is.
-#[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct AmmunitionInput {
     /// The bullet weight, e.g. `"168gr"`.
-    #[tsify(type = "WeightString")]
+    #[cfg_attr(feature = "js", tsify(type = "WeightString"))]
     pub weight: String,
     /// The ballistic coefficient: a coefficient and the drag table, e.g. `"0.325G7"`, or a
     /// form factor (prefix `F`), e.g. `"F1GC"` (a form factor needs `bulletDiameter`). `GC`
     /// (custom) needs a `dragTable` in the calculation.
-    #[tsify(type = "BallisticCoefficientString")]
+    #[cfg_attr(feature = "js", tsify(type = "BallisticCoefficientString"))]
     pub ballistic_coefficient: String,
     /// The muzzle velocity, e.g. `"2600ft/s"`. The trajectory velocities come out in its unit
     /// (unless `outputUnits.velocity` says otherwise).
-    #[tsify(type = "VelocityString")]
+    #[cfg_attr(feature = "js", tsify(type = "VelocityString"))]
     pub muzzle_velocity: String,
     /// The bullet diameter; with `bulletLength` and the rifle's `rifling` it enables spin
     /// drift, the gyroscopic stability and the aerodynamic jump.
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bullet_diameter: Option<String>,
     /// The bullet length (see `bulletDiameter`).
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bullet_length: Option<String>,
     /// The file name of the custom drag table the ammunition is used with, as ammunition files
     /// store it (`readAmmunition` / `writeAmmunition`). The calculation ignores it: pass the
     /// table itself as `dragTable`.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub custom_table_file_name: Option<String>,
 }
@@ -80,24 +82,25 @@ impl AmmunitionInput {
 
 /// The atmosphere (engine `Atmosphere`). Omitted: the engine default — sea level,
 /// 29.95 inHg, 15 °C, 78 % humidity.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct AtmosphereInput {
     /// The altitude above sea level, e.g. `"0ft"`.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub altitude: String,
     /// The pressure, e.g. `"29.92inHg"`: the station pressure (measured at `altitude`), or the
     /// pressure reduced to sea level when `pressureAtSeaLevel` is `true`.
-    #[tsify(type = "PressureString")]
+    #[cfg_attr(feature = "js", tsify(type = "PressureString"))]
     pub pressure: String,
     /// The temperature, e.g. `"59°F"`.
-    #[tsify(type = "TemperatureString")]
+    #[cfg_attr(feature = "js", tsify(type = "TemperatureString"))]
     pub temperature: String,
     /// The relative humidity as a fraction **0…1** (not percent).
     pub humidity: f64,
     /// `true`: `pressure` is reduced to sea level (as weather reports give it); default
     /// `false` (station pressure).
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pressure_at_sea_level: Option<bool>,
 }
@@ -126,49 +129,52 @@ pub fn atmosphere_opt(
 }
 
 /// The sight (engine `Sight`).
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct SightInput {
     /// The height of the line of sight above the bore axis, e.g. `"1.5in"`.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub sight_height: String,
     /// The vertical click value, e.g. `"0.25moa"` (informational).
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vertical_click: Option<String>,
     /// The horizontal click value (informational).
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub horizontal_click: Option<String>,
 }
 
 /// How the rifle is zeroed (engine `ZeroingParameters`).
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ZeroingInput {
     /// The zero distance, e.g. `"100yd"`.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub distance: String,
     /// The ammunition the rifle was zeroed with, when it differs from the shot's.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ammunition: Option<AmmunitionInput>,
     /// The atmosphere the rifle was zeroed in, when it differs from the shot's.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub atmosphere: Option<AtmosphereInput>,
     /// The vertical offset of the zero impact from the aim point (+ up).
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vertical_offset: Option<String>,
     /// The horizontal offset of the zero impact from the aim point (+ left, − right).
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub horizontal_offset: Option<String>,
 }
 
 /// The direction of the rifling twist.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 pub enum TwistDirection {
     /// Left twist: the bullet drifts to the left.
     #[serde(rename = "left")]
@@ -179,18 +185,20 @@ pub enum TwistDirection {
 }
 
 /// The rifling of the barrel (engine `Rifling`).
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct RiflingInput {
     /// The distance per one full turn, e.g. `"10in"` for 1:10″.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub rifling_step: String,
     /// The twist direction.
     pub direction: TwistDirection,
 }
 
 /// The rifle (engine `Rifle`).
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct RifleInput {
     /// The sight.
@@ -199,7 +207,7 @@ pub struct RifleInput {
     pub zero: ZeroingInput,
     /// The rifling; needed (with the bullet diameter and length) for spin drift, the
     /// gyroscopic stability and the aerodynamic jump.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rifling: Option<RiflingInput>,
 }
@@ -260,18 +268,19 @@ impl RifleInput {
 
 /// A wind (engine `Wind`). Direction: 0° blows toward the target (tailwind), 90° from the
 /// right, 180° toward the shooter, 270° from the left.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct WindInput {
     /// The wind speed, e.g. `"10mph"`.
-    #[tsify(type = "VelocityString")]
+    #[cfg_attr(feature = "js", tsify(type = "VelocityString"))]
     pub velocity: String,
     /// The direction the wind blows from, e.g. `"90°"` (see the type documentation).
-    #[tsify(type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
     pub direction: String,
     /// The range up to which this wind applies; omitted for the rest of the trajectory. Several
     /// winds apply one after another and must be sorted by this range.
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub maximum_range: Option<String>,
 }
@@ -294,47 +303,48 @@ pub fn winds(wind: Option<&[WindInput]>, path: &str) -> Result<Vec<bc::Wind>, Fa
 
 /// The parameters of a shot (engine `ShotParameters`). The barrel elevation at launch is
 /// `zeroDropAdjustment + shotDropAdjustment + shotAngle`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ShotInput {
     /// The distance between the output rows, e.g. `"100yd"`.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub step: String,
     /// The distance of the last output row, e.g. `"1000yd"`.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub maximum_distance: String,
     /// The vertical barrel elevation of the zero, from `calculateZero` (spread its result into
     /// the shot: `{ ...zero, step, maximumDistance }`). **Omitted: 0** — the trajectory is
     /// then not zeroed.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zero_drop_adjustment: Option<String>,
     /// The horizontal adjustment of the zero (+ left), from `calculateZero`.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zero_windage_adjustment: Option<String>,
     /// Extra elevation dialed for this shot (+ up).
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shot_drop_adjustment: Option<String>,
     /// Extra windage dialed for this shot (+ left).
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shot_windage_adjustment: Option<String>,
     /// The cant of the rifle.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cant_angle: Option<String>,
     /// The incline of the line of sight (+ up, − down).
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shot_angle: Option<String>,
     /// The compass bearing of the barrel (0° = north, clockwise); orients the Coriolis terms.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub barrel_azimuth: Option<String>,
     /// The geographic latitude (north +, south −); omitted: no Earth rotation effects.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub latitude: Option<String>,
 }
@@ -376,47 +386,48 @@ impl ShotInput {
 /// The shot geometry used by `calculateZero`: of a shot only `shotAngle`, `barrelAzimuth` and
 /// `latitude` affect the zero. Every property is optional, so a whole `ShotInput` can be passed;
 /// the other properties are ignored.
-#[derive(Clone, Debug, Default, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ZeroShotInput {
     /// Ignored by `calculateZero`.
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub step: Option<String>,
     /// Ignored by `calculateZero`.
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub maximum_distance: Option<String>,
     /// Ignored by `calculateZero`.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zero_drop_adjustment: Option<String>,
     /// Ignored by `calculateZero`.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zero_windage_adjustment: Option<String>,
     /// Ignored by `calculateZero`.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shot_drop_adjustment: Option<String>,
     /// Ignored by `calculateZero`.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shot_windage_adjustment: Option<String>,
     /// Ignored by `calculateZero`.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cant_angle: Option<String>,
     /// The incline of the line of sight (+ up, − down).
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shot_angle: Option<String>,
     /// The compass bearing of the barrel (0° = north, clockwise).
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub barrel_azimuth: Option<String>,
     /// The geographic latitude (north +, south −).
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub latitude: Option<String>,
 }
@@ -436,7 +447,8 @@ impl ZeroShotInput {
 }
 
 /// A point of a drag curve: the drag coefficient at a Mach number (engine `DragTablePoint`).
-#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct DragTablePoint {
     /// The Mach number.
@@ -447,7 +459,8 @@ pub struct DragTablePoint {
 
 /// A custom (`GC`) drag table: at least two points in strictly ascending Mach order. The
 /// result of `readDrg` / `radarDragTable` can be passed as is (its `points` are used).
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct DragTableInput {
     /// The points of the curve.
@@ -479,7 +492,8 @@ impl DragTableInput {
 }
 
 /// The numerical integration scheme.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 pub enum Integrator {
     /// Semi-implicit (symplectic) Euler, the original scheme.
     #[serde(rename = "euler")]
@@ -491,40 +505,41 @@ pub enum Integrator {
 
 /// The units of the results; each omitted unit leaves the engine's unit (meters for
 /// distances, the muzzle velocity's unit, joules, radians, pounds, seconds).
-#[derive(Clone, Debug, Default, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct OutputUnits {
     /// `distance`, `distanceFlat`; point-blank ranges.
-    #[tsify(optional, type = "DistanceUnitName")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceUnitName"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub distance: Option<String>,
     /// `drop`, `dropFlat`, `lineOfSightElevation`, `lineOfDepartureElevation`; the vertical
     /// impacts of `hitProbability`; the maximum ordinate of `pointBlankRange`.
-    #[tsify(optional, type = "DistanceUnitName")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceUnitName"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drop: Option<String>,
     /// `windage`; the horizontal impacts of `hitProbability`.
-    #[tsify(optional, type = "DistanceUnitName")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceUnitName"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub windage: Option<String>,
     /// `velocity`.
-    #[tsify(optional, type = "VelocityUnitName")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "VelocityUnitName"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub velocity: Option<String>,
     /// `energy`.
-    #[tsify(optional, type = "EnergyUnitName")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "EnergyUnitName"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub energy: Option<String>,
     /// `dropAdjustment`, `windageAdjustment`; the zero adjustments of `calculateZero`.
-    #[tsify(optional, type = "AngleUnitName")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleUnitName"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub angle: Option<String>,
     /// `optimalGameWeight`.
-    #[tsify(optional, type = "WeightUnitName")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "WeightUnitName"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub weight: Option<String>,
     /// `time`.
-    #[tsify(optional, type = "TimeUnitName")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "TimeUnitName"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub time: Option<String>,
 }
@@ -568,19 +583,20 @@ impl OutputUnits {
 }
 
 /// The calculator settings and the units of the results.
-#[derive(Clone, Debug, Default, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct CalculatorOptions {
     /// The integration scheme; default `"midpointRK2"`.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub integrator: Option<Integrator>,
     /// The largest integration step; default `"1m"`.
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub maximum_calculation_step_size: Option<String>,
     /// The units of the results; omitted: the engine's units.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_units: Option<OutputUnits>,
 }

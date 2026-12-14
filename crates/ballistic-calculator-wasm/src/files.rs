@@ -8,12 +8,18 @@
 use ballistic_calculator as bc;
 use ballistic_calculator::dictionary;
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "js")]
 use tsify::{Ts, Tsify};
+#[cfg(feature = "js")]
 use wasm_bindgen::prelude::*;
 
-use crate::error::{FacadeError, from_serde, internal};
+use crate::error::FacadeError;
+#[cfg(feature = "js")]
+use crate::error::{from_serde, internal};
 use crate::input::{AmmunitionInput, DragTableInput};
-use crate::measurement::{parse_opt, string_argument};
+use crate::measurement::parse_opt;
+#[cfg(feature = "js")]
+use crate::measurement::string_argument;
 use crate::output::DrgDragTable;
 
 // ---------------------------------------------------------------------------------------------
@@ -21,25 +27,26 @@ use crate::output::DrgDragTable;
 
 /// An entry of an ammunition library: the ammunition with its descriptive data (engine
 /// `AmmunitionLibraryEntry`). `ammunition` can be passed to the calculation as is.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct AmmunitionLibraryEntry {
     /// The name of the projectile, e.g. `"168 gr BTHP"`.
     pub name: String,
     /// Where the data comes from.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
     /// The caliber, e.g. `".308 Winchester"` (a name of `ammunitionCalibers()`, by convention).
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub caliber: Option<String>,
     /// The bullet type, e.g. `"BTHP"` (an abbreviation of `ammunitionTypes()`, by convention).
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ammunition_type: Option<String>,
     /// The length of the barrel the muzzle velocity was measured with.
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub barrel_length: Option<String>,
     /// The projectile.
@@ -98,6 +105,7 @@ pub fn write_entry(entry: &AmmunitionLibraryEntry) -> Result<String, FacadeError
 /// Throws an `Error` with the `code` `INVALID_XML` (not well-formed, not an ammunition entry, a
 /// required attribute missing, a value that cannot be read), or `INVALID_INPUT` when `text` is
 /// not a string.
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = readAmmunition)]
 pub fn read_ammunition(
     #[wasm_bindgen(unchecked_param_type = "string")] text: JsValue,
@@ -112,6 +120,7 @@ pub fn read_ammunition(
 ///
 /// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
 /// `INVALID_BALLISTIC_COEFFICIENT`.
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = writeAmmunition)]
 pub fn write_ammunition(entry: Ts<AmmunitionLibraryEntry>) -> Result<String, JsValue> {
     let entry = entry.to_rust().map_err(from_serde)?;
@@ -154,6 +163,7 @@ pub fn write_drg_text(table: &DrgDragTable) -> Result<String, FacadeError> {
 /// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
 /// `INVALID_BALLISTIC_COEFFICIENT`, `INVALID_DRAG_TABLE` (fewer than 2 points, Mach not strictly
 /// ascending).
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = writeDrg)]
 pub fn write_drg(table: Ts<DrgDragTable>) -> Result<String, JsValue> {
     let table = table.to_rust().map_err(from_serde)?;
@@ -164,7 +174,8 @@ pub fn write_drg(table: Ts<DrgDragTable>) -> Result<String, JsValue> {
 // ammunitionCalibers, ammunitionTypes
 
 /// The type of an ammunition caliber.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 pub enum AmmunitionCaliberType {
     /// Pistol ammunition.
     #[serde(rename = "pistol")]
@@ -181,17 +192,18 @@ pub enum AmmunitionCaliberType {
 }
 
 /// An ammunition caliber (engine `dictionary::AmmunitionCaliber`).
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct AmmunitionCaliber {
     /// The type of ammunition.
     pub type_of_ammunition: AmmunitionCaliberType,
     /// The caliber group, e.g. `"7mm"` for all cartridges between 7 and 8 mm.
-    #[tsify(optional, type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub caliber_group: Option<String>,
     /// The bullet diameter.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub bullet_diameter: String,
     /// The name of the caliber (the value for `AmmunitionLibraryEntry.caliber`).
     pub name: String,
@@ -219,7 +231,8 @@ impl AmmunitionCaliber {
 
 /// An ammunition (bullet) type, e.g. `FMJ` — "Full Metal Jacket" (engine
 /// `dictionary::AmmunitionType`).
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct AmmunitionType {
     /// The short name (the value for `AmmunitionLibraryEntry.ammunitionType`).
@@ -248,6 +261,7 @@ pub fn types() -> Vec<AmmunitionType> {
 }
 
 /// The standard ammunition calibers (the list of the C# application), in its order.
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = ammunitionCalibers)]
 pub fn ammunition_calibers() -> Result<Vec<Ts<AmmunitionCaliber>>, JsValue> {
     calibers()
@@ -257,6 +271,7 @@ pub fn ammunition_calibers() -> Result<Vec<Ts<AmmunitionCaliber>>, JsValue> {
 }
 
 /// The standard ammunition (bullet) types, sorted by the abbreviation.
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = ammunitionTypes)]
 pub fn ammunition_types() -> Result<Vec<Ts<AmmunitionType>>, JsValue> {
     types()

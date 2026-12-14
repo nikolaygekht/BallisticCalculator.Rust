@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/ballistic-calculator", "crates/ballistic-calculator-wasm"]
+members = ["crates/ballistic-calculator", "crates/ballistic-calculator-wasm", "crates/ballistic-calculator-ffi"]
 
 [workspace.package]
 version = "0.1.0"

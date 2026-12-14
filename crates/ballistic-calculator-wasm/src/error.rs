@@ -4,6 +4,7 @@
 //! testable natively; only the `#[wasm_bindgen]` shell turns it into a thrown JS `Error` with a
 //! `code` property ([`FacadeError::into_js`]).
 
+#[cfg(feature = "js")]
 use wasm_bindgen::JsValue;
 
 /// The argument is not an object of the declared shape (a missing property, a wrong type, a
@@ -59,6 +60,7 @@ impl FacadeError {
     }
 
     /// The thrown JS value: an `Error` with the message and a `code` property.
+    #[cfg(feature = "js")]
     pub fn into_js(self) -> JsValue {
         let error = js_sys::Error::new(&self.message);
         // setting a property on a fresh Error object cannot fail
@@ -77,6 +79,7 @@ impl From<ballistic_calculator::Error> for FacadeError {
     }
 }
 
+#[cfg(feature = "js")]
 impl From<FacadeError> for JsValue {
     fn from(error: FacadeError) -> Self {
         error.into_js()
@@ -110,6 +113,7 @@ pub fn from_serde(error: impl std::fmt::Display) -> FacadeError {
 }
 
 /// The error of a failed `into_ts()` of a result: `INTERNAL`.
+#[cfg(feature = "js")]
 pub fn internal(error: impl std::fmt::Display) -> JsValue {
     FacadeError::new(INTERNAL, error.to_string()).into_js()
 }

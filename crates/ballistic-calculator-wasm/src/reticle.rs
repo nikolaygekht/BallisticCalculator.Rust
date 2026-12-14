@@ -11,11 +11,17 @@ use ballistic_calculator::reticle::data as rd;
 use ballistic_calculator::reticle::draw::{ReticleDrawController, SvgCanvas};
 use gehtsoft_measurements::{AngularUnit, DistanceUnit, Measurement};
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "js")]
 use tsify::{Ts, Tsify};
+#[cfg(feature = "js")]
 use wasm_bindgen::prelude::*;
 
-use crate::error::{FacadeError, from_serde, internal};
-use crate::measurement::{parse, parse_opt, string_argument};
+use crate::error::FacadeError;
+#[cfg(feature = "js")]
+use crate::error::{from_serde, internal};
+#[cfg(feature = "js")]
+use crate::measurement::string_argument;
+use crate::measurement::{parse, parse_opt};
 
 /// `path.name`, or `name` when `path` is empty.
 fn field(path: &str, name: &str) -> String {
@@ -31,13 +37,14 @@ fn field(path: &str, name: &str) -> String {
 
 /// A point (or a size) of a reticle in angles (engine `ReticlePosition`): `x` grows to the
 /// right of the zero point, `y` upwards.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 pub struct ReticlePosition {
     /// The horizontal coordinate.
-    #[tsify(type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
     pub x: String,
     /// The vertical coordinate.
-    #[tsify(type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
     pub y: String,
 }
 
@@ -58,7 +65,8 @@ impl ReticlePosition {
 }
 
 /// The stroke style of an element; omitted = `"solid"`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 pub enum ReticleLineStyle {
     /// A continuous line.
     #[serde(rename = "solid")]
@@ -90,7 +98,8 @@ impl ReticleLineStyle {
 }
 
 /// Where the position of a text is relative to the text; omitted = `"left"`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 pub enum TextAnchor {
     /// The position is the left end of the text.
     #[serde(rename = "left")]
@@ -122,7 +131,8 @@ impl TextAnchor {
 }
 
 /// A straight line.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ReticleLine {
     /// The start.
@@ -130,48 +140,50 @@ pub struct ReticleLine {
     /// The end.
     pub end: ReticlePosition,
     /// The line width; omitted = the thinnest line.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_width: Option<String>,
     /// The color (an SVG/HTML color); omitted = black.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
     /// The stroke style; omitted = solid.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_style: Option<ReticleLineStyle>,
 }
 
 /// A circle.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ReticleCircle {
     /// The center.
     pub center: ReticlePosition,
     /// The radius.
-    #[tsify(type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
     pub radius: String,
     /// Whether the circle is filled; omitted = not filled.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fill: Option<bool>,
     /// The line width; omitted = the thinnest line.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_width: Option<String>,
     /// The line and fill color; omitted = black.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
     /// The stroke style; omitted = solid.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_style: Option<ReticleLineStyle>,
 }
 
 /// A rectangle.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ReticleRectangle {
     /// The top-left corner.
@@ -179,46 +191,48 @@ pub struct ReticleRectangle {
     /// The width (`x`) and the height (`y`).
     pub size: ReticlePosition,
     /// Whether the rectangle is filled; omitted = not filled.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fill: Option<bool>,
     /// The line width; omitted = the thinnest line.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_width: Option<String>,
     /// The line and fill color; omitted = black.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
     /// The stroke style; omitted = solid.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_style: Option<ReticleLineStyle>,
 }
 
 /// A text label.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ReticleText {
     /// The position: where `anchor` says horizontally, the bottom of the text vertically.
     pub position: ReticlePosition,
     /// The height of the text.
-    #[tsify(type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
     pub text_height: String,
     /// The text.
     pub text: String,
     /// The anchor; omitted = left.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub anchor: Option<TextAnchor>,
     /// The color; omitted = black.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
 }
 
 /// A step of a path.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(tag = "type")]
 pub enum ReticlePathElement {
     /// Moves the pen to `position` without drawing.
@@ -239,7 +253,7 @@ pub enum ReticlePathElement {
         /// The end of the arc.
         position: ReticlePosition,
         /// The radius.
-        #[tsify(type = "AngleString")]
+        #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
         radius: String,
         /// Whether the arc goes clockwise.
         clockwise: bool,
@@ -250,23 +264,24 @@ pub enum ReticlePathElement {
 }
 
 /// A figure made of lines and arcs.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ReticlePath {
     /// Whether the path is closed and filled; omitted = not filled.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fill: Option<bool>,
     /// The line width; omitted = the thinnest line.
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_width: Option<String>,
     /// The line and fill color; omitted = black.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
     /// The stroke style; omitted = solid.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_style: Option<ReticleLineStyle>,
     /// The steps, in drawing order (may be omitted in an input).
@@ -275,7 +290,8 @@ pub struct ReticlePath {
 }
 
 /// An element of a reticle, tagged by `type`.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(tag = "type")]
 pub enum ReticleElement {
     /// A line.
@@ -297,22 +313,24 @@ pub enum ReticleElement {
 
 /// A bullet drop compensator point: a mark labelled with the distance at which the trajectory
 /// crosses it (see `drawReticleSvg`).
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ReticleBulletDropCompensatorPoint {
     /// The position of the mark.
     pub position: ReticlePosition,
     /// The horizontal offset of the label from the mark (positive = to the right).
-    #[tsify(type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
     pub text_offset: String,
     /// The height of the label.
-    #[tsify(type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
     pub text_height: String,
 }
 
 /// A reticle (engine `ReticleDefinition`): elements in angles relative to the zero point, `x`
 /// to the right, `y` upwards.
-#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct ReticleDefinition {
     /// The name.
@@ -321,7 +339,7 @@ pub struct ReticleDefinition {
     pub size: ReticlePosition,
     /// The zero point, measured from the top-left corner (`x` to the right, `y` downwards);
     /// omitted = the center.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zero: Option<ReticlePosition>,
     /// The elements, in drawing order (may be omitted in an input, as in the engine's JSON).
@@ -329,7 +347,7 @@ pub struct ReticleDefinition {
     pub elements: Vec<ReticleElement>,
     /// The bullet drop compensator points (may be omitted in an input; always present in a
     /// result).
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default)]
     pub bullet_drop_compensator: Vec<ReticleBulletDropCompensatorPoint>,
 }
@@ -562,6 +580,7 @@ pub fn write(reticle: &ReticleDefinition) -> Result<String, FacadeError> {
 /// Throws an `Error` with the `code` `INVALID_XML` (not well-formed, not a reticle, a required
 /// attribute missing, a value that cannot be read), or `INVALID_INPUT` when `text` is not a
 /// string.
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = readReticle)]
 pub fn read_reticle(
     #[wasm_bindgen(unchecked_param_type = "string")] text: JsValue,
@@ -575,20 +594,25 @@ pub fn read_reticle(
 ///
 /// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT` (the message names
 /// the property, e.g. `elements[3].start.x`).
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = writeReticle)]
 pub fn write_reticle(reticle: Ts<ReticleDefinition>) -> Result<String, JsValue> {
     let reticle = reticle.to_rust().map_err(from_serde)?;
     Ok(write(&reticle)?)
 }
 
+/// The pure part of `milDotReticle`.
+pub fn mil_dot() -> ReticleDefinition {
+    ReticleDefinition::from_engine(&bc::reticle::mil_dot_reticle())
+}
+
 /// The Mil-Dot reticle: 12 × 12 mrad, the zero in the center, dots every mrad from −4 to +4 on
 /// both axes, and 8 bullet drop compensator points on the vertical dots (−1…−4 and +1…+4 mrad;
 /// the C# library 1.1.13 has only the lower four).
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = milDotReticle)]
 pub fn mil_dot_reticle() -> Result<Ts<ReticleDefinition>, JsValue> {
-    ReticleDefinition::from_engine(&bc::reticle::mil_dot_reticle())
-        .into_ts()
-        .map_err(internal)
+    mil_dot().into_ts().map_err(internal)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -615,62 +639,71 @@ pub struct ReticleTrajectoryPoint {
 }
 
 /// The bullet drop compensator labels of `drawReticleSvg`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct BdcOverlay {
     /// The trajectory from `calculateTrajectory` (as returned; any output units), calculated
     /// with the zero of the sight, with a step of 25 yd or less.
-    #[tsify(
-        type = "Pick<TrajectoryPoint, \"distance\" | \"dropAdjustment\" | \"windageAdjustment\">[]"
+    #[cfg_attr(
+        feature = "js",
+        tsify(
+            type = "Pick<TrajectoryPoint, \"distance\" | \"dropAdjustment\" | \"windageAdjustment\">[]"
+        )
     )]
     pub trajectory: Vec<ReticleTrajectoryPoint>,
     /// The zero distance of the sight.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub zero: String,
     /// `true`: label the crossings before the zero (a near BDC); `false`: at and past it (a far
     /// BDC).
     pub near: bool,
     /// The unit of the label distances, e.g. `"yd"`.
-    #[tsify(type = "DistanceUnitName")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceUnitName"))]
     pub units: String,
     /// The color of the labels; default `"black"`.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
 }
 
 /// A target of `drawReticleSvg`: a square drawn where the trajectory hits at `distance`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct TargetOverlay {
     /// The trajectory from `calculateTrajectory`; it must extend past `distance`.
-    #[tsify(
-        type = "Pick<TrajectoryPoint, \"distance\" | \"dropAdjustment\" | \"windageAdjustment\">[]"
+    #[cfg_attr(
+        feature = "js",
+        tsify(
+            type = "Pick<TrajectoryPoint, \"distance\" | \"dropAdjustment\" | \"windageAdjustment\">[]"
+        )
     )]
     pub trajectory: Vec<ReticleTrajectoryPoint>,
     /// The size of a side of the target.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub size: String,
     /// The distance to the target.
-    #[tsify(type = "DistanceString")]
+    #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub distance: String,
     /// The color of the target; default `"red"`.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
     /// The width of the target's outline; default 1/500 of the reticle's width (the C# library
     /// uses one canvas unit, too thin to see).
-    #[tsify(optional, type = "AngleString")]
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_width: Option<String>,
 }
 
 /// The options of `drawReticleSvg`.
-#[derive(Clone, Debug, Deserialize, Serialize, Tsify)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct DrawReticleSvgOptions {
     /// The `<title>` of the document; omitted or empty = none.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
     /// The width of the image in CSS units, e.g. `"5in"`, `"400px"`, `"100%"`.
@@ -678,20 +711,20 @@ pub struct DrawReticleSvgOptions {
     /// The height of the image in CSS units.
     pub height: String,
     /// The width of the view box (the drawing coordinates); a positive integer, default 10000.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub view_box_width: Option<i32>,
     /// The height of the view box relative to its width; default 1 (the reticle is stretched
     /// to the view box).
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub y_to_x_ratio: Option<f64>,
     /// Bullet drop compensator labels, drawn after the reticle.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bdc: Option<BdcOverlay>,
     /// Targets, drawn last, in order.
-    #[tsify(optional)]
+    #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub targets: Option<Vec<TargetOverlay>>,
 }
@@ -833,6 +866,7 @@ pub fn draw_svg(
 ///
 /// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`, `UNKNOWN_UNIT`
 /// (`bdc.units`), `INVALID_ARGUMENT` (a view box that is not at least 1 × 1).
+#[cfg(feature = "js")]
 #[wasm_bindgen(js_name = drawReticleSvg)]
 pub fn draw_reticle_svg(
     reticle: Ts<ReticleDefinition>,

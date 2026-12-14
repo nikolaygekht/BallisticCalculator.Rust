@@ -12,13 +12,21 @@ publish.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = ["js"]
+# The JS side: the `#[wasm_bindgen]` functions, the TypeScript types (tsify), js-sys. Without it
+# the crate is only its pure Rust layer (the serde input/output model, the conversions, the
+# calls, `FacadeError`), which `ballistic-calculator-ffi` uses natively with
+# `default-features = false` so that no wasm-bindgen code ends up in the C library.
+js = ["dep:wasm-bindgen", "dep:js-sys", "dep:tsify"]
+
 [dependencies]
 ballistic-calculator.workspace = true
 gehtsoft-measurements.workspace = true
-wasm-bindgen.workspace = true
-js-sys.workspace = true
+wasm-bindgen = { workspace = true, optional = true }
+js-sys = { workspace = true, optional = true }
 serde.workspace = true
-tsify.workspace = true
+tsify = { workspace = true, optional = true }
 
 [dev-dependencies]
 serde_json = "1.0.157"

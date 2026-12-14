@@ -145,7 +145,7 @@ every unit name parameter uses the generated `…UnitName` types. Optional field
 
 From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-unknown`.
 
-0. ✅ (2026-12-13, uncommitted) **Setup**: workspace skeleton, golden generator project
+0. ✅ (2026-12-13) **Setup**: workspace skeleton, golden generator project
    skeleton, .NET 8 probe of `TimeSpan.FromSeconds` quantization. Done: workspace
    (`crates/ballistic-calculator`, `crates/ballistic-calculator-wasm` with a `version()` stub),
    `tools/golden` (net8.0 + net10.0, `timespan` mode), `tests/data/golden/timespan.tsv`,
@@ -153,11 +153,11 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    (cargo warns about unused ones). `measurements/Cargo.toml` got a `[lints]` table: cargo
    1.100 warns about a path dependency without one when the using workspace has
    `[workspace.lints]`.
-0b. ✅ (2026-12-13, uncommitted) **JS vertical slice** (de-risks the least certain part early, right after measurements
+0b. ✅ (2026-12-13) **JS vertical slice** (de-risks the least certain part early, right after measurements
    parsing exists): one wasm function taking a struct with a measurement-string field typed by a
    template-literal TS type, built for all three targets into one npm package with conditional
    `exports`, smoke-tested from Node, a plain browser page and a Vite project.
-1. ✅ (2026-12-13, uncommitted) **Drag & atmosphere**: `BallisticCoefficient` (text form `"0.325G7"`, `"F1GC"`), `DragTableId`,
+1. ✅ (2026-12-13) **Drag & atmosphere**: `BallisticCoefficient` (text form `"0.325G7"`, `"F1GC"`), `DragTableId`,
    G1…RA4 tables, `DragTable` fit/find, `Atmosphere` (+ ICAO, density altitude). Ported tests.
    Done (`src/drag/`, `src/atmosphere.rs`, `src/error.rs`):
    - `DragTable::standard(id) -> Result<&'static DragTable>` (`LazyLock` per table; `GC` →
@@ -179,12 +179,12 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    - Ported: `AtmosphereTest` (`SaveAndRestore`, JSON, in phase 5), `BallisticCoefficientTest`
      (`Serialize`, JSON, in phase 5), `DragTableTest.TestTable` for **all 9** tables (C#: 5). The
      `.drg` tests come with phase 2/5.
-2. ✅ (2026-12-13, uncommitted) **Calculator** (main milestone): data model (`Ammunition`, `Rifle`, `Sight`, `Rifling`,
+2. ✅ (2026-12-13) **Calculator** (main milestone): data model (`Ammunition`, `Rifle`, `Sight`, `Rifling`,
    `ZeroingParameters`, `Wind`, `ShotParameters`, `TrajectoryPoint`, `ZeroCalculatedParameters`),
    `BallisticMath`, `Calculate`, `CalculateZeroParameters`, both integrators. All reference
    tables green. (`DrgDragTable` reading is pulled in here as far as the `.drg` reference
    tests need it.)
-   Engine done 2026-12-13 (uncommitted): `src/data.rs` (`Ammunition` +
+   Engine done 2026-12-13: `src/data.rs` (`Ammunition` +
    `ballistic_coefficient_value` = C# `GetBallisticCoefficient`, `AmmunitionLibraryEntry`,
    `TwistDirection`, `Rifling`, `Sight`, `ZeroingParameters`, `Rifle`, `Wind`), `src/shot.rs`
    (`ShotParameters` + `apply`, `ZeroCalculatedParameters`, `TrajectoryPoint`),
@@ -222,7 +222,7 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    non-ammunition round trips of `CalculatorSerializerTest` (only ammunition and reticle XML
    are in scope; see the header of `tests/xml_ammunition.rs`). The reticle tests (`Reticle/*`,
    `ReticleSerializerTest`) came with phase 6.
-3. ✅ (2026-12-13, uncommitted) **Tools**: `BallisticCoefficientConverter`, `BarrelTwist`, `MovingTargetLead`,
+3. ✅ (2026-12-13) **Tools**: `BallisticCoefficientConverter`, `BarrelTwist`, `MovingTargetLead`,
    `PointBlankRange`, `RadarDragTableFactory`, `HitProbability`.
    Done in `src/tools/` (module per C# class, free functions, result structs with public
    fields): `ballistic_coefficient_converter::{convert, convert_at_velocity}`,
@@ -242,7 +242,7 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    test depended on a specific `System.Random` sequence) + the three Warner tests that needed
    the radar factory. **151 tests in the crate, all pass, none ignored.** Still skipped: the C#
    `null`-argument tests; the `.drg` save/reopen halves (since ported in phase 5, see phase 2).
-4. ✅ (2026-12-13, uncommitted; browser and Vite pages checked in Chrome: PASS, identical rows) **wasm + npm + TypeScript**: full facade on top of the 0b slice, smoke tests, the reference tests under
+4. ✅ (2026-12-13; browser and Vite pages checked in Chrome: PASS, identical rows) **wasm + npm + TypeScript**: full facade on top of the 0b slice, smoke tests, the reference tests under
    wasm. Done: the API of "Phase 4 facade API" (`convertDistance` of 0b removed), see
    `js/README.md`. Choices where the design was open: `wind` is an array (`WindInput[]`);
    `calculateZero`'s `shot` is a `ZeroShotInput` (every `ShotInput` property optional, only
@@ -270,7 +270,7 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    `DragTable::custom` (strictly ascending Mach), while `DrgDragTable::parse` (C# `Open`) skips
    that check — a `.drg` with non-ascending points reads but is rejected as `dragTable`
    (`INVALID_DRAG_TABLE`); the reference files are fine.
-5. ✅ (2026-12-13, uncommitted) **Files**: `.drg` read/write (`DrgDragTable`, `DrgDragTableFactory`), `.ammo` legacy +
+5. ✅ (2026-12-13) **Files**: `.drg` read/write (`DrgDragTable`, `DrgDragTableFactory`), `.ammo` legacy +
    BXml reader (`quick-xml`), `AmmunitionLibraryEntry`, caliber/ammo-type dictionaries, JSON
    (serde) for the data model; exposed through the wasm facade too.
    Done (the decisions of "Decided at the start of phase 5" as implemented):
@@ -330,7 +330,7 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    - Totals (2026-12-13): engine 209 tests + 11 doctests, facade 23 unit tests (243 in the
      workspace, none ignored); Node 28/28; `tsc` clean; `vite build` passes. Browser pages
      not re-checked for phase 5.
-6. ✅ (2026-12-13, uncommitted; the browser page not yet opened) **Reticles** (wanted, user
+6. ✅ (2026-12-13; browser page checked in Chrome 2026-12-14: PASS, drawing as expected) **Reticles** (wanted, user
    2026-12-13): the reticle model, `MilDotReticle`, `.reticle` BXml read **and** write, the
    draw controller and the SVG renderer; exposed through the wasm facade.
    Decided (user, 2026-12-13): the **Mil-Dot BDC defect is fixed** (C# `CLAUDE/DEFECTS.md` #1,
@@ -427,23 +427,84 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
      with a real trajectory passed as returned — far and near BDC, a target, a well-formedness
      check —, the error codes); `tsc` clean (16 `@ts-expect-error`, 6 new); `vite build`
      passes; `cargo doc` without warnings. `js/test/browser/index.html` also draws the Mil-Dot
-     with a far BDC and a target (inline SVG, `DOMParser` checks) — not opened yet.
-7. **C API** (user, 2026-12-13): a new crate `crates/ballistic-calculator-ffi` — the third facade
-   next to the engine and the wasm one, so the engine stays free of `unsafe`. `cdylib` (`.dll` /
-   `.so`) + `staticlib`; header generated by `cbindgen`. Proposed shape (decide details at the
-   start of the phase): JSON in / JSON out over the phase 5 serde model —
-   `bc_calculate_zero(const char *json)`, `bc_calculate_trajectory(const char *json)`, one
-   function per tool and per file operation (`readAmmunition`, `writeAmmunition`, `readDrg`,
-   `writeDrg`, dictionaries), returning a heap string freed by `bc_free_string`; errors as a
-   status code + message (the same codes as the JS `FacadeError`); `catch_unwind` at every
-   entry point so no panic crosses into C. The same library serves C#
-   (P/Invoke), Python (ctypes), etc. Tests: Rust-side tests through the C ABI, plus a C test
-   program compiled in WSL (gcc) running a reference table.
+     with a far BDC and a target (inline SVG, `DOMParser` checks) — opened in Chrome
+     2026-12-14 (rebuilt `js/dist`, served over HTTP): PASS, no console errors; crosshair with
+     dots, labels 405 / 500 / 580 / 655 yd (the 5 yd step of the page) right of the lower dots,
+     the red 18 in target outline visible around the 500 yd dot.
+7. ✅ (2026-12-14; Linux `.so` / `.a` only — Windows `.dll` / `.lib` deferred, user
+   2026-12-14, see "Decided about the first release") **C API** (user, 2026-12-13; "go ahead", 2026-12-14 — the details below are Claude's design, not yet reviewed by the user): a new crate
+   `crates/ballistic-calculator-ffi` — the third facade next to the engine and the wasm one, so
+   the engine stays free of `unsafe`. `cdylib` + `staticlib` (+ `rlib` for the tests); header
+   `include/ballistic_calculator.h` generated by cbindgen 0.29 (dev-dependency; committed;
+   `tests/header.rs` fails when it is stale, `BC_UPDATE_HEADER=1` regenerates it, and checks
+   that it declares exactly the 25 exported functions). The original proposal said "over the
+   phase 5 serde model"; done instead over the **JS facade's pure layer**, so C and JS share one
+   JSON model, one set of conversions, property-path messages and error codes:
+   - **The facade's `js` feature** (default on): wasm-bindgen, js-sys, tsify and the
+     `#[wasm_bindgen]` shell are optional; every `#[tsify]` / `derive(Tsify)` became
+     `cfg_attr(feature = "js", …)`, every shell item `#[cfg(feature = "js")]` (also
+     `FacadeError::into_js`, `internal`, `string_argument`, the `Math.random` seed); a pure
+     `reticle::mil_dot()` was added. Why: a spike that depended on the facade as it was exported
+     8 `__wbindgen_*` runtime symbols from the `.so` (wasm-bindgen's `#[no_mangle]` items are
+     not target-gated). The ffi crate depends on it with `default-features = false`. Caveat:
+     `cargo build --workspace` unifies features (the facade is then built with `js`), so the C
+     library is built with `-p ballistic-calculator-ffi`; `tests/c/run.sh` checks the exports.
+     The generated `.d.ts` of `js/dist/{web,node}` is byte-identical before and after.
+   - **API**: one function per JS function — `bc_calculate_zero`, `bc_calculate_trajectory`,
+     the tools (`bc_convert_ballistic_coefficient`, `bc_barrel_twist_stability`,
+     `bc_recommended_twist`, `bc_recommend_twist`, `bc_moving_target_lead`,
+     `bc_point_blank_range`, `bc_hit_probability`, `bc_radar_drag_table`), files (`bc_read_drg`,
+     `bc_write_drg`, `bc_read_ammunition`, `bc_write_ammunition`, `bc_ammunition_calibers`,
+     `bc_ammunition_types`), reticles (`bc_read_reticle`, `bc_write_reticle`,
+     `bc_mil_dot_reticle`, `bc_draw_reticle_svg(reticle, options, output)`), measurements
+     (`bc_convert_measurement(value, unit, output)`, `bc_measurement_value(value, unit, double
+     *result, output)`), `bc_version`, `bc_status_code`, `bc_free_string` — 25 in all. Reticles
+     and measurements are in although the plan predates them (parity with JS: one model to
+     document in phase 9).
+   - **Calling convention** (stateless, thread-safe; no "last error" global):
+     `BcStatus f(inputs…, char **output)`; inputs NUL-terminated UTF-8 (JSON, or file text for
+     the `read_*` functions); `*output` = the result (JSON / file text) on success, the plain
+     error **message** on an error (the code is the return value), freed by `bc_free_string`
+     (accepts `NULL`); `*output` is `NULL` when there is nothing to return
+     (`bc_measurement_value` on success). `NULL` / non-UTF-8 input or JSON of the wrong shape →
+     `BC_STATUS_INVALID_INPUT` ("input: …", "options: …"); `NULL` `output` →
+     `INVALID_INPUT` with nothing written; `catch_unwind` → `BC_STATUS_INTERNAL` ("panic: …");
+     a result with a NUL character → `INTERNAL` (a message drops its NULs).
+   - **`BcStatus`** (`#[repr(i32)]`; in C `typedef int32_t BcStatus` + `BC_STATUS_*`
+     constants): OK 0, INVALID_INPUT 1, INVALID_MEASUREMENT 2, UNKNOWN_UNIT 3, INVALID_FORMAT 4,
+     INVALID_BALLISTIC_COEFFICIENT 5, UNKNOWN_DRAG_TABLE 6, CUSTOM_DRAG_TABLE_REQUIRED 7,
+     INVALID_DRAG_TABLE 8, INVALID_DRG_FILE 9, INVALID_ARGUMENT 10,
+     UNUSABLE_BALLISTIC_COEFFICIENT 11, TRAJECTORY_CANNOT_BE_CALCULATED 12,
+     ZERO_RANGE_CANNOT_BE_REACHED 13, NO_SOLUTION 14, INVALID_XML 15, INVALID_DATA 16, ERROR 98
+     (an unknown code), INTERNAL 99 — exactly the JS `code`s; numbers stable.
+     `bc_status_code(int32_t)` takes a plain integer (an out-of-range enum value would be UB in
+     Rust) and gives `"UNKNOWN_STATUS"` for a non-status.
+   - `bc_hit_probability` without a seed: `RandomState` (OS randomness) hashed with the time.
+   - Lints: own `[lints.rust]` (`missing_docs`, `unsafe_op_in_unsafe_fn = deny`) — the
+     workspace `forbid(unsafe_code)` cannot be relaxed per crate; every entry point is
+     `pub unsafe extern "C"` with a `# Safety` section.
+   - Tests (2026-12-14): **24** in the crate — 7 unit (panic → INTERNAL, NUL handling, unknown
+     code, the status table covers every facade code), 15 through the C ABI (`tests/abi.rs`:
+     NULLs, non-UTF-8, bad JSON, error codes and property paths, 8 concurrent threads, every
+     function compared with the pure layer's JSON, the C#-written `.ammox` (4) and `.reticle`
+     (5) files read and written back byte for byte, `.drg` round trip), 2 header tests.
+     `tests/c/run.sh` (WSL): release build, `nm -D` shows only the 25 `bc_*` symbols,
+     `reference.c` compiled with gcc 13 `-std=c11 -Wall -Wextra -Wpedantic -Werror`, the
+     header also as C++17, linked with the `.so` and with the `.a` (`-lgcc_s -lutil -lrt
+     -lpthread -lm -ldl -lc` from `--print native-static-libs`); both run the C#
+     `TrajectoryTest` (8 tables, 1000 yd) and `CoriolisTrajectoryTest` (6 tables, 2000 yd)
+     with the C# tolerances: **PASS**; with tolerances tightened 100× the Coriolis tables fail
+     (519 checks), so the comparison is live. Workspace: 388 Rust tests, clippy (also the
+     facade without `js`), fmt, wasm32 check, `cargo doc` clean; `js/build.sh` + Node 32/32.
+   - **Not done (deferred, user 2026-12-14)**: the Windows `.dll` / `.lib` (Rust exists only in
+     WSL; needs the MSVC toolchain on Windows or the `x86_64-pc-windows-gnu` target + mingw-w64
+     in WSL — ask before installing); a C# P/Invoke or Python ctypes check.
 8. **Samples** (user, 2026-12-13): a trajectory calculation sample in each target —
    - Rust: `examples/` in the engine crate (`cargo run --example trajectory`);
    - JavaScript with WASM: Node and a plain browser page (and/or a bundler), using the npm
      package `@nikolaygekht/ballistic-calculator`;
-   - C: a `.c` file + build instructions (gcc / MSVC) against the phase 7 library and header.
+   - C: a `.c` file + build instructions (gcc on Linux; MSVC later, with the Windows library)
+     against the phase 7 library and header.
    Each sample is built and run by a check script, and referenced from the READMEs.
 9. **Documentation** (user, 2026-12-13): a docgen site (Gehtsoft's docgen, like the C#
    libraries), **hand-written, no auto-generation** — the API is small and stable, so no Rust
@@ -456,8 +517,10 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    done. Proper README for each repo and crate, rustdoc complete, `js/README.md` as the npm
    README; `Cargo.toml` metadata (`description`, `repository`, `readme`, `keywords`,
    `categories`, `rust-version`, `include`/`exclude` so `tests/data` stays out of the crate);
-   `publish = false` on the wasm crate; `"private": true` dropped and `"files"` checked in
-   `js/package.json`. Release order: measurements first (tag), then switch the calculator's
+   `publish = false` on the wasm crate (note: `ballistic-calculator-ffi` depends on it — its pure
+   layer — so publishing the C API crate means publishing the facade too, or moving the pure
+   layer into its own crate; the ffi crate itself is a `cdylib` for C, `publish = false` too);
+   `"private": true` dropped and `"files"` checked in `js/package.json`. Release order: measurements first (tag), then switch the calculator's
    path dependency to it, then tag the calculator. Distribution starts with **GitHub
    Releases**: a git tag per crate (Rust users depend on `git` + `tag`) and the `npm pack`
    `.tgz` attached to the calculator release. crates.io / npmjs.com may follow later (they
@@ -477,6 +540,12 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
   (`<ammunition-library-entry>`, the app's `.ammox`); the legacy `.ammo` (`<ammo-info-ex>`) is
   read-only. Rifle/atmosphere/trajectory/reticle XML: not requested (reticle XML was added
   with phase 6, read and write).
+
+## Decided about the first release (user, 2026-12-14)
+
+- First release: **JavaScript (npm package) and Linux (Rust crate, C library `.so` / `.a`)**,
+  with full samples (phase 8) and the documentation (phase 9). Windows (the `.dll` / `.lib`,
+  MSVC instructions, a C# P/Invoke check) and anything else come after that release.
 
 ## Decided about publishing (user, 2026-12-13)
 
