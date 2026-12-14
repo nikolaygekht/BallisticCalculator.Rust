@@ -483,7 +483,8 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    - Lints: own `[lints.rust]` (`missing_docs`, `unsafe_op_in_unsafe_fn = deny`) — the
      workspace `forbid(unsafe_code)` cannot be relaxed per crate; every entry point is
      `pub unsafe extern "C"` with a `# Safety` section.
-   - Tests (2026-12-14): **24** in the crate — 7 unit (panic → INTERNAL, NUL handling, unknown
+   - Tests (2026-12-14): **24** in the crate (25 since phase 8: `json_numbers_are_exact`, after
+     the `float_roundtrip` fix described there) — 7 unit (panic → INTERNAL, NUL handling, unknown
      code, the status table covers every facade code), 15 through the C ABI (`tests/abi.rs`:
      NULLs, non-UTF-8, bad JSON, error codes and property paths, 8 concurrent threads, every
      function compared with the pure layer's JSON, the C#-written `.ammox` (4) and `.reticle`
@@ -499,13 +500,52 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    - **Not done (deferred, user 2026-12-14)**: the Windows `.dll` / `.lib` (Rust exists only in
      WSL; needs the MSVC toolchain on Windows or the `x86_64-pc-windows-gnu` target + mingw-w64
      in WSL — ask before installing); a C# P/Invoke or Python ctypes check.
-8. **Samples** (user, 2026-12-13): a trajectory calculation sample in each target —
-   - Rust: `examples/` in the engine crate (`cargo run --example trajectory`);
-   - JavaScript with WASM: Node and a plain browser page (and/or a bundler), using the npm
-     package `@nikolaygekht/ballistic-calculator`;
-   - C: a `.c` file + build instructions (gcc on Linux; MSVC later, with the Windows library)
-     against the phase 7 library and header.
-   Each sample is built and run by a check script, and referenced from the READMEs.
+8. ✅ (2026-12-14) **Samples** (user, 2026-12-13; "a good set, showing everything",
+   2026-12-14 — the set below is Claude's design): `examples/` (README with the table of samples)
+   - **Six samples in each language**, the same content: `trajectory` (zero, atmosphere, two
+     wind zones with `maximumRange`, Coriolis, spin drift, output units, clicks, stability),
+     `measurements` (units; the Rust one also the serde JSON of the data model), `ammunition`
+     (legacy `.ammo` + `.ammox` read, `.ammox` write, the caliber / bullet type dictionaries,
+     calculate with an entry), `drag_table` (`.drg` read + calculate vs G7 0.218, a radar table
+     from Doppler readings, `.drg` write and read back), `tools` (BC conversion at a velocity
+     and at Mach, twist stability / recommended / range, moving target lead, point-blank range,
+     hit probability with a seed), `reticle` (Mil-Dot SVG with the far BDC in blue and a target,
+     `bdc.reticle` read and drawn, a reticle of every element kind built in code, written as
+     `.reticle`, read back, drawn). Only the far BDC (the near-BDC muzzle-row question is open).
+     Rust: `crates/ballistic-calculator/examples/*.rs` (+ `common/mod.rs`; `cargo run -p
+     ballistic-calculator --example <name> [out]`), the engine's typed API. JS: `examples/js/`
+     — a separate npm project depending on `file:../../js` (`node/*.mjs`, `node/typescript.ts`
+     run by Node's type stripping and checked by `tsc` with three `@ts-expect-error` lines,
+     `browser/index.html`, served by `serve.mjs` — `npm run serve`: a `file://` page cannot load
+     modules and WebAssembly; opened that way the page says how to start it). C: `examples/c/` (Makefile, `common.[ch]`, six `.c`; JSON with
+     **cJSON 1.7.19 vendored** in `third_party/cjson/` — the user's choice, 2026-12-14; MIT).
+     Inputs: `examples/data/` (copies of C# files, see its README); outputs: the folder given
+     as argument, default `<temp>/ballistic-calculator-examples/<language>`.
+   - **Identical output across the three APIs**: trajectory, ammunition, drag_table, tools and
+     reticle print exactly `examples/expected/*.txt` (written from the Rust run) in Rust, JS and
+     C, and write byte-identical `.ammox`, `.drg`, `.reticle` and three `.svg` files. The tables
+     use one formatter per language (fixed decimals, never `-0`).
+   - **`examples/check.sh`** (WSL): Rust examples; `js/build.sh`, `npm pack`, the `.tgz`
+     installed into `examples/js` (the release form), the six samples + `typescript.ts` + `tsc`;
+     the C library (`-p`), `make`, the six programs; the comparisons; coverage — every `bc_*`
+     of the header in `examples/c/*.c`, every `export function` of the `.d.ts` in the JS
+     samples, a list of Rust API items in the Rust samples. `UPDATE_EXPECTED=1` rewrites
+     `expected/`. Checked that a changed expected line fails it.
+   - **Browser page** checked in Chrome (2026-12-14): the table, the Mil-Dot with the load's BDC
+     (250 / 360 / 455 / 540 yd, as the samples), metric units (m / cm / mrad, labels 235 / 330
+     / 420 / 495 m), an error (`INVALID_MEASUREMENT` with the property path, the field marked
+     `aria-invalid` and focused), a `.ammox` loaded through the file input; no console errors.
+   - **Found and fixed on the way (C API, phase 7)**: `serde_json` in the ffi crate parsed
+     numbers without `float_roundtrip`, so a number could come back 1 ulp off (a radar drag
+     table written as `.drg` through the C API differed in the last digit from the JS one).
+     Feature enabled; regression test `json_numbers_are_exact` (fails without it). Also: cJSON
+     prints a double with 15 digits when it reads back within a relative tolerance, so in
+     principle a number may come back one bit off; with the fix above, routing the tables
+     through cJSON parse + print gave the same bytes (checked), so this is a precaution: the C
+     drag_table sample passes the library's JSON text through (`cJSON_AddRawToObject`), noted
+     in `examples/c/common.h` and the ffi README.
+   - Checks (2026-12-14): `examples/check.sh` PASS; workspace clippy / fmt clean; 389 Rust
+     tests.
 9. **Documentation** (user, 2026-12-13): a docgen site (Gehtsoft's docgen, like the C#
    libraries), **hand-written, no auto-generation** — the API is small and stable, so no Rust
    extractor / `rust2ds` template is built. Contents: overview and articles (concepts, units,
@@ -527,6 +567,10 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    need the measurements crate published first; versions there are permanent). Decide before
    publishing: LGPL and Rust static linking (keep as is, add a static-linking exception, or
    another license).
+   Also (from phase 8): the Rust examples read `../../examples/data` (outside the crate: fine for
+   git dependencies, not for a crates.io package — move or embed the data then); the vendored
+   cJSON (`examples/c/third_party/cjson`, MIT) keeps its `LICENSE` and needs a mention in the
+   release notes / README of the repository.
 
 ## Decided at the start of phase 5 (user, 2026-12-13)
 

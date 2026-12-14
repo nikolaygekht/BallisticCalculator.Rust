@@ -1,0 +1,25 @@
+{
+  "name": "ballistic-calculator-examples",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Samples of the @nikolaygekht/ballistic-calculator npm package: Node (JavaScript, TypeScript) and a plain browser page",
+  "license": "LGPL-2.1-or-later",
+  "type": "module",
+  "dependencies": {
+    "@nikolaygekht/ballistic-calculator": "file:../../js"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  },
+  "scripts": {
+    "trajectory": "node node/trajectory.mjs",
+    "measurements": "node node/measurements.mjs",
+    "ammunition": "node node/ammunition.mjs",
+    "drag_table": "node node/drag_table.mjs",
+    "tools": "node node/tools.mjs",
+    "reticle": "node node/reticle.mjs",
+    "typescript": "node node/typescript.ts",
+    "serve": "node serve.mjs",
+    "typecheck": "tsc -p ."
+  }
+}

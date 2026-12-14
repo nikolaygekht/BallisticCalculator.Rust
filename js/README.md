@@ -156,6 +156,14 @@ the C# reader does), but such points are rejected as `dragTable` and by `writeDr
 (`INVALID_DRAG_TABLE`): the engine builds a table from points only through its checked
 constructor.
 
+## Samples
+
+[`../examples/`](../examples/README.md): six Node samples (`examples/js/node/*.mjs`: trajectory,
+measurements, ammunition files, drag tables, tools, reticles), a TypeScript sample, and a
+calculator page for a plain browser (`examples/js/browser/`, import map, file input, inline
+SVG). `examples/js` is a separate project that installs this package; `bash examples/check.sh`
+runs the samples against the packed `.tgz`.
+
 ## Tests
 
 All from `js/` in WSL, after `bash build.sh` and `npm install`:

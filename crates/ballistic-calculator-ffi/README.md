@@ -82,6 +82,16 @@ committed. `tests/header.rs` fails when it is out of date; regenerate it with
 BC_UPDATE_HEADER=1 cargo test -p ballistic-calculator-ffi --test header
 ```
 
+## Samples
+
+[`examples/c/`](../../examples/c/): six C programs (trajectory, measurements, ammunition files,
+drag tables, tools, reticles) with a Makefile; they build their JSON with cJSON (vendored in
+`examples/c/third_party/`). Note for any JSON library: keep the numbers of a result exact when
+passing it on (cJSON prints 15 digits when they read back within a relative tolerance, so a
+number may come back one bit off; the samples pass the library's own JSON text through
+unchanged). See
+[`examples/README.md`](../../examples/README.md).
+
 ## Tests
 
 - `cargo test -p ballistic-calculator-ffi`: the calling convention (panics, `NULL`s, UTF-8,

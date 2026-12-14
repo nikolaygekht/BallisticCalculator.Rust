@@ -1,0 +1,27 @@
+sierra-168gr-smk.drg:
+  name:   308 Sierra 168gr. (McCoy)
+  source: Radar Data
+  bullet: 168.1 gr, diameter 0.308 in, length 1.226 in
+  15 points: Mach 0.00 Cd 0.1400 ... Mach 2.50 Cd 0.3200
+  ballistic coefficient: F1GC
+
+2650 ft/s, zero 100 yd:   radar table    0.218 G7
+ Range  Drop (in)  Velocity  Drop (in)  Velocity
+     0       -1.5      2650       -1.5      2650
+   100        0.0      2441        0.0      2445
+   200       -4.3      2243       -4.3      2249
+   300      -15.6      2055      -15.5      2063
+   400      -35.2      1877      -35.0      1885
+   500      -64.6      1707      -64.2      1716
+   600     -106.0      1546     -105.2      1553
+   700     -162.0      1394     -160.8      1397
+   800     -236.0      1252     -234.3      1249
+   900     -332.2      1121     -330.1      1114
+  1000     -455.9      1043     -453.8      1039
+
+radar-175gr.drg (352 bytes):
+  name:   175gr SMK radar sample
+  source: sample Doppler readings
+  bullet: 175.0 gr, diameter 0.308 in, length 1.240 in
+  6 points: Mach 1.74 Cd 0.2314 ... Mach 2.31 Cd 0.2064
+  808 m/s, zero 100 yd: at 500 yd drop -54.7 in, velocity 2056 ft/s

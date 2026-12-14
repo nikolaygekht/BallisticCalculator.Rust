@@ -1,0 +1,23 @@
+Ballistic coefficient conversion:
+  0.243 G7 at 2600 ft/s = 0.483 G1
+  0.243 G7 at Mach 1.5  = 0.464 G1
+
+Barrel twist, 175 gr, 0.308 in x 1.24 in, standard atmosphere:
+  stability in a 1:10 in barrel: 2.40
+  the slowest twist for stability 1.5: 1:12.6 in
+  recommended: 1:12.6 in (SG 1.5) to 1:8.9 in (SG 3.0), optimal 1:11.0 in (SG 2.0)
+
+Moving target lead (zero 100 yd):
+  400 yd, flight 0.538 s, 5 mph at 90°: lead 47.3 in = 11.30 MOA
+  400 yd, flight 0.538 s, 3 mph at 45°: lead 20.1 in = 4.80 MOA
+  600 yd, flight 0.879 s, 5 mph at 90°: lead 77.4 in = 12.32 MOA
+
+Point-blank range, zero 200 yd, 8 in vital zone, aim at the center:
+  from 0 yd to 250 yd (danger space 250 yd)
+  highest 2.3 in at 115 yd; crosses the line of sight at 30 and 200 yd
+
+Hit probability, 12 in target at 600 yd, 10 mph crosswind:
+  errors: velocity 1 %, group 1 MOA, range 5 %, wind 20 %; 1000 shots, seed 12345
+  probability 15.7 %
+  shots needed: 5 for 50 %, 14 for 90 %, 18 for 95 %
+  first shot: 16.6 in right, 30.6 in up

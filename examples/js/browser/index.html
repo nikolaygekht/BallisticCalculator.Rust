@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ballistic-calculator in the browser</title>
+  <!--
+    The plain-browser build of the package (no bundler): an import map gives the bare
+    specifier a URL. Here it is the package installed into ../node_modules; on a web site it is
+    wherever you put the dist/web folder (or a CDN). With a bundler (Vite, webpack) import
+    "@nikolaygekht/ballistic-calculator" instead: it initializes itself.
+
+    Run (browsers do not load modules and WebAssembly from file:// pages): in examples/js
+    `npm install`, then `npm run serve`, and open http://127.0.0.1:8765/browser/
+    (see README.md next to this file)
+  -->
+  <script type="importmap">
+    {
+      "imports": {
+        "@nikolaygekht/ballistic-calculator/web": "../node_modules/@nikolaygekht/ballistic-calculator/dist/web/ballistic_calculator.js"
+      }
+    }
+  </script>
+  <style>
+    :root { font-family: system-ui, sans-serif; line-height: 1.4; color-scheme: light; }
+    body { margin: 0 auto; padding: 1rem; max-inline-size: 72rem; }
+    h1 { font-size: 1.5rem; margin-block: 0 0.25rem; }
+    .layout { display: grid; gap: 1.5rem; grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr); align-items: start; }
+    @media (width < 48rem) { .layout { grid-template-columns: minmax(0, 1fr); } }
+    fieldset { border: 1px solid #767676; border-radius: 0.5rem; margin: 0 0 1rem; padding: 0.5rem 1rem 1rem; }
+    legend { font-weight: 600; padding-inline: 0.25rem; }
+    .field { display: flex; flex-direction: column; gap: 0.25rem; margin-block-end: 0.75rem; }
+    .hint { font-size: 0.85rem; color: #555; }
+    input, select, button { font: inherit; font-size: max(1rem, 1em); }
+    input[type="text"] { padding: 0.4rem 0.5rem; border: 1px solid #767676; border-radius: 0.25rem; }
+    input[aria-invalid="true"] { border-color: #b00020; outline: 2px solid #b00020; }
+    :focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+    .radio { display: flex; gap: 1rem; }
+    button[type="submit"] { padding: 0.6rem 1.2rem; min-block-size: 48px; }
+    #status { min-block-size: 1.5rem; }
+    .warning { border: 2px solid #b00020; border-radius: 0.5rem; padding: 0.75rem 1rem; font-weight: 600; }
+    #status.error { color: #b00020; font-weight: 600; }
+    .table-wrapper { overflow: auto; max-block-size: min(32rem, 70vh); border: 1px solid #ccc; border-radius: 0.5rem; }
+    table { border-collapse: separate; border-spacing: 0; inline-size: 100%; font-variant-numeric: tabular-nums; }
+    caption { text-align: start; padding: 0.5rem; font-weight: 600; }
+    th, td { padding: 0.25rem 0.6rem; text-align: end; white-space: nowrap; border-block-end: 1px solid #eee; }
+    thead { position: sticky; inset-block-start: 0; z-index: 1; background: #f4f4f4; }
+    tbody th { position: sticky; inset-inline-start: 0; background: white; }
+    figure { margin: 0; }
+    #reticle svg { display: block; inline-size: 100%; max-inline-size: 26rem; block-size: auto; border: 1px solid #ccc; border-radius: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>ballistic-calculator in the browser</h1>
+  <p id="file-warning" class="warning" hidden>
+    This page must be opened over HTTP: browsers do not load JavaScript modules and WebAssembly
+    from a <code>file://</code> page. In <code>examples/js</code> run <code>npm install</code>, then
+    <code>npm run serve</code>, and open <a href="http://127.0.0.1:8765/browser/">http://127.0.0.1:8765/browser/</a>.
+  </p>
+  <script>
+    // a classic script: it runs even where the module script below cannot load
+    if (location.protocol === "file:") document.getElementById("file-warning").hidden = false;
+  </script>
+  <p class="hint">The engine runs as WebAssembly in this page. Every measurement is text with a unit:
+    <code>2600ft/s</code> or <code>792m/s</code>, <code>100yd</code> or <code>91.44m</code>.
+    Version <span id="version">…</span>.</p>
+
+  <div class="layout">
+    <form id="form" aria-labelledby="form-title">
+      <h2 id="form-title" hidden>Shot</h2>
+      <fieldset>
+        <legend>Ammunition</legend>
+        <div class="field">
+          <label for="file">Load an ammunition file (<code>.ammo</code>, <code>.ammox</code>)</label>
+          <input type="file" id="file" name="file" accept=".ammo,.ammox,.xml">
+        </div>
+        <div class="field">
+          <label for="bc">Ballistic coefficient</label>
+          <input type="text" id="bc" name="bc" value="0.243G7" required aria-describedby="bc-hint"
+                 autocorrect="off" autocapitalize="none" spellcheck="false">
+          <span id="bc-hint" class="hint">Value and drag table: G1, G7, … (e.g. 0.475G1)</span>
+        </div>
+        <div class="field">
+          <label for="weight">Bullet weight</label>
+          <input type="text" id="weight" name="weight" value="175gr" required
+                 autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="velocity">Muzzle velocity</label>
+          <input type="text" id="velocity" name="velocity" value="2600ft/s" required
+                 autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Rifle and conditions</legend>
+        <div class="field">
+          <label for="sight">Sight height</label>
+          <input type="text" id="sight" name="sight" value="1.5in" required
+                 autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="zero">Zero distance</label>
+          <input type="text" id="zero" name="zero" value="100yd" required
+                 autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="wind">Crosswind (from the right)</label>
+          <input type="text" id="wind" name="wind" value="10mph" required
+                 autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Table and reticle</legend>
+        <div class="field">
+          <label for="maximum">Maximum distance</label>
+          <input type="text" id="maximum" name="maximum" value="1000yd" required
+                 autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="step">Step</label>
+          <input type="text" id="step" name="step" value="100yd" required
+                 autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="target">Target on the reticle: size at distance</label>
+          <input type="text" id="target" name="target" value="18in at 500yd" required aria-describedby="target-hint"
+                 autocorrect="off" autocapitalize="none" spellcheck="false">
+          <span id="target-hint" class="hint">e.g. 18in at 500yd, 0.5m at 400m</span>
+        </div>
+        <div class="radio" role="group" aria-label="Units of the results">
+          <span><input type="radio" id="imperial" name="units" value="imperial" checked> <label for="imperial">yd, in, MOA</label></span>
+          <span><input type="radio" id="metric" name="units" value="metric"> <label for="metric">m, cm, mrad</label></span>
+        </div>
+      </fieldset>
+      <button type="submit">Calculate</button>
+      <p id="status" role="status"></p>
+    </form>
+
+    <div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="caption">
+        <table>
+          <caption id="caption">Trajectory</caption>
+          <thead><tr id="head"></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <h2>Mil-Dot reticle</h2>
+      <figure>
+        <div id="reticle"></div>
+        <figcaption class="hint" id="reticle-caption"></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <script type="module">
+    import init, {
+      calculateTrajectory, calculateZero, drawReticleSvg, measurementValue, milDotReticle,
+      readAmmunition, version,
+    } from "@nikolaygekht/ballistic-calculator/web";
+
+    // the plain-browser build fetches its .wasm here (next to the .js file)
+    await init();
+    document.getElementById("version").textContent = version();
+
+    const form = document.getElementById("form");
+    const status = document.getElementById("status");
+    const units = {
+      imperial: { distance: "yd", drop: "in", windage: "in", velocity: "ft/s", energy: "ft-lb", angle: "moa", time: "s" },
+      metric: { distance: "m", drop: "cm", windage: "cm", velocity: "m/s", energy: "J", angle: "mrad", time: "s" },
+    };
+    const angleName = { moa: "MOA", mrad: "mrad" };
+    const field = (name) => form.elements.namedItem(name);
+
+    // which input a property path of an error message belongs to
+    const inputOf = {
+      "ammunition.ballisticCoefficient": "bc", "ammunition.weight": "weight", "ammunition.muzzleVelocity": "velocity",
+      "rifle.sight.sightHeight": "sight", "rifle.zero.distance": "zero", "wind[0].velocity": "wind",
+      "shot.maximumDistance": "maximum", "shot.step": "step", "targets[0].size": "target", "targets[0].distance": "target",
+    };
+
+    function showError(error) {
+      status.className = "error";
+      status.textContent = `${error.code ?? "ERROR"}: ${error.message}`;
+      const name = inputOf[error.message.split(":")[0]];
+      if (name) {
+        field(name).setAttribute("aria-invalid", "true");
+        field(name).focus();
+      }
+    }
+
+    // `value` with `decimals` digits after the point; never "-0"
+    function fixed(value, decimals) {
+      const text = value.toFixed(decimals);
+      return /^-[0.]+$/.test(text) ? text.slice(1) : text;
+    }
+
+    function cell(tag, text) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      return element;
+    }
+
+    function calculate() {
+      for (const input of form.querySelectorAll("[aria-invalid]")) input.removeAttribute("aria-invalid");
+      status.className = "";
+      const u = units[field("units").value];
+      const ammunition = {
+        ballisticCoefficient: field("bc").value.trim(),
+        weight: field("weight").value.trim(),
+        muzzleVelocity: field("velocity").value.trim(),
+      };
+      const rifle = { sight: { sightHeight: field("sight").value.trim() }, zero: { distance: field("zero").value.trim() } };
+      const wind = [{ velocity: field("wind").value.trim(), direction: "90°" }];
+      const [targetSize, targetDistance] = field("target").value.split(/\s+at\s+/).map((s) => s?.trim());
+      try {
+        const zero = calculateZero({ ammunition, rifle });
+        const shot = { ...zero, step: field("step").value.trim(), maximumDistance: field("maximum").value.trim() };
+        const trajectory = calculateTrajectory({ ammunition, rifle, shot, wind, options: { outputUnits: u } });
+
+        // the table
+        const head = document.getElementById("head");
+        head.replaceChildren(...[
+          `Range (${u.distance})`, `Drop (${u.drop})`, `Drop (${angleName[u.angle]})`, `Wind (${u.windage})`,
+          `Wind (${angleName[u.angle]})`, `Velocity (${u.velocity})`, `Energy (${u.energy})`, "Time (s)",
+        ].map((text) => cell("th", text)));
+        document.getElementById("rows").replaceChildren(...trajectory.map((p) => {
+          const row = document.createElement("tr");
+          row.append(
+            cell("th", fixed(measurementValue(p.distance, u.distance), 0)),
+            cell("td", fixed(measurementValue(p.drop, u.drop), 1)),
+            cell("td", fixed(measurementValue(p.dropAdjustment, u.angle), 2)),
+            cell("td", fixed(measurementValue(p.windage, u.windage), 1)),
+            cell("td", fixed(measurementValue(p.windageAdjustment, u.angle), 2)),
+            cell("td", fixed(measurementValue(p.velocity, u.velocity), 0)),
+            cell("td", fixed(measurementValue(p.energy, u.energy), 0)),
+            cell("td", fixed(measurementValue(p.time, "s"), 3)),
+          );
+          return row;
+        }));
+        document.getElementById("caption").textContent =
+          `Trajectory: ${ammunition.ballisticCoefficient}, ${ammunition.weight}, ${ammunition.muzzleVelocity}; ` +
+          `zero ${rifle.zero.distance}; wind ${wind[0].velocity} from the right (wind > 0: the bullet is left)`;
+
+        // the reticle: a finer trajectory (25 yd or less) for the BDC labels and the target
+        const fine = calculateTrajectory({
+          ammunition, rifle, wind,
+          shot: { ...shot, step: u.distance === "yd" ? "5yd" : "5m" },
+        });
+        const svg = drawReticleSvg(milDotReticle(), {
+          title: "Mil-Dot",
+          width: "400px",
+          height: "400px",
+          bdc: { trajectory: fine, zero: rifle.zero.distance, near: false, units: u.distance, color: "blue" },
+          targets: [{ trajectory: fine, size: targetSize ?? "", distance: targetDistance ?? "" }],
+        });
+        // the SVG is generated by the library from numbers and the reticle's own texts: parse it
+        // as a document instead of assigning innerHTML
+        const parsed = new DOMParser().parseFromString(svg, "image/svg+xml");
+        document.getElementById("reticle").replaceChildren(document.importNode(parsed.documentElement, true));
+        document.getElementById("reticle-caption").textContent =
+          `Blue: the distances (${u.distance}) the dots below the center hold for; red: ${targetSize} target at ${targetDistance}, with the wind.`;
+        status.textContent = `${trajectory.length} rows.`;
+      } catch (error) {
+        showError(error);
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      calculate();
+    });
+    for (const input of form.querySelectorAll("input[type=text]")) {
+      input.addEventListener("input", () => input.removeAttribute("aria-invalid"));
+    }
+
+    // an ammunition file of the C# application: read it as text, take its ammunition
+    field("file").addEventListener("change", async () => {
+      const file = field("file").files[0];
+      if (!file) return;
+      try {
+        const entry = readAmmunition(await file.text());
+        field("bc").value = entry.ammunition.ballisticCoefficient;
+        field("weight").value = entry.ammunition.weight;
+        field("velocity").value = entry.ammunition.muzzleVelocity;
+        calculate();
+        status.textContent = `Loaded “${entry.name}” (${entry.caliber ?? "no caliber"}). ${status.textContent}`;
+      } catch (error) {
+        showError(error);
+      }
+    });
+
+    calculate();
+  </script>
+</body>
+</html>

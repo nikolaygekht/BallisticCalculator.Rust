@@ -12,7 +12,7 @@ License: LGPL-2.1-or-later. Repo is private until the port is done (then public;
 first, npm name `@nikolaygekht/ballistic-calculator` — `CLAUDE/PLAN0.md` phase 10).
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **phases 0, 0b, 1, 2, 3, 4, 5, 6 and 7 done** (workspace skeleton, C# probe tool,
+Status: **phases 0, 0b, 1, 2, 3, 4, 5, 6, 7 and 8 done** (workspace skeleton, C# probe tool,
 `TimeSpan` tick probe; JS vertical slice: npm package for Node / bundlers / browsers with
 generated TS types; drag tables, ballistic coefficient, atmosphere; the trajectory calculation
 and zeroing; the tools; the full JS/TS facade with the reference tables run through the npm
@@ -21,9 +21,9 @@ package; files: JSON, ammunition XML (legacy + BXml read, BXml write, byte-compa
 upper BDC points, C# defect #1 fixed), `.reticle` read/write byte-compatible with C#, the draw
 controller, the SVG renderer, and their facade; the C API (`ballistic-calculator-ffi`, JSON in /
 out, the JS facade's model and error codes; Linux only for now; Windows deferred until
-after the first release, JS + Linux) — 388 Rust tests (engine 320 + 16 doctests, facade 28, C API 24), 32 Node tests, the C reference test (gcc, shared + static library) pass).
+after the first release, JS + Linux) — 389 Rust tests (engine 320 + 16 doctests, facade 28, C API 25), 32 Node tests, the C reference test (gcc, shared + static library) pass; the samples: six in Rust, JS and C with identical output and files, a TypeScript sample, a browser page — `examples/`).
 Deliberate differences from C# are listed under phase 6 of `CLAUDE/PLAN0.md` (one open
-question there: the near-BDC muzzle-row label). Next: phase 8 (samples in Rust / JS / C),
+question there: the near-BDC muzzle-row label). Next:
 phase 9 (docgen documentation), phase 10 (publish) — see `CLAUDE/PLAN0.md`.
 
 ## Layout
@@ -69,6 +69,11 @@ phase 9 (docgen documentation), phase 10 (publish) — see `CLAUDE/PLAN0.md`.
   it, `BC_UPDATE_HEADER=1` regenerates); `tests/abi.rs` (through the C ABI); `tests/c/`
   (`reference.c` + `run.sh`, gcc). Own `[lints]` (needs `unsafe`; the workspace forbids it).
   Build the library with `-p ballistic-calculator-ffi` (feature unification, see README).
+- `examples/` — the samples (phase 8; see its README): `data/` the input files, `expected/` the
+  output every language must print, `js/` (a project installing the npm package: `node/*.mjs`,
+  `node/typescript.ts`, `browser/index.html`), `c/` (Makefile, `common.[ch]`, vendored cJSON in
+  `third_party/`), `check.sh`; the Rust samples are `crates/ballistic-calculator/examples/*.rs`
+  (+ `common/mod.rs`).
 - `js/` — npm package: `build.sh` (WSL) → `dist/{node,esm,web}`, `package.json` exports, smoke
   tests, the reference tables under wasm (`test/node/reference.test.mjs`); see its README.
 - `tools/golden/` — C# probes of .NET behaviour, dumps into `tests/data/golden/`; see its
@@ -79,8 +84,8 @@ Checks (from `BallisticCalculator/`, in WSL, see `../CLAUDE.md`): `cargo fmt --a
 `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
 `cargo check --workspace --target wasm32-unknown-unknown`,
 `cargo clippy -p ballistic-calculator-wasm --no-default-features --all-targets -- -D warnings`,
-`bash crates/ballistic-calculator-ffi/tests/c/run.sh`; after a facade change also `bash js/build.sh`
-and `npm test` in `js/`.
+`bash crates/ballistic-calculator-ffi/tests/c/run.sh`, `bash examples/check.sh`; after a facade change also
+`bash js/build.sh` and `npm test` in `js/`.
 
 ## Where to look in the C# source
 

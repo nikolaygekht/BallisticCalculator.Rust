@@ -304,6 +304,18 @@ fn drag_tables() {
     assert_eq!(ok(bc_radar_drag_table, input), pure(input, tools::radar));
 }
 
+/// A table that goes through JSON is the same table: the numbers are parsed exactly (serde_json
+/// `float_roundtrip`; without it these points come back 1 ulp off and the `.drg` differs).
+#[test]
+fn json_numbers_are_exact() {
+    let input = r#"{"readings":[{"distance":"0m","velocity":"808m/s"},{"distance":"100m","velocity":"766m/s"},{"distance":"200m","velocity":"725.5m/s"},{"distance":"300m","velocity":"686m/s"},{"distance":"400m","velocity":"648m/s"},{"distance":"500m","velocity":"611m/s"},{"distance":"600m","velocity":"575.5m/s"}],"bulletWeight":"175gr","bulletDiameter":"0.308in","bulletLength":"1.24in"}"#;
+    let direct =
+        files::write_drg_text(&tools::radar(&serde_json::from_str(input).unwrap()).unwrap())
+            .unwrap();
+    let through_json = ok(bc_write_drg, &ok(bc_radar_drag_table, input));
+    assert_eq!(through_json, direct);
+}
+
 #[test]
 fn ammunition_files() {
     for name in ["full", "minimal", "special", "ra4"] {

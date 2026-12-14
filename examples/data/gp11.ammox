@@ -1,0 +1,3 @@
+<ammunition-library-entry name="7.5x55 GP11" source="" caliber="7x55mm Swiss" ammunition-type="FMJ" barrel-length="605mm">
+  <ammunition bullet-weight="11.28g" ballistic-coefficient="0.54G1" muzzle-velocity="805m/s" bullet-diameter="7.84mm" bullet-length="32.5mm" />
+</ammunition-library-entry>

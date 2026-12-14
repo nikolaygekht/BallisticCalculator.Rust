@@ -4,3 +4,5 @@
 *.reticle text
 # files written by the C# library, compared byte for byte (\r\n line ends): keep them verbatim
 tests/data/csharp-written/** -text
+# the sample input files are copies of C# files (\r\n line ends, a BOM): keep them verbatim
+examples/data/** -text

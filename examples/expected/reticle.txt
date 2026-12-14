@@ -1,0 +1,7 @@
+Mil-Dot Reticle: 23 elements, 8 BDC points
+  mildot.svg: 2522 bytes, BDC labels (yd): 250, 360, 455, 540
+BDC Reticle: 140moa x 190moa, 29 elements, 8 BDC points
+  bdc.svg: 3465 bytes, BDC labels (yd): 325, 415, 530, 650, 775, 920
+Sample duplex: 11 elements, 3 BDC points
+  sample.reticle: 1907 bytes, written again: identical
+  sample.svg: 1444 bytes, BDC labels (yd): 200, 250, 300

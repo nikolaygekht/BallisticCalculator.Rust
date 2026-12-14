@@ -1,0 +1,43 @@
+308-amax-168gr.ammo:
+  name:            .308 Hornady A-Max 168gr (G7)
+  source:          Litz
+  caliber:         .308 Win
+  bullet type:     FMJ
+  barrel length:   20in
+  bullet weight:   168gr
+  BC:              0.223G7
+  muzzle velocity: 2600ft/s
+  bullet diameter: 0.308in
+  bullet length:   1.282in
+  caliber .308 Win: not in the dictionary
+  rifle calibers with a 0.308 in bullet: 18 (30-30 Winchester, 300 Savage, 308 Marlin Express, 308 Winchester, ...)
+  bullet type FMJ: Full Metal Jacket
+  saved as 308-amax-168gr.ammox (317 bytes), read back and written again: identical
+
+gp11.ammox:
+  name:            7.5x55 GP11
+  source:          -
+  caliber:         7x55mm Swiss
+  bullet type:     FMJ
+  barrel length:   605mm
+  bullet weight:   11.28g
+  BC:              0.54G1
+  muzzle velocity: 805m/s
+  bullet diameter: 7.84mm
+  bullet length:   32.5mm
+  caliber 7x55mm Swiss: not in the dictionary
+  rifle calibers with a 0.309 in bullet: 19 (30-30 Winchester, 300 Savage, 308 Marlin Express, 308 Winchester, ...)
+  bullet type FMJ: Full Metal Jacket
+
+Dictionaries: 217 calibers (124 rifle, 84 pistol, 9 shotgun, 0 cannon), 18 bullet types
+  caliber 7.62x51mm NATO: rifle 308 Winchester, bullet diameter 0.308 in, also known as: 7.62x51mm NATO
+
+Drop (in), zero 100 yd, sight height 1.5 in, standard atmosphere:
+ Range  .308 A-Max    GP11
+     0        -1.5    -1.5
+   100         0.0     0.0
+   200        -4.5    -4.2
+   300       -16.2   -14.8
+   400       -36.3   -32.9
+   500       -66.5   -59.6
+   600      -108.8   -96.1
