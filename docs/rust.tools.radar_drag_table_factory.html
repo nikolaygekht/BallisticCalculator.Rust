@@ -26,12 +26,12 @@
 recovered from the velocity decay and turned into a drag coefficient against Mach, inverting the
 engine's drag law, so the table reproduces the measured velocities. The data is assumed to be flat
 fire in still air. A reading is <code class="ctag">RadarReading { distance, velocity }</code>
-(<code class="ctag">RadarReading::new(distance, velocity)</code>).</p><div id="open25" style="display:none">
-  <p>A table from readings&nbsp;<a href="javascript: showdiv('close25'); hidediv('open25');" onclick="javascript: showdiv('close25'); hidediv('open25');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+(<code class="ctag">RadarReading::new(distance, velocity)</code>).</p><div id="open26" style="display:none">
+  <p>A table from readings&nbsp;<a href="javascript: showdiv('close26'); hidediv('open26');" onclick="javascript: showdiv('close26'); hidediv('open26');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
 </div>
-<div id="close25" style="display:inline">
-  <p>A table from readings&nbsp;<a href="javascript: showdiv('open25'); hidediv('close25');" onclick="javascript: showdiv('open25'); hidediv('close25');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
-  <pre class="example" id="example25"><code class="rust">use ballistic_calculator::tools::radar_drag_table_factory::{self, RadarReading};
+<div id="close26" style="display:inline">
+  <p>A table from readings&nbsp;<a href="javascript: showdiv('open26'); hidediv('close26');" onclick="javascript: showdiv('open26'); hidediv('close26');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example26"><code class="rust">use ballistic_calculator::tools::radar_drag_table_factory::{self, RadarReading};
 let readings = [
     RadarReading::new(DistanceUnit::Meter.new(0.0), VelocityUnit::MetersPerSecond.new(808.0)),
     RadarReading::new(DistanceUnit::Meter.new(100.0), VelocityUnit::MetersPerSecond.new(766.0)),

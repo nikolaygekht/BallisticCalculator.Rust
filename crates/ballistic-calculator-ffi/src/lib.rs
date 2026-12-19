@@ -16,7 +16,7 @@
 //! | `bc_calculate_zero`, `bc_calculate_trajectory` | `calculateZero`, `calculateTrajectory` |
 //! | `bc_convert_ballistic_coefficient`, `bc_barrel_twist_stability`, `bc_recommended_twist`, `bc_recommend_twist`, `bc_moving_target_lead`, `bc_point_blank_range`, `bc_hit_probability`, `bc_radar_drag_table`, `bc_read_drg`, `bc_write_drg` | the same names in camelCase |
 //! | `bc_read_ammunition`, `bc_write_ammunition`, `bc_ammunition_calibers`, `bc_ammunition_types` | the same |
-//! | `bc_read_reticle`, `bc_write_reticle`, `bc_mil_dot_reticle`, `bc_draw_reticle_svg` | the same |
+//! | `bc_read_reticle`, `bc_write_reticle`, `bc_mil_dot_reticle`, `bc_draw_reticle_svg`, `bc_turret_adjustment`, `bc_turret_setting` | the same |
 //! | `bc_convert_measurement`, `bc_measurement_value` | the same |
 //! | `bc_version` | `version` |
 //!
@@ -51,7 +51,7 @@ use ballistic_calculator_wasm::{files, measurement, reticle, tools, trajectory};
 use crate::call::{from_json, json_to_json, json_to_text, run, text, text_to_json, to_json};
 pub use crate::status::BcStatus;
 
-/// The version of the library, e.g. `"0.1.0"`: a static string (do not free it).
+/// The version of the library, e.g. `"0.1.1"`: a static string (do not free it).
 const VERSION: &std::ffi::CStr = match std::ffi::CStr::from_bytes_with_nul(
     concat!(env!("CARGO_PKG_VERSION"), "\0").as_bytes(),
 ) {
@@ -62,7 +62,7 @@ const VERSION: &std::ffi::CStr = match std::ffi::CStr::from_bytes_with_nul(
 // ---------------------------------------------------------------------------------------------
 // the library
 
-/// The version of the library, e.g. `"0.1.0"`. A static string: do not free it.
+/// The version of the library, e.g. `"0.1.1"`. A static string: do not free it.
 #[unsafe(no_mangle)]
 pub extern "C" fn bc_version() -> *const c_char {
     VERSION.as_ptr()
@@ -444,6 +444,40 @@ pub unsafe extern "C" fn bc_draw_reticle_svg(
             Ok(Some(reticle::draw_svg(&reticle, &options)?))
         })
     }
+}
+
+/// The adjustment of a custom turret setting, a mark plus clicks (JS `turretAdjustment`).
+///
+/// `input`: a `TurretAdjustmentInput` JSON object; `*output`: a `TurretAdjustmentResult` JSON
+/// object.
+///
+/// # Safety
+///
+/// As `bc_calculate_zero`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bc_turret_adjustment(
+    input: *const c_char,
+    output: *mut *mut c_char,
+) -> BcStatus {
+    // SAFETY: forwarded from the caller
+    unsafe { json_to_json(input, output, reticle::turret_adjustment_of) }
+}
+
+/// The setting of a custom turret for an adjustment: the nearest mark plus whole clicks (JS
+/// `turretSetting`).
+///
+/// `input`: a `TurretSettingInput` JSON object; `*output`: a `TurretSetting` JSON object.
+///
+/// # Safety
+///
+/// As `bc_calculate_zero`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bc_turret_setting(
+    input: *const c_char,
+    output: *mut *mut c_char,
+) -> BcStatus {
+    // SAFETY: forwarded from the caller
+    unsafe { json_to_json(input, output, reticle::turret_setting_of) }
 }
 
 // ---------------------------------------------------------------------------------------------

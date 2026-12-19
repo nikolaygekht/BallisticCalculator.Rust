@@ -99,7 +99,7 @@ unchanged). See
   facade's pure layer, concurrent calls, C#-written `.ammox` / `.reticle` files read and
   written back byte for byte, and the header check.
 - `bash crates/ballistic-calculator-ffi/tests/c/run.sh` (WSL): builds the release library,
-  checks that the shared library exports only the 25 `bc_*` functions, compiles
+  checks that the shared library exports only the 27 `bc_*` functions, compiles
   `tests/c/reference.c` with gcc (`-std=c11 -Wall -Wextra -Wpedantic -Werror`; the header
   also as C++17), links it with the shared and with the static library, and runs both on the
   C# reference tables (`TrajectoryTest`, `CoriolisTrajectoryTest`) with the C# tolerances.

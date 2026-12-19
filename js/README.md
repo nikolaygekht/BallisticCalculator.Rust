@@ -4,7 +4,7 @@ The wasm facade (`crates/ballistic-calculator-wasm`) packaged for JavaScript and
 Released as a `.tgz` attached to the GitHub releases of the repository (not on npmjs.com yet):
 
 ```sh
-npm install https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/download/v0.1.0/nikolaygekht-ballistic-calculator-0.1.0.tgz
+npm install https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/download/v0.1.1/nikolaygekht-ballistic-calculator-0.1.1.tgz
 ```
 
 The browser build of each release is also served by the documentation site, for pages without
@@ -73,9 +73,11 @@ measurementValue(trajectory[5].drop, "in");                     // → a number 
 | `writeAmmunition` | `AmmunitionLibraryEntry` | the text of an `<ammunition-library-entry>` file |
 | `ammunitionCalibers` | — | `AmmunitionCaliber[] { typeOfAmmunition, caliberGroup?, bulletDiameter, name, alternativeNames }` |
 | `ammunitionTypes` | — | `AmmunitionType[] { abbreviation, name }` |
-| `readReticle` | the text of a `.reticle` file | `ReticleDefinition { name, size, zero?, elements, bulletDropCompensator? }` |
+| `readReticle` | the text of a `.reticle` file | `ReticleDefinition { name, size, zero?, …zeroing data?, elements, bulletDropCompensator? }` |
 | `writeReticle` | `ReticleDefinition` | the text of a `.reticle` file |
 | `milDotReticle` | — | `ReticleDefinition` (the Mil-Dot reticle) |
+| `turretAdjustment` | `TurretAdjustmentInput { scale: TurretScale, mark, clicks?, clickValue? }` | `{ adjustment }` |
+| `turretSetting` | `TurretSettingInput { scale: TurretScale, adjustment, clickValue? }` | `TurretSetting { mark, clicks, adjustment, remainder }` |
 | `drawReticleSvg` | `(reticle: ReticleDefinition, options: DrawReticleSvgOptions { width, height, title?, viewBoxWidth?, yToXRatio?, bdc?: BdcOverlay, targets?: TargetOverlay[] })` | the text of an SVG document |
 | `convertMeasurement` | `(value: MeasurementString, unit: UnitName)` | `MeasurementString` |
 | `measurementValue` | `(value: MeasurementString, unit: UnitName)` | `number` |
@@ -94,7 +96,12 @@ measurementValue(trajectory[5].drop, "in");                     // → a number 
   units; convert with `convertMeasurement`.
 - `calculateZero` uses only `shotAngle`, `barrelAzimuth` and `latitude` of its `shot` (every
   property is optional, so a whole `ShotInput` can be passed).
-- `hitProbability` without `parameters.seed` is seeded from `Math.random()`.
+- `hitProbability` without `parameters.seed` is seeded from `Math.random()`. Each of its three
+  errors is a percentage by default (`muzzleVelocityDeviationPercent`, `distanceErrorPercent`,
+  `windErrorPercent`); with `muzzleVelocityDeviationMode`, `distanceErrorMode` or
+  `windErrorMode` set to `"absolute"` the matching measurement is used instead
+  (`muzzleVelocityDeviation`, a velocity; `distanceError`, a distance; `windError`, a
+  velocity, the error of a crosswind) and the percentage is ignored.
 - Files: the functions take and return **text**; reading and saving the file is the caller's
   business. `readAmmunition` reads both XML forms of the C# application (a byte order mark is
   ignored); `writeAmmunition` writes only the current `<ammunition-library-entry>` form, exactly
@@ -117,11 +124,24 @@ measurementValue(trajectory[5].drop, "in");                     // → a number 
   `{ type: "moveTo" | "lineTo", position }` and `{ type: "arc", position, radius, clockwise,
   majorArc }`; every element but the text also has `lineWidth?`, `color?` (an SVG color,
   default black) and `lineStyle?: "solid" | "dashed" | "dotted"`, the text `color?`.
-  `bulletDropCompensator` points are `{ position, textOffset, textHeight }`. The shape is the
-  engine's JSON. `readReticle` / `writeReticle` read and write the `.reticle` XML of the C#
+  `bulletDropCompensator` points are `{ position, textOffset, textHeight }`. A reticle may also
+  carry the data it was zeroed with, every property optional: `description`, `sightHeight`,
+  `zeroDistance`, `verticalOffset` (distances), `ammunition` (an `AmmunitionInput`), `rifling`
+  (`{ riflingStep, direction: "left" | "right" }`), `verticalClick`, `horizontalClick`
+  (angles; an application uses them instead of the sight's clicks), and `verticalScale`,
+  `horizontalScale`: a `TurretScale { name?, zeroMark?, marks: [{ name, angle }] }`, the marked
+  turret drum of a scope such as the PSO-1 (each mark's angle measured from the start of the
+  scale; the zero mark, the first mark when omitted, is where the rifle is zeroed). The shape is
+  the engine's JSON. `readReticle` / `writeReticle` read and write the `.reticle` XML of the C#
   application (byte-compatible with it; `\r\n` line ends, save as UTF-8). `milDotReticle()`
-  has 8 BDC points, at the dots −1…−4 **and** +1…+4 mrad (the C# library 1.1.13 has only the
-  lower four, so a near BDC could not label the dots above the center).
+  has 8 BDC points, at the dots −1…−4 **and** +1…+4 mrad, as the C# library since 1.1.14.
+- `turretAdjustment({ scale, mark, clicks?, clickValue? })` is the adjustment a turret setting
+  gives, from the zero mark: the mark's angle less the zero mark's, plus `clicks` (a signed
+  number) of `clickValue`; `clickValue` is required when `clicks` is not 0.
+  `turretSetting({ scale, adjustment, clickValue? })` is the reverse: the mark nearest to the
+  `adjustment` (the first of equally near marks), the clicks from it (rounded; 0 without
+  `clickValue`), the `adjustment` that setting actually gives and the `remainder` the clicks
+  cannot reach; the angles are in the unit of the given `adjustment`.
 - `drawReticleSvg(reticle, options)` returns an SVG document (put it into a page as inline SVG,
   an `<img src="data:image/svg+xml,…">`, or save it): the reticle fills the view box
   (`viewBoxWidth`, default 10000, × `viewBoxWidth · yToXRatio`, default 1) shown `width` ×
@@ -129,7 +149,9 @@ measurementValue(trajectory[5].drop, "in");                     // → a number 
   targets. `bdc: { trajectory, zero, near, units, color? }` labels each BDC point with the
   distance (in `units`, rounded) of the first trajectory row after the trajectory crosses the
   point's height — `near: false` looks at the rows from `zero` on, `near: true` at the rows
-  before it; use a step of 25 yd or less; labels are black by default. Each of `targets: [{
+  before it (rows at distance 0 or less are skipped); a point crossed more than once (an upper
+  dot of a near BDC, on the way up and down) gets one label with every distance, `"65/163"`;
+  use a step of 25 yd or less; labels are black by default. Each of `targets: [{
   trajectory, size, distance, color?, lineWidth? }]` is a square `size` wide drawn where the
   trajectory is at `distance` (red by default; outline `lineWidth` wide, an angle, by default
   1/500 of the reticle's width — the C# library draws one canvas unit, too thin to see; nothing
@@ -138,8 +160,8 @@ measurementValue(trajectory[5].drop, "in");                     // → a number 
 - `convertMeasurement` / `measurementValue` work for every kind; unit names that belong to
   several kinds (`N`, …) are resolved by trying the kinds in a fixed order (distance, velocity,
   angle, weight, energy, pressure, temperature, time, density, acceleration, area, force, gas
-  consumption, power, rotational speed, solid angle, torque, volume): the first kind that reads
-  the value and has the unit wins.
+  consumption, power, rotational speed, solid angle, torque, volume, area density, momentum): the
+  first kind that reads the value and has the unit wins.
 
 Errors are thrown as `Error` objects with a `code` property:
 
@@ -157,6 +179,8 @@ Errors are thrown as `Error` objects with a `code` property:
 | `NO_SOLUTION` | valid input without an answer (the path never enters/leaves the point-blank corridor) |
 | `INVALID_XML` | an ammunition or reticle file that is not well-formed XML or not an ammunition entry / a reticle (another root, a required attribute missing, a value that cannot be read); the message (`invalid XML: …`) says which |
 | `INVALID_DATA` | an invalid line of a data list (the engine's caliber list reader; the standard dictionaries returned here never fail) |
+| `UNKNOWN_TURRET_MARK` | `turretAdjustment`: the scale has no mark of that name |
+| `INVALID_TURRET_SCALE` | a turret scale without marks, or whose zero mark is not one of its marks |
 | `INTERNAL` | a result could not be converted to JS (a bug) |
 
 Known limitation: `readDrg` accepts a `.drg` whose Mach numbers are not strictly ascending (as

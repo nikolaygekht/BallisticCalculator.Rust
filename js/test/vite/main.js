@@ -8,7 +8,7 @@ const check = (name, actual, expected) => {
 };
 const lines = [];
 try {
-  check("version", version(), "0.1.0");
+  check("version", version(), "0.1.1");
   check("100yd → m", convertMeasurement("100yd", "m"), "91.44m");
 
   const ammunition = { weight: "168gr", ballisticCoefficient: "0.223G7", muzzleVelocity: "2700ft/s" };

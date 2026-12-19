@@ -1,0 +1,135 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>TurretScale</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>TurretScale</b></code></h1>
+<h2>Brief</h2>
+<p>A custom scale of a scope turret: named marks, each at an angle.</p>
+<h2>Details</h2><p><code class="ctag">ballistic_calculator::TurretScale</code> (C# <code class="ctag">TurretScale</code>, 1.1.14). The marked drum of a scope
+such as the PSO-1 range drum. Each mark's angle is measured from the start of the scale; the
+zero mark (the first mark when <code class="ctag">zero_mark</code> is <code class="ctag">None</code>) is the setting the rifle was zeroed
+on, so the adjustment of a mark is its angle less the zero mark's. A setting is a mark plus
+a number of clicks (positive or negative) of the regular click value. A reticle keeps its
+scales as <code class="ctag">vertical_scale</code> / <code class="ctag">horizontal_scale</code>.
+JSON (camelCase): <code class="ctag">{&quot;name&quot;:...,&quot;zeroMark&quot;:...,&quot;marks&quot;:[{&quot;name&quot;:&quot;1&quot;,&quot;angle&quot;:&quot;0mrad&quot;},...]}</code>.
+JavaScript and C: <a href="js.functions.turretAdjustment.html"><code>turretAdjustment</code></a>,
+<a href="js.functions.turretSetting.html"><code>turretSetting</code></a>.</p><div id="open19" style="display:none">
+  <p>Dialing a come-up&nbsp;<a href="javascript: showdiv('close19'); hidediv('open19');" onclick="javascript: showdiv('close19'); hidediv('open19');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close19" style="display:inline">
+  <p>Dialing a come-up&nbsp;<a href="javascript: showdiv('open19'); hidediv('close19');" onclick="javascript: showdiv('open19'); hidediv('close19');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example19"><code class="rust">use ballistic_calculator::{TurretMark, TurretScale};
+let mrad = |v| AngularUnit::MRad.new(v);
+let scale = TurretScale::new(None, Some(&quot;1&quot;.into()), vec![
+    TurretMark::new(&quot;1&quot;, mrad(0.0)), TurretMark::new(&quot;2&quot;, mrad(0.8)),
+    TurretMark::new(&quot;3&quot;, mrad(2.2)), TurretMark::new(&quot;4&quot;, mrad(3.9))]);
+let setting = scale.to_setting(mrad(3.57), Some(mrad(0.1)))?;
+// mark &quot;4&quot; and -3 clicks: 3.6 mrad, the remainder -0.03 mrad
+let back = scale.to_adjustment_by_name(&amp;setting.mark.name, setting.clicks, Some(mrad(0.1)))?;</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TurretScale.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A scale.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TurretScale.name.html">name</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The name of the scale.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TurretScale.zero_mark.html">zero_mark</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The name of the mark the rifle is zeroed on; None: the first mark.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TurretScale.marks.html">marks</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The marks.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TurretScale.find.html">find</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The first mark with the name, None when there is none.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TurretScale.mark_adjustment.html">mark_adjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The adjustment of a mark from the zero mark, in the unit of the mark's angle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TurretScale.to_adjustment.html">to_adjustment</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The adjustment of a setting (a mark plus clicks) from the zero mark, in the unit of the mark's angle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TurretScale.to_adjustment_by_name.html">to_adjustment_by_name</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>to_adjustment with the mark given by its name.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.TurretScale.to_setting.html">to_setting</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The setting for an adjustment from the zero mark: the nearest mark plus clicks.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.reticle.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

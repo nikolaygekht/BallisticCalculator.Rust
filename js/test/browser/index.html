@@ -27,7 +27,7 @@
     const lines = [];
     try {
       await init();
-      check("version", version(), "0.1.0");
+      check("version", version(), "0.1.1");
       check("100yd → m", convertMeasurement("100yd", "m"), "91.44m");
       // micrometers go through inches (the base unit) exactly: 25400µm = 1in
       check("unicode unit", convertMeasurement("25400µm", "in"), "1in");

@@ -52,7 +52,7 @@ in the units of <code class="ctag">options.outputUnits</code> or else in the eng
   <tr>
     <td class="tmain"><p><code class="ctag">AngleString</code></p></td>
     <td class="tmain"><p><code class="ctag">AngleUnitName</code></p></td>
-    <td class="tmain"><p><code class="ctag">rad</code>, <code class="ctag">°</code> or <code class="ctag">deg</code>, <code class="ctag">moa</code>, <code class="ctag">mrad</code>, <code class="ctag">mil</code> (NATO, 6400 per turn), <code class="ctag">ths</code>, <code class="ctag">in/100yd</code>, <code class="ctag">cm/100m</code></p></td>
+    <td class="tmain"><p><code class="ctag">rad</code>, <code class="ctag">°</code> or <code class="ctag">deg</code>, <code class="ctag">moa</code> or <code class="ctag">arcmin</code>, <code class="ctag">mrad</code>, <code class="ctag">mil</code> (NATO, 6400 per turn), <code class="ctag">ths</code>, <code class="ctag">in/100yd</code>, <code class="ctag">cm/100m</code></p></td>
   </tr>
   <tr>
     <td class="tmain"><p><code class="ctag">WeightString</code></p></td>
@@ -77,7 +77,7 @@ in the units of <code class="ctag">options.outputUnits</code> or else in the eng
   <tr>
     <td class="tmain"><p><code class="ctag">TimeString</code></p></td>
     <td class="tmain"><p><code class="ctag">TimeUnitName</code></p></td>
-    <td class="tmain"><p><code class="ctag">ns</code>, <code class="ctag">µs</code> or <code class="ctag">us</code>, <code class="ctag">ms</code>, <code class="ctag">s</code>, <code class="ctag">min</code>, <code class="ctag">h</code>, <code class="ctag">d</code></p></td>
+    <td class="tmain"><p><code class="ctag">ns</code>, <code class="ctag">µs</code> or <code class="ctag">us</code>, <code class="ctag">ms</code>, <code class="ctag">s</code> or <code class="ctag">sec</code>, <code class="ctag">min</code>, <code class="ctag">h</code>, <code class="ctag">d</code>, <code class="ctag">wk</code></p></td>
   </tr>
   <tr>
     <td class="tmain"><p><code class="ctag">AccelerationString</code></p></td>
@@ -107,7 +107,7 @@ in the units of <code class="ctag">options.outputUnits</code> or else in the eng
   <tr>
     <td class="tmain"><p><code class="ctag">PowerString</code></p></td>
     <td class="tmain"><p><code class="ctag">PowerUnitName</code></p></td>
-    <td class="tmain"><p><code class="ctag">w</code>, <code class="ctag">kw</code>, <code class="ctag">hp</code>, <code class="ctag">ps</code></p></td>
+    <td class="tmain"><p><code class="ctag">w</code> or <code class="ctag">W</code>, <code class="ctag">kw</code> or <code class="ctag">kW</code>, <code class="ctag">hp</code>, <code class="ctag">ps</code></p></td>
   </tr>
   <tr>
     <td class="tmain"><p><code class="ctag">RotationalSpeedString</code></p></td>
@@ -128,6 +128,16 @@ in the units of <code class="ctag">options.outputUnits</code> or else in the eng
     <td class="tmain"><p><code class="ctag">VolumeString</code></p></td>
     <td class="tmain"><p><code class="ctag">VolumeUnitName</code></p></td>
     <td class="tmain"><p><code class="ctag">ml</code>, <code class="ctag">l</code>, <code class="ctag">m³</code>, <code class="ctag">in³</code>, <code class="ctag">gal</code>, <code class="ctag">cc</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">AreaDensityString</code></p></td>
+    <td class="tmain"><p><code class="ctag">AreaDensityUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">kg/m²</code>, <code class="ctag">g/m²</code> or <code class="ctag">gsm</code>, <code class="ctag">lb/in²</code> (sectional density)</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">MomentumString</code></p></td>
+    <td class="tmain"><p><code class="ctag">MomentumUnitName</code></p></td>
+    <td class="tmain"><p><code class="ctag">N·s</code> or <code class="ctag">kg·m/s</code>, <code class="ctag">lbf·s</code>, <code class="ctag">lb·ft/s</code></p></td>
   </tr>
 </table><p></p>
 <h2>Ballistic coefficients and drag tables</h2><table class="tmain" width="100%">
@@ -160,6 +170,10 @@ in the units of <code class="ctag">options.outputUnits</code> or else in the eng
   <tr>
     <td class="tmain"><p><code class="ctag">PointBlankAim</code></p></td>
     <td class="tmain"><p><code class="ctag">&quot;center&quot;</code> (the line of sight goes through the center of the vital zone), <code class="ctag">&quot;bottom&quot;</code> (it rests at the bottom of the zone).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">HitProbabilityErrorMode</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;percent&quot;</code> (the default: a percentage of the estimated value), <code class="ctag">&quot;absolute&quot;</code> (a measurement): how an error of <a href="js.HitProbabilityParameters.html"><code>HitProbabilityParameters</code></a> is given.</p></td>
   </tr>
   <tr>
     <td class="tmain"><p><code class="ctag">AmmunitionCaliberType</code></p></td>

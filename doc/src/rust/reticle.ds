@@ -42,7 +42,7 @@
             @return=ReticleDefinition
         @end
 
-        The zero in the center, an outer circle of 6 mrad, thin crosshairs to plus or minus 5 mrad with thick posts to 6 mrad, dots every mrad from -4 to +4 on both axes. BDC points are at every dot of the vertical axis below **and above** the center (-1 to -4 mrad, then +1 to +4 mrad), each labelled 1 mrad to the right, 0.3 mrad high. The points above the center are a deliberate fix of the C# library 1.1.13, which has only the lower four.
+        The zero in the center, an outer circle of 6 mrad, thin crosshairs to plus or minus 5 mrad with thick posts to 6 mrad, dots every mrad from -4 to +4 on both axes. BDC points are at every dot of the vertical axis below **and above** the center (-1 to -4 mrad, then +1 to +4 mrad), each labelled 1 mrad to the right, 0.3 mrad high. As in the C# library since 1.1.14 (1.1.13 had only the lower four).
     @end
 
     @member
@@ -60,7 +60,7 @@
             @return=Vec<ReticleText>
         @end
 
-        With `close_bdc == false` (a far BDC) the rows at and past `zero` are considered, with `true` (a near BDC) the rows before it. Every BDC point whose height lies between the `drop_adjustment` of two consecutive rows gets a label: the distance of the later row in `units`, rounded half to even, placed `text_offset` to the right of the point. Use a trajectory step of 25 yd or less. Unlike the C# library, a near BDC labels points (C# never labels anything there); a pair never starts at the muzzle row.
+        With `close_bdc == false` (a far BDC) the rows at and past `zero` are considered, with `true` (a near BDC) the rows before it. Rows at distance 0 or less (the muzzle row) are skipped. Every BDC point whose height lies between the `drop_adjustment` of two consecutive rows is crossed there, at the distance of the later row in `units`, rounded half to even. Each crossed point gets one label, placed `text_offset` to the right of the point, with its distances in trajectory order joined by `/` (a repeated distance once): with a long zero a near BDC crosses an upper dot on the way up and on the way down, `"65/163"`. The labels are in the order of the BDC points. Use a trajectory step of 25 yd or less. The same labels as the C# library 1.1.14, byte for byte.
     @end
 
     @member
@@ -90,7 +90,10 @@
 
     `ballistic_calculator::reticle::data::ReticleDefinition`. The reticle has a size (the field of
     view it covers) and a zero point (the point the scope is zeroed to, not necessarily the center).
-    JSON (camelCase): `{"name":...,"size":{"x":...,"y":...},"zero":{...},"elements":[...],"bulletDropCompensator":[...]}`.
+    JSON (camelCase): `{"name":...,"size":{"x":...,"y":...},"zero":{...},"elements":[...],"bulletDropCompensator":[...]}`;
+    the optional zeroing data (`description`, `sightHeight`, `zeroDistance`, `verticalOffset`,
+    `ammunition`, `rifling`, `verticalClick`, `horizontalClick`, `verticalScale`,
+    `horizontalScale`) is left out when it is `None`.
 
     @example
         @title=A reticle in code
@@ -185,6 +188,156 @@
 
     @member
         @type=field
+        @name=description
+        @key=description
+        @scope=instance
+        @visibility=public
+        @brief=The description of the reticle.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=description
+            @return=Option<String>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=sight_height
+        @key=sight_height
+        @scope=instance
+        @visibility=public
+        @brief=The sight height the reticle was zeroed with.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=sight_height
+            @return=Option<Distance>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=zero_distance
+        @key=zero_distance
+        @scope=instance
+        @visibility=public
+        @brief=The zero distance the reticle was zeroed at.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=zero_distance
+            @return=Option<Distance>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=vertical_offset
+        @key=vertical_offset
+        @scope=instance
+        @visibility=public
+        @brief=The vertical offset of the point of impact from the point of aim at the zero distance (positive: above).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=vertical_offset
+            @return=Option<Distance>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The ammunition the reticle was zeroed with.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=ammunition
+            @return=Option<[clink=rust.Ammunition]Ammunition[/clink]>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=rifling
+        @key=rifling
+        @scope=instance
+        @visibility=public
+        @brief=The rifling of the barrel the reticle was zeroed with.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=rifling
+            @return=Option<[clink=rust.Rifling]Rifling[/clink]>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=vertical_click
+        @key=vertical_click
+        @scope=instance
+        @visibility=public
+        @brief=The vertical adjustment of one click; an application uses it instead of the sight's.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=vertical_click
+            @return=Option<Angle>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=horizontal_click
+        @key=horizontal_click
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal adjustment of one click; an application uses it instead of the sight's.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=horizontal_click
+            @return=Option<Angle>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=vertical_scale
+        @key=vertical_scale
+        @scope=instance
+        @visibility=public
+        @brief=The custom scale of the vertical turret (e.g. the PSO-1 range drum).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=vertical_scale
+            @return=Option<[clink=rust.TurretScale]TurretScale[/clink]>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=horizontal_scale
+        @key=horizontal_scale
+        @scope=instance
+        @visibility=public
+        @brief=The custom scale of the horizontal turret.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=horizontal_scale
+            @return=Option<[clink=rust.TurretScale]TurretScale[/clink]>
+        @end
+    @end
+
+    @member
+        @type=field
         @name=elements
         @key=elements
         @scope=instance
@@ -210,6 +363,319 @@
             @prefix=pub
             @name=bullet_drop_compensator
             @return=Vec<[clink=rust.ReticleBulletDropCompensatorPoint]ReticleBulletDropCompensatorPoint[/clink]>
+        @end
+    @end
+@end
+
+@class
+    @name=TurretScale
+    @key=rust.TurretScale
+    @ingroup=rust.reticle
+    @brief=A custom scale of a scope turret: named marks, each at an angle.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::TurretScale` (C# `TurretScale`, 1.1.14). The marked drum of a scope
+    such as the PSO-1 range drum. Each mark's angle is measured from the start of the scale; the
+    zero mark (the first mark when `zero_mark` is `None`) is the setting the rifle was zeroed
+    on, so the adjustment of a mark is its angle less the zero mark's. A setting is a mark plus
+    a number of clicks (positive or negative) of the regular click value. A reticle keeps its
+    scales as `vertical_scale` / `horizontal_scale`.
+    JSON (camelCase): `{"name":...,"zeroMark":...,"marks":[{"name":"1","angle":"0mrad"},...]}`.
+    JavaScript and C: [clink=js.functions.turretAdjustment]turretAdjustment[/clink],
+    [clink=js.functions.turretSetting]turretSetting[/clink].
+
+    @example
+        @title=Dialing a come-up
+        @highlight=rust
+        @show=yes
+        !use ballistic_calculator::{TurretMark, TurretScale};
+        !let mrad = |v| AngularUnit::MRad.new(v);
+        !let scale = TurretScale::new(None, Some("1".into()), vec![
+        !    TurretMark::new("1", mrad(0.0)), TurretMark::new("2", mrad(0.8)),
+        !    TurretMark::new("3", mrad(2.2)), TurretMark::new("4", mrad(3.9))]);
+        !let setting = scale.to_setting(mrad(3.57), Some(mrad(0.1)))?;
+        !// mark "4" and -3 clicks: 3.6 mrad, the remainder -0.03 mrad
+        !let back = scale.to_adjustment_by_name(&amp;setting.mark.name, setting.clicks, Some(mrad(0.1)))?;
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A scale.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=name: Option<String>, zero_mark: Option<String>, marks: Vec<TurretMark>
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=find
+        @key=find
+        @scope=instance
+        @visibility=public
+        @brief=The first mark with the name, None when there is none.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=find
+            @params=&amp;self, name: &amp;str
+            @return=Option<&amp;TurretMark>
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=mark_adjustment
+        @key=mark_adjustment
+        @scope=instance
+        @visibility=public
+        @brief=The adjustment of a mark from the zero mark, in the unit of the mark's angle.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=mark_adjustment
+            @params=&amp;self, mark: &amp;TurretMark
+            @return=Result<Angle, Error>
+        @end
+        `Error::InvalidTurretScale` when the zero mark is set but not a mark of the scale.
+    @end
+
+    @member
+        @type=method
+        @name=to_adjustment
+        @key=to_adjustment
+        @scope=instance
+        @visibility=public
+        @brief=The adjustment of a setting (a mark plus clicks) from the zero mark, in the unit of the mark's angle.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to_adjustment
+            @params=&amp;self, mark: &amp;TurretMark, clicks: i32, click_value: Option<Angle>
+            @return=Result<Angle, Error>
+        @end
+        `Error::InvalidArgument` when `clicks` is not 0 but there is no click value;
+        `Error::InvalidTurretScale` as in `mark_adjustment`.
+    @end
+
+    @member
+        @type=method
+        @name=to_adjustment_by_name
+        @key=to_adjustment_by_name
+        @scope=instance
+        @visibility=public
+        @brief=to_adjustment with the mark given by its name.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to_adjustment_by_name
+            @params=&amp;self, mark_name: &amp;str, clicks: i32, click_value: Option<Angle>
+            @return=Result<Angle, Error>
+        @end
+        `Error::UnknownTurretMark` when the scale has no mark of that name.
+    @end
+
+    @member
+        @type=method
+        @name=to_setting
+        @key=to_setting
+        @scope=instance
+        @visibility=public
+        @brief=The setting for an adjustment from the zero mark: the nearest mark plus clicks.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to_setting
+            @params=&amp;self, adjustment: Angle, click_value: Option<Angle>
+            @return=Result<[clink=rust.TurretSetting]TurretSetting[/clink], Error>
+        @end
+        The adjustment is, for example, a trajectory row's `drop_adjustment` with the sign
+        inverted. The nearest mark (the first of equally near marks) plus the clicks, rounded to
+        the nearest whole click (half away from zero), that cover the rest; without a click
+        value (or with a zero one) only the mark, and the rest goes to `remainder`. The angles
+        of the result are in the unit of `adjustment`. `Error::InvalidTurretScale` when the
+        scale has no marks or its zero mark is not found.
+    @end
+
+    @member
+        @type=field
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The name of the scale.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=name
+            @return=Option<String>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=zero_mark
+        @key=zero_mark
+        @scope=instance
+        @visibility=public
+        @brief=The name of the mark the rifle is zeroed on; None: the first mark.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=zero_mark
+            @return=Option<String>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=marks
+        @key=marks
+        @scope=instance
+        @visibility=public
+        @brief=The marks.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=marks
+            @return=Vec<[clink=rust.TurretMark]TurretMark[/clink]>
+        @end
+    @end
+@end
+
+@class
+    @name=TurretMark
+    @key=rust.TurretMark
+    @ingroup=rust.reticle
+    @brief=A named mark of a turret scale.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::TurretMark`. JSON: `{"name":"3","angle":"2.2mrad"}`.
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=A mark.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=new
+            @params=name: impl Into<String>, angle: Angle
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The name of the mark, as printed on the turret.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=name
+            @return=String
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=angle
+        @key=angle
+        @scope=instance
+        @visibility=public
+        @brief=The angle of the mark from the start of the scale.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=angle
+            @return=Angle
+        @end
+    @end
+@end
+
+@class
+    @name=TurretSetting
+    @key=rust.TurretSetting
+    @ingroup=rust.reticle
+    @brief=A setting of a turret with a custom scale: a mark plus clicks.
+    @type=struct
+    @sort=no
+
+    `ballistic_calculator::TurretSetting`, the result of
+    [clink=rust.TurretScale]TurretScale[/clink]`::to_setting`.
+
+    @member
+        @type=field
+        @name=mark
+        @key=mark
+        @scope=instance
+        @visibility=public
+        @brief=The mark to set the turret to.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=mark
+            @return=[clink=rust.TurretMark]TurretMark[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=clicks
+        @key=clicks
+        @scope=instance
+        @visibility=public
+        @brief=The clicks from the mark (negative: back).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=clicks
+            @return=i32
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=adjustment
+        @key=adjustment
+        @scope=instance
+        @visibility=public
+        @brief=The adjustment this setting gives, from the zero mark.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=adjustment
+            @return=Angle
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=remainder
+        @key=remainder
+        @scope=instance
+        @visibility=public
+        @brief=The requested adjustment less the one this setting gives.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=remainder
+            @return=Angle
         @end
     @end
 @end

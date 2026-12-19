@@ -6,7 +6,7 @@ and energy left, the time of flight — and a few tools around it: where to aim 
 the point-blank range, how fast a barrel twist must be, the chance to hit a target.
 
 It is a **Rust port of the C# library
-[BallisticCalculator](https://github.com/gehtsoft-usa/BallisticCalculator1)**, and the same engine
+[BallisticCalculator](https://github.com/gehtsoft-usa/BallisticCalculator1)** (1.1.14), and the same engine
 is offered three ways:
 
 | You write | You use | What you get |
@@ -33,7 +33,8 @@ in all three languages.
 - **Files of the C# application**: ammunition (`.ammo`, `.ammox`), drag tables (`.drg`), reticles
   (`.reticle`), read and written byte-compatible with the C# library.
 - **Reticles**: the reticle model, the Mil-Dot reticle, and drawing a reticle as SVG with the bullet
-  drop compensator labels for your load and the targets where your bullet lands.
+  drop compensator labels for your load and the targets where your bullet lands; the zeroing data
+  a reticle keeps, and custom turret scales (marks plus clicks, as on a PSO-1 range drum).
 
 How accurate is it? The engine is ported **literally** — the same formulas in the same order — and
 it is accepted by the original C# tests with their original data and tolerances. Those tests
@@ -89,18 +90,18 @@ Try it in the browser, nothing to install: **[the calculator page](https://nikol
 
 ## Getting it
 
-Version 0.1.0 is a [GitHub release](https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/tag/v0.1.0)
+Version 0.1.1 is a [GitHub release](https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/tag/v0.1.1)
 (nothing is on crates.io or npmjs.com yet):
 
 - **Rust**: a git dependency on the tag,
-  `ballistic-calculator = { git = "https://github.com/nikolaygekht/BallisticCalculator.Rust", tag = "v0.1.0" }`.
+  `ballistic-calculator = { git = "https://github.com/nikolaygekht/BallisticCalculator.Rust", tag = "v0.1.1" }`.
 - **JavaScript**: the npm package attached to the release,
-  `npm install https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/download/v0.1.0/nikolaygekht-ballistic-calculator-0.1.0.tgz`.
+  `npm install https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/download/v0.1.1/nikolaygekht-ballistic-calculator-0.1.1.tgz`.
   A plain browser page can also load the browser build straight from the documentation site,
-  `https://nikolaygekht.github.io/BallisticCalculator.Rust/web/0.1.0/ballistic_calculator.js`
+  `https://nikolaygekht.github.io/BallisticCalculator.Rust/web/0.1.1/ballistic_calculator.js`
   (served with CORS; see [Installing and loading](https://nikolaygekht.github.io/BallisticCalculator.Rust/js.install.html)).
 - **C**: the library built for Linux x86-64 (header, `.so`, `.a`) attached to the release,
-  `ballistic-calculator-c-0.1.0-x86_64-linux-gnu.tar.gz`; or build it from the sources (below).
+  `ballistic-calculator-c-0.1.1-x86_64-linux-gnu.tar.gz`; or build it from the sources (below).
 
 ## Documentation
 
@@ -131,7 +132,7 @@ the C# [Gehtsoft.Measurements](https://github.com/gehtsoft-usa/Gehtsoft.Measurem
 ## Building
 
 Rust 1.100 or newer (`rust-toolchain.toml` pins it). The units crate comes from its release on
-GitHub ([gehtsoft-measurements 0.1.0](https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust/releases/tag/v0.1.0)),
+GitHub ([gehtsoft-measurements 0.1.1](https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust/releases/tag/v0.1.1)),
 so this repository builds on its own.
 
 ```sh

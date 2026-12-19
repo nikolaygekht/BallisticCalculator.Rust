@@ -1,4 +1,5 @@
-//! Reticles: `readReticle`, `writeReticle`, `milDotReticle`, `drawReticleSvg`.
+//! Reticles: `readReticle`, `writeReticle`, `milDotReticle`, `drawReticleSvg`; custom turret
+//! scales: `turretAdjustment`, `turretSetting`.
 //!
 //! The JS shape of a reticle is the engine's serde shape (camelCase, every angle a measurement
 //! string, the elements tagged `{"type": "line" | "circle" | "rectangle" | "text" | "path"}`,
@@ -19,6 +20,7 @@ use wasm_bindgen::prelude::*;
 use crate::error::FacadeError;
 #[cfg(feature = "js")]
 use crate::error::{from_serde, internal};
+use crate::input::{AmmunitionInput, RiflingInput};
 #[cfg(feature = "js")]
 use crate::measurement::string_argument;
 use crate::measurement::{parse, parse_opt};
@@ -327,8 +329,82 @@ pub struct ReticleBulletDropCompensatorPoint {
     pub text_height: String,
 }
 
+/// A mark of a custom turret scale (engine `TurretMark`): the label printed on the turret and
+/// its adjustment angle.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
+pub struct TurretMark {
+    /// The label as printed on the turret, e.g. `"3"`.
+    pub name: String,
+    /// The adjustment angle, measured from the same origin for all the marks of a scale.
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
+    pub angle: String,
+}
+
+/// A custom turret scale (engine `TurretScale`): labeled marks with their angles, used together
+/// with the regular clicks. Adjustments are relative to the zeroing setting, the mark
+/// `zeroMark`.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
+#[serde(rename_all = "camelCase")]
+pub struct TurretScale {
+    /// The name of the scale.
+    #[cfg_attr(feature = "js", tsify(optional))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// The name of the mark the turret is set to when the weapon is zeroed; omitted = the
+    /// angles of the marks are the adjustments as they are.
+    #[cfg_attr(feature = "js", tsify(optional))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zero_mark: Option<String>,
+    /// The marks (may be omitted in an input; always present in a result).
+    #[cfg_attr(feature = "js", tsify(optional))]
+    #[serde(default)]
+    pub marks: Vec<TurretMark>,
+}
+
+impl TurretScale {
+    /// The engine scale; errors name `path.marks[i].angle`.
+    pub fn to_engine(&self, path: &str) -> Result<bc::TurretScale, FacadeError> {
+        Ok(bc::TurretScale::new(
+            self.name.clone(),
+            self.zero_mark.clone(),
+            self.marks
+                .iter()
+                .enumerate()
+                .map(|(i, m)| {
+                    Ok(bc::TurretMark::new(
+                        m.name.clone(),
+                        parse(&m.angle, &format!("{path}.marks[{i}].angle"))?,
+                    ))
+                })
+                .collect::<Result<_, FacadeError>>()?,
+        ))
+    }
+
+    /// The JS form of an engine scale.
+    pub fn from_engine(scale: &bc::TurretScale) -> Self {
+        TurretScale {
+            name: scale.name.clone(),
+            zero_mark: scale.zero_mark.clone(),
+            marks: scale.marks.iter().map(TurretMark::from_engine).collect(),
+        }
+    }
+}
+
+impl TurretMark {
+    /// The JS form of an engine mark.
+    pub fn from_engine(mark: &bc::TurretMark) -> Self {
+        TurretMark {
+            name: mark.name.clone(),
+            angle: mark.angle.to_string(),
+        }
+    }
+}
+
 /// A reticle (engine `ReticleDefinition`): elements in angles relative to the zero point, `x`
-/// to the right, `y` upwards.
+/// to the right, `y` upwards; optionally the scope's data (the setup it is zeroed for, its
+/// click values, custom turret scales), all of them omitted when not set.
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
@@ -342,6 +418,48 @@ pub struct ReticleDefinition {
     #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zero: Option<ReticlePosition>,
+    /// The description.
+    #[cfg_attr(feature = "js", tsify(optional))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    /// The sight height the reticle is zeroed with (informational, as the zero distance, the
+    /// ammunition and the rifling: the setup the reticle, e.g. its BDC, is made for).
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sight_height: Option<String>,
+    /// The distance the reticle is zeroed at.
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zero_distance: Option<String>,
+    /// The vertical offset of the zero impact from the aim point (+ up).
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vertical_offset: Option<String>,
+    /// The ammunition the reticle is zeroed with.
+    #[cfg_attr(feature = "js", tsify(optional))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ammunition: Option<AmmunitionInput>,
+    /// The rifling of the barrel the reticle is zeroed with.
+    #[cfg_attr(feature = "js", tsify(optional))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rifling: Option<RiflingInput>,
+    /// The vertical click value of the scope's turret; used instead of the sight's while the
+    /// reticle is selected, and the click value of `verticalScale`.
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vertical_click: Option<String>,
+    /// The horizontal click value of the scope's turret.
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub horizontal_click: Option<String>,
+    /// The custom scale of the vertical turret.
+    #[cfg_attr(feature = "js", tsify(optional))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vertical_scale: Option<TurretScale>,
+    /// The custom scale of the horizontal turret.
+    #[cfg_attr(feature = "js", tsify(optional))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub horizontal_scale: Option<TurretScale>,
     /// The elements, in drawing order (may be omitted in an input, as in the engine's JSON).
     #[serde(default)]
     pub elements: Vec<ReticleElement>,
@@ -513,6 +631,32 @@ impl ReticleDefinition {
                 .as_ref()
                 .map(|z| z.to_engine("zero"))
                 .transpose()?,
+            description: self.description.clone(),
+            sight_height: parse_opt(self.sight_height.as_deref(), "sightHeight")?,
+            zero_distance: parse_opt(self.zero_distance.as_deref(), "zeroDistance")?,
+            vertical_offset: parse_opt(self.vertical_offset.as_deref(), "verticalOffset")?,
+            ammunition: self
+                .ammunition
+                .as_ref()
+                .map(|a| a.to_engine("ammunition"))
+                .transpose()?,
+            rifling: self
+                .rifling
+                .as_ref()
+                .map(|r| r.to_engine("rifling"))
+                .transpose()?,
+            vertical_click: parse_opt(self.vertical_click.as_deref(), "verticalClick")?,
+            horizontal_click: parse_opt(self.horizontal_click.as_deref(), "horizontalClick")?,
+            vertical_scale: self
+                .vertical_scale
+                .as_ref()
+                .map(|s| s.to_engine("verticalScale"))
+                .transpose()?,
+            horizontal_scale: self
+                .horizontal_scale
+                .as_ref()
+                .map(|s| s.to_engine("horizontalScale"))
+                .transpose()?,
             elements: self
                 .elements
                 .iter()
@@ -541,6 +685,25 @@ impl ReticleDefinition {
             name: reticle.name.clone(),
             size: ReticlePosition::from_engine(&reticle.size),
             zero: reticle.zero.as_ref().map(ReticlePosition::from_engine),
+            description: reticle.description.clone(),
+            sight_height: reticle.sight_height.map(|v| v.to_string()),
+            zero_distance: reticle.zero_distance.map(|v| v.to_string()),
+            vertical_offset: reticle.vertical_offset.map(|v| v.to_string()),
+            ammunition: reticle
+                .ammunition
+                .as_ref()
+                .map(AmmunitionInput::from_engine),
+            rifling: reticle.rifling.as_ref().map(RiflingInput::from_engine),
+            vertical_click: reticle.vertical_click.map(|v| v.to_string()),
+            horizontal_click: reticle.horizontal_click.map(|v| v.to_string()),
+            vertical_scale: reticle
+                .vertical_scale
+                .as_ref()
+                .map(TurretScale::from_engine),
+            horizontal_scale: reticle
+                .horizontal_scale
+                .as_ref()
+                .map(TurretScale::from_engine),
             elements: reticle
                 .elements
                 .iter()
@@ -607,12 +770,132 @@ pub fn mil_dot() -> ReticleDefinition {
 }
 
 /// The Mil-Dot reticle: 12 × 12 mrad, the zero in the center, dots every mrad from −4 to +4 on
-/// both axes, and 8 bullet drop compensator points on the vertical dots (−1…−4 and +1…+4 mrad;
-/// the C# library 1.1.13 has only the lower four).
+/// both axes, and 8 bullet drop compensator points on the vertical dots (−1…−4 and +1…+4 mrad).
 #[cfg(feature = "js")]
 #[wasm_bindgen(js_name = milDotReticle)]
 pub fn mil_dot_reticle() -> Result<Ts<ReticleDefinition>, JsValue> {
     mil_dot().into_ts().map_err(internal)
+}
+
+// ---------------------------------------------------------------------------------------------
+// turretAdjustment, turretSetting
+
+/// The input of `turretAdjustment`: a setting of a custom turret (a mark plus clicks).
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
+#[serde(rename_all = "camelCase")]
+pub struct TurretAdjustmentInput {
+    /// The scale (e.g. a reticle's `verticalScale`).
+    pub scale: TurretScale,
+    /// The name of the mark the turret is set to.
+    pub mark: String,
+    /// The clicks added to the mark (negative: taken off); default 0.
+    #[cfg_attr(feature = "js", tsify(optional))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clicks: Option<i32>,
+    /// The value of one click (e.g. the reticle's `verticalClick`, else the sight's); needed
+    /// when `clicks` is not 0.
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub click_value: Option<String>,
+}
+
+/// The result of `turretAdjustment`.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
+pub struct TurretAdjustmentResult {
+    /// The adjustment relative to the zeroing setting, in the unit of the mark's angle.
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
+    pub adjustment: String,
+}
+
+/// The input of `turretSetting`: an adjustment to dial on a custom turret.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
+#[serde(rename_all = "camelCase")]
+pub struct TurretSettingInput {
+    /// The scale (e.g. a reticle's `verticalScale`).
+    pub scale: TurretScale,
+    /// The adjustment relative to the zeroing setting, e.g. a trajectory row's
+    /// `dropAdjustment` with the sign inverted.
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
+    pub adjustment: String,
+    /// The value of one click; omitted: only the nearest mark is chosen.
+    #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub click_value: Option<String>,
+}
+
+/// The result of `turretSetting` (engine `TurretSetting`).
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
+pub struct TurretSetting {
+    /// The mark to set the turret to.
+    pub mark: TurretMark,
+    /// The clicks to add to the mark (negative: take off); 0 without a click value.
+    pub clicks: i32,
+    /// The adjustment the setting gives, in the unit of the requested adjustment.
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
+    pub adjustment: String,
+    /// The part of the requested adjustment the setting cannot give (requested − actual).
+    #[cfg_attr(feature = "js", tsify(type = "AngleString"))]
+    pub remainder: String,
+}
+
+/// The pure part of `turretAdjustment`.
+pub fn turret_adjustment_of(
+    input: &TurretAdjustmentInput,
+) -> Result<TurretAdjustmentResult, FacadeError> {
+    let scale = input.scale.to_engine("scale")?;
+    let click_value = parse_opt(input.click_value.as_deref(), "clickValue")?;
+    let adjustment =
+        scale.to_adjustment_by_name(&input.mark, input.clicks.unwrap_or(0), click_value)?;
+    Ok(TurretAdjustmentResult {
+        adjustment: adjustment.to_string(),
+    })
+}
+
+/// The pure part of `turretSetting`.
+pub fn turret_setting_of(input: &TurretSettingInput) -> Result<TurretSetting, FacadeError> {
+    let scale = input.scale.to_engine("scale")?;
+    let adjustment = parse(&input.adjustment, "adjustment")?;
+    let click_value = parse_opt(input.click_value.as_deref(), "clickValue")?;
+    let setting = scale.to_setting(adjustment, click_value)?;
+    Ok(TurretSetting {
+        mark: TurretMark::from_engine(&setting.mark),
+        clicks: setting.clicks,
+        adjustment: setting.adjustment.to_string(),
+        remainder: setting.remainder.to_string(),
+    })
+}
+
+/// The adjustment of a custom turret setting (engine `TurretScale::to_adjustment_by_name`): the
+/// mark's angle minus the zero mark's, plus `clicks` × `clickValue`, in the unit of the mark's
+/// angle. The result goes into `shot.shotDropAdjustment` / `shotWindageAdjustment`.
+///
+/// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+/// `UNKNOWN_TURRET_MARK` (no mark `mark`), `INVALID_TURRET_SCALE` (the zero mark is not a mark
+/// of the scale), `INVALID_ARGUMENT` (clicks without a click value).
+#[cfg(feature = "js")]
+#[wasm_bindgen(js_name = turretAdjustment)]
+pub fn turret_adjustment(
+    input: Ts<TurretAdjustmentInput>,
+) -> Result<Ts<TurretAdjustmentResult>, JsValue> {
+    let input = input.to_rust().map_err(from_serde)?;
+    turret_adjustment_of(&input)?.into_ts().map_err(internal)
+}
+
+/// The setting of a custom turret for an adjustment (engine `TurretScale::to_setting`): the
+/// nearest mark plus the clicks, rounded to whole clicks (half away from zero), that cover the
+/// rest; without `clickValue` only the mark, the rest in `remainder`.
+///
+/// Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+/// `INVALID_TURRET_SCALE` (no marks, or the zero mark is not a mark of the scale).
+#[cfg(feature = "js")]
+#[wasm_bindgen(js_name = turretSetting)]
+pub fn turret_setting(input: Ts<TurretSettingInput>) -> Result<Ts<TurretSetting>, JsValue> {
+    let input = input.to_rust().map_err(from_serde)?;
+    turret_setting_of(&input)?.into_ts().map_err(internal)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -857,9 +1140,10 @@ pub fn draw_svg(
 /// - `bdc`: labels each bullet drop compensator point of the reticle with the distance (in
 ///   `units`, rounded) of the first trajectory row after the trajectory crosses the point's
 ///   height; `near: false` looks at the rows from `zero` on, `near: true` at the rows before
-///   `zero` (where the bullet is still rising to the line of sight). Use a step of 25 yd or
-///   less. In near mode the muzzle row (whose `dropAdjustment` is 0) and the next one also
-///   cross the points below the center, which get a label with the first step's distance.
+///   `zero` (where the bullet is still rising to the line of sight). A point crossed more than
+///   once gets one label with the distances separated by `/` (`"65/163"`: an upper dot of a
+///   near BDC with a long zero, passed while the bullet climbs and while it falls). Rows at a
+///   distance of 0 or less (the muzzle row) are skipped. Use a step of 25 yd or less.
 /// - `targets`: a square `size` wide (its angular size at `distance`), centered where the
 ///   trajectory is at `distance` (the last row not past it; nothing is drawn when no row is
 ///   past it), not filled.
@@ -937,7 +1221,124 @@ mod tests {
         });
         reticle.elements.push(path.into());
         reticle.zero = Some(p(6.0, 5.5));
+        // the zeroing and turret data
+        reticle.description = Some("a \"test\" <reticle>".into());
+        reticle.sight_height = Some(DistanceUnit::Centimeter.new(5.5));
+        reticle.zero_distance = Some(DistanceUnit::Meter.new(100.0));
+        reticle.vertical_offset = Some(DistanceUnit::Inch.new(-2.0));
+        reticle.ammunition = Some(bc::Ammunition {
+            custom_table_file_name: Some("custom.drg".into()),
+            ..bc::Ammunition::with_dimensions(
+                gehtsoft_measurements::WeightUnit::Gram.new(9.8),
+                bc::BallisticCoefficient::new(0.187, bc::DragTableId::G7),
+                gehtsoft_measurements::VelocityUnit::MetersPerSecond.new(830.0),
+                DistanceUnit::Millimeter.new(7.92),
+                DistanceUnit::Millimeter.new(35.3),
+            )
+        });
+        reticle.rifling = Some(bc::Rifling::new(
+            DistanceUnit::Millimeter.new(240.0),
+            bc::TwistDirection::Left,
+        ));
+        reticle.vertical_click = Some(AngularUnit::MRad.new(0.1));
+        reticle.horizontal_click = Some(AngularUnit::MOA.new(0.25));
+        reticle.vertical_scale = Some(bc::TurretScale::new(
+            Some("drum".into()),
+            Some("3".into()),
+            vec![
+                bc::TurretMark::new("1", AngularUnit::MRad.new(0.0)),
+                bc::TurretMark::new("3", AngularUnit::MRad.new(2.0)),
+            ],
+        ));
+        reticle.horizontal_scale = Some(bc::TurretScale::default());
         reticle
+    }
+
+    fn scale() -> TurretScale {
+        TurretScale::from_engine(&bc::TurretScale::new(
+            Some("drum".into()),
+            Some("3".into()),
+            [("1", 0.0), ("2", 0.9), ("3", 2.0), ("4", 3.4), ("5", 5.1)]
+                .into_iter()
+                .map(|(n, a)| bc::TurretMark::new(n, AngularUnit::MRad.new(a)))
+                .collect(),
+        ))
+    }
+
+    #[test]
+    fn turret_functions() {
+        let input = |mark: &str, clicks, click: Option<&str>| TurretAdjustmentInput {
+            scale: scale(),
+            mark: mark.into(),
+            clicks,
+            click_value: click.map(Into::into),
+        };
+        let adjustment = turret_adjustment_of(&input("4", Some(3), Some("0.1mrad"))).unwrap();
+        let value: Measurement<AngularUnit> = adjustment.adjustment.parse().unwrap();
+        assert!((value.value_in(AngularUnit::MRad) - 1.7).abs() < 1e-12);
+        assert_eq!(
+            turret_adjustment_of(&input("4", None, None))
+                .unwrap()
+                .adjustment,
+            "1.4mrad"
+        );
+        let code = |r: Result<TurretAdjustmentResult, FacadeError>| r.unwrap_err().code;
+        assert_eq!(
+            code(turret_adjustment_of(&input("9", None, None))),
+            "UNKNOWN_TURRET_MARK"
+        );
+        assert_eq!(
+            code(turret_adjustment_of(&input("4", Some(1), None))),
+            "INVALID_ARGUMENT"
+        );
+        let error = turret_adjustment_of(&input("4", Some(1), Some("x"))).unwrap_err();
+        assert_eq!(error.code, crate::error::INVALID_MEASUREMENT);
+        assert!(error.message.starts_with("clickValue: "));
+        let mut bad = input("4", None, None);
+        bad.scale.zero_mark = Some("7".into());
+        assert_eq!(code(turret_adjustment_of(&bad)), "INVALID_TURRET_SCALE");
+        bad.scale.marks[1].angle = "1xx".into();
+        let error = turret_adjustment_of(&bad).unwrap_err();
+        assert!(
+            error.message.starts_with("scale.marks[1].angle: "),
+            "{error:?}"
+        );
+
+        let setting = |adjustment: &str, click: Option<&str>| {
+            turret_setting_of(&TurretSettingInput {
+                scale: scale(),
+                adjustment: adjustment.into(),
+                click_value: click.map(Into::into),
+            })
+        };
+        let s = setting("2.8mrad", Some("0.1mrad")).unwrap();
+        assert_eq!((s.mark.name.as_str(), s.clicks), ("5", -3));
+        assert_eq!(s.mark.angle, "5.1mrad");
+        let s = setting("5.5moa", Some("0.1mrad")).unwrap();
+        assert_eq!(s.mark.name, "4");
+        assert!(s.adjustment.ends_with("moa") && s.remainder.ends_with("moa"));
+        let s = setting("1.6mrad", None).unwrap();
+        assert_eq!(s.clicks, 0);
+        assert_eq!(
+            turret_setting_of(&TurretSettingInput {
+                scale: TurretScale {
+                    name: None,
+                    zero_mark: None,
+                    marks: Vec::new()
+                },
+                adjustment: "1mrad".into(),
+                click_value: None,
+            })
+            .unwrap_err()
+            .code,
+            "INVALID_TURRET_SCALE"
+        );
+        // the JSON of a setting
+        let json = serde_json::to_string(&setting("1.6mrad", Some("0.1mrad")).unwrap()).unwrap();
+        assert!(
+            json.starts_with(r#"{"mark":{"name":"4","angle":"3.4mrad"},"clicks":2,"adjustment":"#),
+            "{json}"
+        );
     }
 
     /// The facade shape is the engine's serde shape, both ways.

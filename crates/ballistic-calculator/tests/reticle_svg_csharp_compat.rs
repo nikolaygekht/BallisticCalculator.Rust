@@ -1,8 +1,9 @@
 //! The SVG renderer writes exactly what the C# `SvgCanvas` writes.
 //!
-//! `tests/data/csharp-written/svg/` holds documents written by the C# library 1.1.13 (a one-off
-//! .NET 8 console calling `SvgCanvasFactory.Create`, the `IReticleCanvas` methods and
-//! `SvgCanvasFactory.ToSvg`, saved as UTF-8 without BOM). Each test here replays the same calls
+//! `tests/data/csharp-written/svg/` holds documents written by the C# library 1.1.13 (its
+//! `SvgCanvas` is unchanged in 1.1.14) through a one-off .NET 8 console calling
+//! `SvgCanvasFactory.Create`, the `IReticleCanvas` methods and `SvgCanvasFactory.ToSvg`, saved
+//! as UTF-8 without BOM. Each test here replays the same calls
 //! and compares byte for byte. `.gitattributes` keeps the folder verbatim (`-text`):
 //! `whitespace.svg` has bare CR and CRLF inside the text.
 //!

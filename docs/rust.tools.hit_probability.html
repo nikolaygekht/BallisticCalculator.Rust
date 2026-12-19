@@ -26,12 +26,12 @@
 the range estimate, the wind estimate and the aim (the shooter's group), then lands where the
 dialed hold puts it relative to the target center. The random numbers come from a built-in
 generator (xoshiro256 star-star seeded through SplitMix64): a seed reproduces a run within this library,
-not the C# one.</p><div id="open24" style="display:none">
-  <p>12 in at 600 yd&nbsp;<a href="javascript: showdiv('close24'); hidediv('open24');" onclick="javascript: showdiv('close24'); hidediv('open24');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+not the C# one.</p><div id="open25" style="display:none">
+  <p>12 in at 600 yd&nbsp;<a href="javascript: showdiv('close25'); hidediv('open25');" onclick="javascript: showdiv('close25'); hidediv('open25');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
 </div>
-<div id="close24" style="display:inline">
-  <p>12 in at 600 yd&nbsp;<a href="javascript: showdiv('open24'); hidediv('close24');" onclick="javascript: showdiv('open24'); hidediv('close24');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
-  <pre class="example" id="example24"><code class="rust">use ballistic_calculator::tools::hit_probability::{self, HitProbabilityParameters};
+<div id="close25" style="display:inline">
+  <p>12 in at 600 yd&nbsp;<a href="javascript: showdiv('open25'); hidediv('close25');" onclick="javascript: showdiv('open25'); hidediv('close25');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example25"><code class="rust">use ballistic_calculator::tools::hit_probability::{self, HitProbabilityParameters};
 let parameters = HitProbabilityParameters {
     target_size: DistanceUnit::Inch.new(12.0),
     muzzle_velocity_deviation_percent: 1.0,

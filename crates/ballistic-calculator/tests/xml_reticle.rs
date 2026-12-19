@@ -1,14 +1,18 @@
 //! Reticle files (`.reticle`, BXml): ports of the C# `ReticleSerializerTest`, the four sample
 //! files of the C# `data/reticle/` (copied to `tests/data/reticle/`), and the compatibility
-//! with the C# `BallisticXmlSerializer` / `BallisticXmlDeserializer` 1.1.13.
+//! with the C# `BallisticXmlSerializer` / `BallisticXmlDeserializer` 1.1.14.
 //!
-//! `tests/data/csharp-written/reticle/` holds files the C# library wrote (a one-off .NET 8
-//! console): the four samples read and written back by C# (`bdc`, `chevron`, `mildot`,
-//! `segmented`), the C# `MilDotReticle` (`mildot-class`, without the upper BDC points: C#
-//! defect #1), and two reticles built in C# to cover what the samples do not (`features`:
-//! every element kind and optional attribute, line styles, anchors, an empty path, escaping,
-//! `E` notation, no zero point, no BDC points; `features-zero`: no elements, BDC points). Rust
-//! reads them and writes them back byte for byte.
+//! `tests/data/csharp-written/reticle/` holds files the C# library wrote (one-off .NET 8
+//! consoles): the four samples read and written back by C# (`bdc`, `chevron`, `mildot`,
+//! `segmented`), the C# `MilDotReticle` (`mildot-class`), two reticles built in C# to cover
+//! what the samples do not (`features`: every element kind and optional attribute, line
+//! styles, anchors, an empty path, escaping, `E` notation, no zero point, no BDC points;
+//! `features-zero`: no elements, BDC points), and the zeroing and turret data of C# 1.1.14
+//! (`zeroing`: all of it; `zeroing-partial`: some of it, an empty scale;
+//! `zeroing-handwritten`: the hand-written file of the C# `ReticleZeroingDataTest`, read and
+//! written back by C#). The samples and the Mil-Dot were re-written by C# 1.1.14 (only the
+//! Mil-Dot changed: its upper BDC points). Rust reads every file and writes it back byte for
+//! byte; see also `tests/reticle_zeroing.rs`.
 //!
 //! The C# tests serialize single elements; the BXml form of a single element is not public
 //! here, so they go through a reticle holding the element.
@@ -274,7 +278,7 @@ fn sample_files_read() {
             (12.0, 12.0, AngularUnit::MRad),
             (6.0, 6.0),
             23,
-            4,
+            8,
         ),
         (
             "segmented",
@@ -359,38 +363,16 @@ fn sample_bdc_details() {
     assert_eq!(ys, [-5.75, -8.9, -13.5, -19.0, -25.5, -35.0, -46.5, -59.0]);
 }
 
-/// The sample `mildot.reticle` and the C# `MilDotReticle` are the C# Mil-Dot; the Rust one has
-/// the same elements and adds the BDC points above the center (C# defect #1 fixed).
+/// The sample `mildot.reticle` and the C# `MilDotReticle` are the Mil-Dot reticle, with the BDC
+/// points below and above the center (C# 1.1.14).
 #[test]
-fn mil_dot_sample_is_the_csharp_mil_dot_without_the_upper_bdc_points() {
-    let mut expected = mil_dot_reticle();
-    let upper = expected.bullet_drop_compensator.split_off(4);
-    assert!(upper.iter().all(|p| p.position.y.value() > 0.0));
-    assert!(
-        expected
-            .bullet_drop_compensator
-            .iter()
-            .all(|p| p.position.y.value() < 0.0)
-    );
+fn mil_dot_sample_is_the_mil_dot_reticle() {
+    let expected = mil_dot_reticle();
+    assert_eq!(expected.bullet_drop_compensator.len(), 8);
     assert_eq!(read_file("reticle/mildot.reticle"), expected);
-    assert_eq!(
-        read_reticle(&csharp_text("csharp-written/reticle/mildot-class.reticle")).unwrap(),
-        expected
-    );
-    // so the C#-written Mil-Dot is exactly the Rust one without its last four BDC lines
-    let full = write_reticle(&mil_dot_reticle());
     let csharp = csharp_text("csharp-written/reticle/mildot-class.reticle");
+    assert_eq!(read_reticle(&csharp).unwrap(), expected);
     assert_eq!(write_reticle(&expected), csharp);
-    let extra: Vec<&str> = full
-        .lines()
-        .filter(|line| !csharp.lines().any(|l| l == *line))
-        .collect();
-    assert_eq!(
-        extra,
-        [1, 2, 3, 4].map(|i| format!(
-            "    <bdc position-x=\"0mrad\" position-y=\"{i}mrad\" text-offset=\"1mrad\" text-height=\"0.3mrad\" />"
-        ))
-    );
 }
 
 // ------------------------------------------------------------------------------------------
@@ -427,7 +409,10 @@ fn csharp_files_write_back_identically() {
             "features.reticle",
             "mildot-class.reticle",
             "mildot.reticle",
-            "segmented.reticle"
+            "segmented.reticle",
+            "zeroing-handwritten.reticle",
+            "zeroing-partial.reticle",
+            "zeroing.reticle"
         ]
     );
     for name in names {

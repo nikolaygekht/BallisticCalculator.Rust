@@ -7,13 +7,14 @@ export type DragTableName = "G1" | "G2" | "G5" | "G6" | "G7" | "G8" | "GI" | "GS
 export type BallisticCoefficientString = `${number}${DragTableName}` | `F${number}${DragTableName}`;
 /** A measurement of any kind as text, e.g. `"100yd"`, `"2600ft/s"`, `"59°F"`. */
 export type MeasurementString =
-    | AccelerationString | AngleString | AreaString | DensityString | DistanceString
-    | EnergyString | ForceString | GasConsumptionString | PowerString | PressureString
-    | RotationalSpeedString | SolidAngleString | TemperatureString | TimeString | TorqueString
-    | VelocityString | VolumeString | WeightString;
+    | AccelerationString | AngleString | AreaString | AreaDensityString | DensityString
+    | DistanceString | EnergyString | ForceString | GasConsumptionString | MomentumString
+    | PowerString | PressureString | RotationalSpeedString | SolidAngleString | TemperatureString
+    | TimeString | TorqueString | VelocityString | VolumeString | WeightString;
 /** The name of a unit of any kind, e.g. `"m"`, `"ft/s"`, `"moa"`. */
 export type UnitName =
-    | AccelerationUnitName | AngleUnitName | AreaUnitName | DensityUnitName | DistanceUnitName
-    | EnergyUnitName | ForceUnitName | GasConsumptionUnitName | PowerUnitName | PressureUnitName
-    | RotationalSpeedUnitName | SolidAngleUnitName | TemperatureUnitName | TimeUnitName
-    | TorqueUnitName | VelocityUnitName | VolumeUnitName | WeightUnitName;
+    | AccelerationUnitName | AngleUnitName | AreaUnitName | AreaDensityUnitName | DensityUnitName
+    | DistanceUnitName | EnergyUnitName | ForceUnitName | GasConsumptionUnitName
+    | MomentumUnitName | PowerUnitName | PressureUnitName | RotationalSpeedUnitName
+    | SolidAngleUnitName | TemperatureUnitName | TimeUnitName | TorqueUnitName | VelocityUnitName
+    | VolumeUnitName | WeightUnitName;

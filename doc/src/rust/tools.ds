@@ -576,7 +576,7 @@
     @type=struct
     @sort=no
 
-    `tools::hit_probability::HitProbabilityParameters`. `Default` gives position multipliers 1, 1000 shots, no seed and every other value zero; the target size must be set.
+    `tools::hit_probability::HitProbabilityParameters`. `Default` gives position multipliers 1, 1000 shots, no seed, the percent mode for every error and every other value zero; the target size must be set. Each of the three errors (muzzle velocity, distance, wind) is given either in percent or as an absolute value: its `..._mode` selects which, and the value of the other mode is ignored.
 
     @member
         @type=field
@@ -595,6 +595,21 @@
 
     @member
         @type=field
+        @name=muzzle_velocity_deviation_mode
+        @key=muzzle_velocity_deviation_mode
+        @scope=instance
+        @visibility=public
+        @brief=Which muzzle velocity deviation is used: the percent or the absolute one.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=muzzle_velocity_deviation_mode
+            @return=[clink=rust.tools.HitProbabilityErrorMode]HitProbabilityErrorMode[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
         @name=muzzle_velocity_deviation_percent
         @key=muzzle_velocity_deviation_percent
         @scope=instance
@@ -605,6 +620,21 @@
             @prefix=pub
             @name=muzzle_velocity_deviation_percent
             @return=f64
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=muzzle_velocity_deviation
+        @key=muzzle_velocity_deviation
+        @scope=instance
+        @visibility=public
+        @brief=The muzzle velocity standard deviation as a velocity (the absolute mode).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=muzzle_velocity_deviation
+            @return=Velocity
         @end
     @end
 
@@ -657,6 +687,21 @@
 
     @member
         @type=field
+        @name=distance_error_mode
+        @key=distance_error_mode
+        @scope=instance
+        @visibility=public
+        @brief=Which range estimation error is used: the percent or the absolute one.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=distance_error_mode
+            @return=[clink=rust.tools.HitProbabilityErrorMode]HitProbabilityErrorMode[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
         @name=distance_error_percent
         @key=distance_error_percent
         @scope=instance
@@ -672,17 +717,66 @@
 
     @member
         @type=field
+        @name=distance_error
+        @key=distance_error
+        @scope=instance
+        @visibility=public
+        @brief=The range estimation error, one standard deviation as a distance (the absolute mode).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=distance_error
+            @return=Distance
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=wind_error_mode
+        @key=wind_error_mode
+        @scope=instance
+        @visibility=public
+        @brief=Which wind estimation error is used: the percent or the absolute one.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=wind_error_mode
+            @return=[clink=rust.tools.HitProbabilityErrorMode]HitProbabilityErrorMode[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
         @name=wind_error_percent
         @key=wind_error_percent
         @scope=instance
         @visibility=public
-        @brief=The wind estimation error, one standard deviation in percent of the wind speed.
+        @brief=The wind estimation error, one standard deviation in percent of the wind's effect.
         @declaration
             @language=rust
             @prefix=pub
             @name=wind_error_percent
             @return=f64
         @end
+
+        It scales the wind drift, so it gives no error when there is no wind; use the absolute mode for that case.
+    @end
+
+    @member
+        @type=field
+        @name=wind_error
+        @key=wind_error
+        @scope=instance
+        @visibility=public
+        @brief=The wind estimation error, one standard deviation as a crosswind speed (the absolute mode).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=wind_error
+            @return=Velocity
+        @end
+
+        Applied as a full-value crosswind over the whole path whatever the true wind is, so it scatters the shots horizontally even with no wind or a pure head or tail wind.
     @end
 
     @member
@@ -714,6 +808,19 @@
             @return=Option<u64>
         @end
     @end
+@end
+
+@class
+    @name=HitProbabilityErrorMode
+    @key=rust.tools.HitProbabilityErrorMode
+    @ingroup=rust.tools
+    @brief=How an error of the hit probability is given: in percent or as an absolute value.
+    @type=enum
+    @sort=no
+
+    `tools::hit_probability::HitProbabilityErrorMode` (C# 1.1.14). `Percent` (the default): a
+    one-standard-deviation percent of the estimated value. `Absolute`: a one-standard-deviation
+    measurement in the units of the value. JSON / JavaScript: `"percent"`, `"absolute"`.
 @end
 
 @class

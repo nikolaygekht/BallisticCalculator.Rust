@@ -300,23 +300,21 @@ impl<'a, C: ReticleCanvas> ReticleDrawController<'a, C> {
 /// private there), drawn by
 /// [`ReticleDrawController::draw_bullet_drop_compensator`].
 ///
-/// The trajectory rows are walked in order. With `close_bdc == false` (a far BDC) only the
-/// rows at and past `zero` are considered, with `close_bdc == true` (a near BDC) only the
-/// rows before it. For every pair of consecutive considered rows (in far mode the last row
-/// before `zero` starts the first pair), each BDC point whose height lies between the
-/// two rows' `drop_adjustment` (inclusive) gets a label: the distance of the later row in
-/// `units`, rounded half to even and written as .NET writes the number (`"195"`), placed
-/// `text_offset` to the right of the point and centered on it vertically, `text_height`
-/// high, in `color`. The labels come in the order of the rows, then of the BDC points.
+/// The trajectory rows are walked in order; rows at distance 0 or less are skipped (the muzzle
+/// row's `drop_adjustment` is `0` by convention — the angle is not defined at distance 0 — so
+/// pairing it with the next row would fake a crossing of every point below the center). With
+/// `close_bdc == false` (a far BDC) only the rows at and past `zero` are considered, with
+/// `close_bdc == true` (a near BDC) only the rows before it. The first considered row (in far
+/// mode the last row before `zero`) only starts the first pair. For every pair of consecutive
+/// rows, each BDC point whose height lies between the two rows' `drop_adjustment` (inclusive)
+/// is crossed at the distance of the later row in `units`, rounded half to even.
 ///
-/// Difference from C# (a deliberate fix): C# starts a pair only after a row has been
-/// remembered, and remembers a row only past that check, so in near mode — and in far mode
-/// when the trajectory starts at or past `zero` — it never labels anything. Here the first
-/// considered row is remembered and starts the first pair — except a row at distance 0 (the
-/// muzzle row): its `drop_adjustment` is `0` by convention (the angle is not defined at
-/// distance 0), and a pair starting there would cross every BDC point between `0` and the
-/// next row's steeply negative adjustment. So in near mode the first pair starts at the first
-/// step.
+/// Every crossed BDC point gets **one** label with all its distances in the trajectory order,
+/// without repeats, separated by `/` (`"60/170"`: an upper dot of a near BDC with a long zero,
+/// passed once while the bullet climbs and once while it falls), each written as .NET writes
+/// the number (`"195"`); the label is placed `text_offset` to the right of the point and
+/// centered on it vertically, `text_height` high, in `color`. The labels come in the order of
+/// the BDC points.
 pub fn bullet_drop_compensator_labels(
     reticle: &ReticleDefinition,
     trajectory: &[TrajectoryPoint],
@@ -325,9 +323,14 @@ pub fn bullet_drop_compensator_labels(
     units: DistanceUnit,
     color: &str,
 ) -> Vec<ReticleText> {
-    let mut labels = Vec::new();
+    let points = &reticle.bullet_drop_compensator;
+    // the rounded distances at which the trajectory crosses each BDC point, in trajectory order
+    let mut crossings: Vec<Vec<f64>> = vec![Vec::new(); points.len()];
     let mut previous_point: Option<&TrajectoryPoint> = None;
     for point in trajectory {
+        if point.distance.value() <= 0.0 {
+            continue;
+        }
         if !close_bdc && point.distance < zero {
             previous_point = Some(point);
             continue;
@@ -336,32 +339,39 @@ pub fn bullet_drop_compensator_labels(
             break;
         }
         let Some(previous) = previous_point else {
-            // C# `continue`s here without remembering the point (see above); a row at
-            // distance 0 (the muzzle) does not start a pair: its adjustment is 0 by convention
-            if point.distance.value() != 0.0 {
-                previous_point = Some(point);
-            }
+            previous_point = Some(point);
             continue;
         };
 
-        for bdc_point in reticle
-            .bullet_drop_compensator
-            .iter()
-            .filter(|bdc_point| bdc_point_reached(previous, point, bdc_point))
-        {
-            let x = bdc_point.position.x + bdc_point.text_offset;
-            let y = bdc_point.position.y - bdc_point.text_height / 2.0;
-            labels.push(ReticleText {
-                position: ReticlePosition::new(x, y),
-                text_height: bdc_point.text_height,
-                text: dotnet::to_string(point.distance.value_in(units).round_ties_even()),
-                anchor: None,
-                color: Some(color.to_owned()),
-            });
+        for (bdc_point, crossed) in points.iter().zip(crossings.iter_mut()) {
+            if !bdc_point_reached(previous, point, bdc_point) {
+                continue;
+            }
+            let distance = point.distance.value_in(units).round_ties_even();
+            if !crossed.contains(&distance) {
+                crossed.push(distance);
+            }
         }
         previous_point = Some(point);
     }
-    labels
+
+    points
+        .iter()
+        .zip(crossings)
+        .filter(|(_, crossed)| !crossed.is_empty())
+        .map(|(bdc_point, crossed)| {
+            let x = bdc_point.position.x + bdc_point.text_offset;
+            let y = bdc_point.position.y - bdc_point.text_height / 2.0;
+            let text: Vec<String> = crossed.into_iter().map(dotnet::to_string).collect();
+            ReticleText {
+                position: ReticlePosition::new(x, y),
+                text_height: bdc_point.text_height,
+                text: text.join("/"),
+                anchor: None,
+                color: Some(color.to_owned()),
+            }
+        })
+        .collect()
 }
 
 /// C# `element.Color ?? BLACK`.

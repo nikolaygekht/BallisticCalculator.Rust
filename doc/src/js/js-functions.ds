@@ -16,7 +16,7 @@
     |Calculation|[clink=js.functions.calculateZero]calculateZero[/clink], [clink=js.functions.calculateTrajectory]calculateTrajectory[/clink]|
     |Tools|[clink=js.functions.convertBallisticCoefficient]convertBallisticCoefficient[/clink], [clink=js.functions.barrelTwistStability]barrelTwistStability[/clink], [clink=js.functions.recommendedTwist]recommendedTwist[/clink], [clink=js.functions.recommendTwist]recommendTwist[/clink], [clink=js.functions.movingTargetLead]movingTargetLead[/clink], [clink=js.functions.pointBlankRange]pointBlankRange[/clink], [clink=js.functions.hitProbability]hitProbability[/clink], [clink=js.functions.radarDragTable]radarDragTable[/clink]|
     |Files and dictionaries|[clink=js.functions.readDrg]readDrg[/clink], [clink=js.functions.writeDrg]writeDrg[/clink], [clink=js.functions.readAmmunition]readAmmunition[/clink], [clink=js.functions.writeAmmunition]writeAmmunition[/clink], [clink=js.functions.ammunitionCalibers]ammunitionCalibers[/clink], [clink=js.functions.ammunitionTypes]ammunitionTypes[/clink]|
-    |Reticles|[clink=js.functions.readReticle]readReticle[/clink], [clink=js.functions.writeReticle]writeReticle[/clink], [clink=js.functions.milDotReticle]milDotReticle[/clink], [clink=js.functions.drawReticleSvg]drawReticleSvg[/clink]|
+    |Reticles|[clink=js.functions.readReticle]readReticle[/clink], [clink=js.functions.writeReticle]writeReticle[/clink], [clink=js.functions.milDotReticle]milDotReticle[/clink], [clink=js.functions.turretAdjustment]turretAdjustment[/clink], [clink=js.functions.turretSetting]turretSetting[/clink], [clink=js.functions.drawReticleSvg]drawReticleSvg[/clink]|
     |Measurements|[clink=js.functions.convertMeasurement]convertMeasurement[/clink], [clink=js.functions.measurementValue]measurementValue[/clink]|
     |The package|[clink=js.functions.version]version[/clink]|
 
@@ -319,8 +319,12 @@
         @end
 
         Each simulated shot perturbs the muzzle velocity, the range and wind estimates and the
-        aim (the shooter's group). Without `parameters.seed` the run is seeded from
-        `Math.random()`; with a seed it is reproducible (within this library).
+        aim (the shooter's group). Each of the three errors is a percentage by default; set its
+        `...Mode` to `"absolute"` to give it as a measurement instead (`muzzleVelocityDeviation`,
+        `distanceError`, `windError`; see
+        [clink=js.HitProbabilityParameters]HitProbabilityParameters[/clink]). Without
+        `parameters.seed` the run is seeded from `Math.random()`; with a seed it is reproducible
+        (within this library).
 
         Throws an `Error` with a `code`: those of
         [clink=js.functions.calculateTrajectory]calculateTrajectory[/clink], and
@@ -615,10 +619,78 @@
         @return
             The Mil-Dot reticle: 12 × 12 mrad, the zero in the center, dots every mrad from −4 to
             +4 on both axes, and 8 bullet drop compensator points on the vertical dots (−1 ... −4
-            and +1 ... +4 mrad; the C# library 1.1.13 has only the lower four).
+            and +1 ... +4 mrad, as in the C# library since 1.1.14).
         @end
 
         C: [clink=c.functions.bc_mil_dot_reticle]bc_mil_dot_reticle[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=turretAdjustment
+        @key=turretAdjustment
+        @scope=class
+        @visibility=public
+        @brief=The adjustment a setting of a custom turret scale gives: a mark plus clicks.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=turretAdjustment
+            @params=input: [link=js.TurretAdjustmentInput]TurretAdjustmentInput[/link]
+            @return=[link=js.TurretAdjustmentResult]TurretAdjustmentResult[/link]
+        @end
+        @param
+            @name=input
+            The scale (for example a reticle's `verticalScale`), the name of the mark, the clicks
+            added to it (negative: taken off) and the value of one click.
+        @end
+        @return
+            `{ adjustment }`: the mark's angle less the zero mark's, plus `clicks` × `clickValue`,
+            in the unit of the mark's angle. It is an adjustment from the zeroing setting, as
+            `shot.shotDropAdjustment` takes it.
+        @end
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+        `UNKNOWN_TURRET_MARK` (the scale has no mark `mark`), `INVALID_TURRET_SCALE` (the zero
+        mark is not a mark of the scale), `INVALID_ARGUMENT` (clicks without `clickValue`).
+
+        C: [clink=c.functions.bc_turret_adjustment]bc_turret_adjustment[/clink].
+    @end
+
+    @member
+        @type=function
+        @name=turretSetting
+        @key=turretSetting
+        @scope=class
+        @visibility=public
+        @brief=The setting of a custom turret scale for an adjustment: the nearest mark plus clicks.
+        @declaration
+            @language=typescript
+            @prefix=export
+            @name=turretSetting
+            @params=input: [link=js.TurretSettingInput]TurretSettingInput[/link]
+            @return=[link=js.TurretSetting]TurretSetting[/link]
+        @end
+        @param
+            @name=input
+            The scale, the adjustment from the zeroing setting (for example a trajectory row's
+            `dropAdjustment` with the sign inverted) and the value of one click.
+        @end
+        @return
+            The mark nearest to the adjustment (the first of equally near marks), the clicks
+            from it (rounded to the nearest whole click, half away from zero; 0 without
+            `clickValue`), the adjustment this setting gives and the `remainder` the clicks
+            cannot reach, in the unit of `adjustment`.
+        @end
+
+        For example, on a drum with marks at 0, 0.8, 2.2, 3.9 and 5.9 mrad zeroed on the first
+        one, a come-up of 3.57 mrad with 0.1 mrad clicks is the fourth mark less 3 clicks,
+        3.6 mrad (the reticle sample).
+
+        Throws an `Error` with a `code`: `INVALID_INPUT`, `INVALID_MEASUREMENT`,
+        `INVALID_TURRET_SCALE` (no marks, or the zero mark is not a mark of the scale).
+
+        C: [clink=c.functions.bc_turret_setting]bc_turret_setting[/clink].
     @end
 
     @member
@@ -653,7 +725,7 @@
         units, `0 0` at the top-left; coordinates are written as integers), shown `width` ×
         `height` big. Draw order: the reticle, then the BDC labels, then the targets.
 
-        * `bdc` labels each bullet drop compensator point of the reticle with the distance (in `units`, rounded) of the first trajectory row after the trajectory crosses the point's height. `near: false` looks at the rows from `zero` on (a far BDC), `near: true` at the rows before `zero`, where the bullet still rises to the line of sight. Use a step of 25 yd or less. In near mode the muzzle row (whose `dropAdjustment` is 0) and the next one also cross the points below the center, which then get a label with the first step's distance.
+        * `bdc` labels each bullet drop compensator point of the reticle with the distance (in `units`, rounded) of the first trajectory row after the trajectory crosses the point's height. `near: false` looks at the rows from `zero` on (a far BDC), `near: true` at the rows before `zero`, where the bullet still rises to the line of sight. Rows at distance 0 or less (the muzzle row) are skipped. A point the trajectory crosses more than once gets one label with every distance joined by `/` (with a long zero an upper dot is crossed on the way up and down: `"65/163"`). Use a step of 25 yd or less. In near mode the points below the center are labeled too, with the short distances where the bullet, starting below the line of sight, rises through them.
         * Each of `targets` is a square `size` wide (its angular size at `distance`), centered where the trajectory is at `distance` (the last row not past it; nothing is drawn when no row is past it), not filled; its outline is `lineWidth` wide, by default 1/500 of the reticle's width.
 
         The trajectories are passed as [clink=js.functions.calculateTrajectory]calculateTrajectory[/clink]
@@ -696,7 +768,8 @@
         Works for every kind of measurement. Some unit names belong to several kinds (`N`, ...),
         so the kinds are tried in a fixed order (distance, velocity, angle, weight, energy,
         pressure, temperature, time, density, acceleration, area, force, gas consumption, power,
-        rotational speed, solid angle, torque, volume) and the first one that reads the value and
+        rotational speed, solid angle, torque, volume, area density, momentum) and the first one
+        that reads the value and
         has the unit wins. See [link=guide.units]Measurements and units[/link].
 
         Throws an `Error` with a `code`: `INVALID_INPUT` (an argument is not a string),
@@ -756,7 +829,7 @@
             @return=string
         @end
         @return
-            The version, for example `"0.1.0"`.
+            The version, for example `"0.1.1"`.
         @end
 
         C: [clink=c.functions.bc_version]bc_version[/clink].

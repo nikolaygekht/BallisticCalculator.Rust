@@ -24,7 +24,10 @@
 <p>A reticle: graphic elements in a 2D space measured in angles.</p>
 <h2>Details</h2><p><code class="ctag">ballistic_calculator::reticle::data::ReticleDefinition</code>. The reticle has a size (the field of
 view it covers) and a zero point (the point the scope is zeroed to, not necessarily the center).
-JSON (camelCase): <code class="ctag">{&quot;name&quot;:...,&quot;size&quot;:{&quot;x&quot;:...,&quot;y&quot;:...},&quot;zero&quot;:{...},&quot;elements&quot;:[...],&quot;bulletDropCompensator&quot;:[...]}</code>.</p><div id="open18" style="display:none">
+JSON (camelCase): <code class="ctag">{&quot;name&quot;:...,&quot;size&quot;:{&quot;x&quot;:...,&quot;y&quot;:...},&quot;zero&quot;:{...},&quot;elements&quot;:[...],&quot;bulletDropCompensator&quot;:[...]}</code>;
+the optional zeroing data (<code class="ctag">description</code>, <code class="ctag">sightHeight</code>, <code class="ctag">zeroDistance</code>, <code class="ctag">verticalOffset</code>,
+<code class="ctag">ammunition</code>, <code class="ctag">rifling</code>, <code class="ctag">verticalClick</code>, <code class="ctag">horizontalClick</code>, <code class="ctag">verticalScale</code>,
+<code class="ctag">horizontalScale</code>) is left out when it is <code class="ctag">None</code>.</p><div id="open18" style="display:none">
   <p>A reticle in code&nbsp;<a href="javascript: showdiv('close18'); hidediv('open18');" onclick="javascript: showdiv('close18'); hidediv('open18');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
 </div>
 <div id="close18" style="display:inline">
@@ -78,6 +81,86 @@ reticle.bullet_drop_compensator.push(ReticleBulletDropCompensatorPoint::new(
     </td>
     <td class="tmain" width="69%">
       <p>The position of the zero point from the top-left corner (x to the right, y downwards); None is the center.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.description.html">description</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The description of the reticle.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.sight_height.html">sight_height</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The sight height the reticle was zeroed with.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.zero_distance.html">zero_distance</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The zero distance the reticle was zeroed at.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.vertical_offset.html">vertical_offset</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The vertical offset of the point of impact from the point of aim at the zero distance (positive: above).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.ammunition.html">ammunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The ammunition the reticle was zeroed with.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.rifling.html">rifling</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The rifling of the barrel the reticle was zeroed with.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.vertical_click.html">vertical_click</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The vertical adjustment of one click; an application uses it instead of the sight's.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.horizontal_click.html">horizontal_click</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The horizontal adjustment of one click; an application uses it instead of the sight's.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.vertical_scale.html">vertical_scale</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The custom scale of the vertical turret (e.g. the PSO-1 range drum).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ReticleDefinition.horizontal_scale.html">horizontal_scale</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The custom scale of the horizontal turret.</p>
     </td>
   </tr>
   <tr>

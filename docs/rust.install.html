@@ -24,8 +24,8 @@
 <p>The Cargo dependency, the toolchain, the features and the error type.</p>
 <h2>Details</h2><p>Until the crates are published on crates.io, depend on the git repositories with a tag. The
 calculator needs the units crate as well: the measurements in its API are of that crate.</p><pre class="example" id="example7"><code class="toml">[dependencies]
-ballistic-calculator = { git = &quot;https://github.com/nikolaygekht/BallisticCalculator.Rust&quot;, tag = &quot;v0.1.0&quot; }
-gehtsoft-measurements = { git = &quot;https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust&quot;, tag = &quot;v0.1.0&quot; }</code></pre><p>The crates use the Rust 2024 edition and need Rust 1.100 or newer. They contain no <code class="ctag">unsafe</code>
+ballistic-calculator = { git = &quot;https://github.com/nikolaygekht/BallisticCalculator.Rust&quot;, tag = &quot;v0.1.1&quot; }
+gehtsoft-measurements = { git = &quot;https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust&quot;, tag = &quot;v0.1.1&quot; }</code></pre><p>The crates use the Rust 2024 edition and need Rust 1.100 or newer. They contain no <code class="ctag">unsafe</code>
 code.</p>
 <p><b>Features.</b> <code class="ctag">gehtsoft-measurements</code> has the feature <code class="ctag">serde</code> (on by default): a measurement
 is serialized as its text, <code class="ctag">&quot;100yd&quot;</code>. The data model of the calculator derives <code class="ctag">Serialize</code>

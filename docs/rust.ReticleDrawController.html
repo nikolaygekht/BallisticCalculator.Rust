@@ -26,12 +26,12 @@
 canvas: its size onto the canvas width and height, its zero point onto the corresponding canvas
 point. It borrows the canvas; render the canvas after the controller is dropped. Differences from
 C#: a reticle without a zero point is drawn with the zero in its center, a text without a color is
-black, a near BDC labels points, and drawing returns a <code class="ctag">Result</code>.</p><div id="open19" style="display:none">
-  <p>Mil-Dot with a far BDC and a target&nbsp;<a href="javascript: showdiv('close19'); hidediv('open19');" onclick="javascript: showdiv('close19'); hidediv('open19');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+black, a near BDC labels points, and drawing returns a <code class="ctag">Result</code>.</p><div id="open20" style="display:none">
+  <p>Mil-Dot with a far BDC and a target&nbsp;<a href="javascript: showdiv('close20'); hidediv('open20');" onclick="javascript: showdiv('close20'); hidediv('open20');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
 </div>
-<div id="close19" style="display:inline">
-  <p>Mil-Dot with a far BDC and a target&nbsp;<a href="javascript: showdiv('open19'); hidediv('close19');" onclick="javascript: showdiv('open19'); hidediv('close19');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
-  <pre class="example" id="example19"><code class="rust">use ballistic_calculator::reticle::draw::{DEFAULT_VIEW_BOX_WIDTH, ReticleDrawController, SvgCanvas};
+<div id="close20" style="display:inline">
+  <p>Mil-Dot with a far BDC and a target&nbsp;<a href="javascript: showdiv('open20'); hidediv('close20');" onclick="javascript: showdiv('open20'); hidediv('close20');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example20"><code class="rust">use ballistic_calculator::reticle::draw::{DEFAULT_VIEW_BOX_WIDTH, ReticleDrawController, SvgCanvas};
 use ballistic_calculator::reticle::mil_dot_reticle;
 let reticle = mil_dot_reticle();
 let mut canvas = SvgCanvas::with_view_box(&quot;Mil-Dot&quot;, &quot;400px&quot;, &quot;400px&quot;, DEFAULT_VIEW_BOX_WIDTH, 1.0);

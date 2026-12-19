@@ -513,7 +513,35 @@ pub fn point_blank_range_js(
 // ---------------------------------------------------------------------------------------------
 // hitProbability
 
+/// How an estimation error of `hitProbability` is given (engine `HitProbabilityErrorMode`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[cfg_attr(feature = "js", derive(Tsify))]
+pub enum HitProbabilityErrorMode {
+    /// A one-standard-deviation percent of the estimated value (the default).
+    #[serde(rename = "percent")]
+    Percent,
+    /// A one-standard-deviation absolute value (a measurement).
+    #[serde(rename = "absolute")]
+    Absolute,
+}
+
+impl HitProbabilityErrorMode {
+    fn to_engine(mode: Option<Self>) -> hit_probability::HitProbabilityErrorMode {
+        match mode {
+            None | Some(HitProbabilityErrorMode::Percent) => {
+                hit_probability::HitProbabilityErrorMode::Percent
+            }
+            Some(HitProbabilityErrorMode::Absolute) => {
+                hit_probability::HitProbabilityErrorMode::Absolute
+            }
+        }
+    }
+}
+
 /// The shooter's error budget of `hitProbability` (engine `HitProbabilityParameters`).
+///
+/// Each estimation error (muzzle velocity, distance, wind) is a percent or an absolute value:
+/// its `…Mode` (default `"percent"`) selects which, the value of the other mode is ignored.
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
@@ -521,10 +549,20 @@ pub struct HitProbabilityParameters {
     /// The target size: the diameter of a circular vital zone, e.g. `"10in"`.
     #[cfg_attr(feature = "js", tsify(type = "DistanceString"))]
     pub target_size: String,
+    /// Which muzzle velocity deviation is used: `"percent"` (default,
+    /// `muzzleVelocityDeviationPercent`) or `"absolute"` (`muzzleVelocityDeviation`).
+    #[cfg_attr(feature = "js", tsify(optional))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub muzzle_velocity_deviation_mode: Option<HitProbabilityErrorMode>,
     /// The muzzle velocity standard deviation, in percent of the muzzle velocity; default 0.
     #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub muzzle_velocity_deviation_percent: Option<f64>,
+    /// The muzzle velocity standard deviation as a velocity, the SD of a chronograph string,
+    /// e.g. `"15ft/s"`; default 0.
+    #[cfg_attr(feature = "js", tsify(optional, type = "VelocityString"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub muzzle_velocity_deviation: Option<String>,
     /// The shooter's group size, taken as the per-axis standard deviation of the aim (about
     /// 4 MOA ordinary, 1 MOA precision); default 0.
     #[cfg_attr(feature = "js", tsify(optional, type = "AngleString"))]
@@ -540,16 +578,37 @@ pub struct HitProbabilityParameters {
     #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vertical_position_multiplier: Option<f64>,
+    /// Which distance estimation error is used: `"percent"` (default, `distanceErrorPercent`)
+    /// or `"absolute"` (`distanceError`).
+    #[cfg_attr(feature = "js", tsify(optional))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub distance_error_mode: Option<HitProbabilityErrorMode>,
     /// The distance estimation error, one standard deviation in percent of the range;
     /// default 0.
     #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub distance_error_percent: Option<f64>,
-    /// The wind estimation error, one standard deviation in percent of the wind speed;
+    /// The distance estimation error, one standard deviation as a distance, e.g. `"25yd"`;
     /// default 0.
+    #[cfg_attr(feature = "js", tsify(optional, type = "DistanceString"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub distance_error: Option<String>,
+    /// Which wind estimation error is used: `"percent"` (default, `windErrorPercent`) or
+    /// `"absolute"` (`windError`).
+    #[cfg_attr(feature = "js", tsify(optional))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wind_error_mode: Option<HitProbabilityErrorMode>,
+    /// The wind estimation error, one standard deviation in percent of the wind's effect (no
+    /// error at all without wind); default 0.
     #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wind_error_percent: Option<f64>,
+    /// The wind estimation error, one standard deviation as a crosswind speed, e.g. `"2mph"`,
+    /// applied as a full-value crosswind whatever the true wind is (it scatters the shots even
+    /// with no wind); default 0.
+    #[cfg_attr(feature = "js", tsify(optional, type = "VelocityString"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wind_error: Option<String>,
     /// The number of shots to simulate; default 1000.
     #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -577,7 +636,7 @@ pub struct HitProbabilityInput {
     pub atmosphere: Option<AtmosphereInput>,
     /// The shot, zeroed; the target is at `maximumDistance`.
     pub shot: ShotInput,
-    /// The true winds (the shooter estimates them with `windErrorPercent`).
+    /// The true winds (the shooter estimates them with the wind error of the parameters).
     #[cfg_attr(feature = "js", tsify(optional))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wind: Option<Vec<WindInput>>,
@@ -657,9 +716,17 @@ pub fn hit(
     let defaults = hit_probability::HitProbabilityParameters::default();
     let parameters = hit_probability::HitProbabilityParameters {
         target_size: parse(&p.target_size, "parameters.targetSize")?,
+        muzzle_velocity_deviation_mode: HitProbabilityErrorMode::to_engine(
+            p.muzzle_velocity_deviation_mode,
+        ),
         muzzle_velocity_deviation_percent: p
             .muzzle_velocity_deviation_percent
             .unwrap_or(defaults.muzzle_velocity_deviation_percent),
+        muzzle_velocity_deviation: parse_opt(
+            p.muzzle_velocity_deviation.as_deref(),
+            "parameters.muzzleVelocityDeviation",
+        )?
+        .unwrap_or(defaults.muzzle_velocity_deviation),
         group_size: parse_opt(p.group_size.as_deref(), "parameters.groupSize")?
             .unwrap_or(defaults.group_size),
         horizontal_position_multiplier: p
@@ -668,10 +735,16 @@ pub fn hit(
         vertical_position_multiplier: p
             .vertical_position_multiplier
             .unwrap_or(defaults.vertical_position_multiplier),
+        distance_error_mode: HitProbabilityErrorMode::to_engine(p.distance_error_mode),
         distance_error_percent: p
             .distance_error_percent
             .unwrap_or(defaults.distance_error_percent),
+        distance_error: parse_opt(p.distance_error.as_deref(), "parameters.distanceError")?
+            .unwrap_or(defaults.distance_error),
+        wind_error_mode: HitProbabilityErrorMode::to_engine(p.wind_error_mode),
         wind_error_percent: p.wind_error_percent.unwrap_or(defaults.wind_error_percent),
+        wind_error: parse_opt(p.wind_error.as_deref(), "parameters.windError")?
+            .unwrap_or(defaults.wind_error),
         shots: p.shots.map_or(defaults.shots, |s| s as usize),
         seed: Some(p.seed.unwrap_or_else(random_seed)),
     };
@@ -993,12 +1066,18 @@ mod tests {
             options: None,
             parameters: HitProbabilityParameters {
                 target_size: "10in".into(),
+                muzzle_velocity_deviation_mode: None,
                 muzzle_velocity_deviation_percent: Some(1.0),
+                muzzle_velocity_deviation: None,
                 group_size: Some("1moa".into()),
                 horizontal_position_multiplier: None,
                 vertical_position_multiplier: None,
+                distance_error_mode: None,
                 distance_error_percent: Some(5.0),
+                distance_error: None,
+                wind_error_mode: None,
                 wind_error_percent: None,
+                wind_error: None,
                 shots: Some(200),
                 seed: Some(42),
             },
@@ -1008,6 +1087,34 @@ mod tests {
         assert_eq!(a, b);
         assert_eq!(a.shots.len(), 200);
         assert!(a.hit_probability > 0.0 && a.hit_probability <= 1.0);
+
+        // the absolute modes: 5 % of 500 yd is 25 yd, so the same shots
+        let mut absolute = input.clone();
+        absolute.parameters.distance_error_mode = Some(HitProbabilityErrorMode::Absolute);
+        absolute.parameters.distance_error = Some("25yd".into());
+        absolute.parameters.distance_error_percent = Some(90.0); // ignored
+        let d = hit(&absolute, || unreachable!("seeded")).unwrap();
+        assert_eq!(d.hit_probability, a.hit_probability);
+        // the absolute wind error scatters without wind
+        absolute.parameters.wind_error_mode = Some(HitProbabilityErrorMode::Absolute);
+        absolute.parameters.wind_error = Some("2mph".into());
+        let e = hit(&absolute, || unreachable!("seeded")).unwrap();
+        assert_ne!(e.shots, d.shots);
+        absolute.parameters.wind_error = Some("-2mph".into());
+        assert_eq!(
+            hit(&absolute, || unreachable!("seeded")).unwrap_err().code,
+            "INVALID_ARGUMENT"
+        );
+        absolute.parameters.muzzle_velocity_deviation = Some("x".into());
+        absolute.parameters.muzzle_velocity_deviation_mode =
+            Some(HitProbabilityErrorMode::Absolute);
+        let error = hit(&absolute, || unreachable!("seeded")).unwrap_err();
+        assert!(
+            error
+                .message
+                .starts_with("parameters.muzzleVelocityDeviation: ")
+        );
+
         input.parameters.seed = None;
         let c = hit(&input, || 7).unwrap();
         assert_eq!(c.shots.len(), 200);

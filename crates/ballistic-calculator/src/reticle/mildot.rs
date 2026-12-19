@@ -38,11 +38,10 @@ fn dot(center: ReticlePosition) -> ReticleElement {
 /// and dots every mrad from −4 to +4 on both axes.
 ///
 /// BDC points are at every dot of the vertical axis, **below and above** the center
-/// (−1…−4 mrad, then +1…+4 mrad), each with the label 1 mrad to the right and 0.3 mrad high.
-/// This deliberately fixes the C# 1.1.13 defect (C# `CLAUDE/DEFECTS.md` #1), which declares only
-/// the points below the center, so a near-range BDC (where the bullet rises above the line of
-/// sight before a long zero) labels nothing above the crosshair. The elements are the same as
-/// in C#, in the same order.
+/// (−1…−4 mrad, then +1…+4 mrad), each with the label 1 mrad to the right and 0.3 mrad high, so
+/// a near-range BDC (where the bullet rises above the line of sight before a long zero) labels
+/// the dots above the crosshair too (C# 1.1.14, `CLAUDE/DEFECTS.md` #1; 1.1.13 declared only
+/// the points below the center).
 pub fn mil_dot_reticle() -> ReticleDefinition {
     let mut reticle = ReticleDefinition::new(TITLE, mrad(12.0, 12.0));
     reticle.zero = Some(mrad(6.0, 6.0));
@@ -70,7 +69,6 @@ pub fn mil_dot_reticle() -> ReticleDefinition {
         elements.push(dot(mrad(0.0, i)));
     }
 
-    // C#: -1 … -4 only (defect #1); the upper points +1 … +4 are the fix
     for i in (-4..=-1).rev().chain(1..=4) {
         reticle
             .bullet_drop_compensator

@@ -47,8 +47,12 @@ and the error budget in <code class="ctag">parameters</code>.</p></td>
   </tr>
 </table><p><b>Returns</b></p><p>The simulated impacts, the hit probability, and the number of shots needed for a
 50 % ... 98 % chance of at least one hit.</p><h2>Details</h2><p>Each simulated shot perturbs the muzzle velocity, the range and wind estimates and the
-aim (the shooter's group). Without <code class="ctag">parameters.seed</code> the run is seeded from
-<code class="ctag">Math.random()</code>; with a seed it is reproducible (within this library).</p>
+aim (the shooter's group). Each of the three errors is a percentage by default; set its
+<code class="ctag">...Mode</code> to <code class="ctag">&quot;absolute&quot;</code> to give it as a measurement instead (<code class="ctag">muzzleVelocityDeviation</code>,
+<code class="ctag">distanceError</code>, <code class="ctag">windError</code>; see
+<a href="js.HitProbabilityParameters.html"><code>HitProbabilityParameters</code></a>). Without
+<code class="ctag">parameters.seed</code> the run is seeded from <code class="ctag">Math.random()</code>; with a seed it is reproducible
+(within this library).</p>
 <p>Throws an <code class="ctag">Error</code> with a <code class="ctag">code</code>: those of
 <a href="js.functions.calculateTrajectory.html"><code>calculateTrajectory</code></a>, and
 <code class="ctag">INVALID_ARGUMENT</code> (a non-positive target size, zero shots, a negative error, a

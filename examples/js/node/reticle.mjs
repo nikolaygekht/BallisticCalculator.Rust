@@ -1,6 +1,7 @@
 // Reticles: draws the Mil-Dot reticle as SVG with the bullet drop compensator labels and a
 // target, reads a .reticle file of the C# application and draws it, builds a reticle of every
-// element kind in code, saves it as .reticle and draws it.
+// element kind in code, saves it as .reticle and draws it; dials a come-up on a custom turret
+// scale.
 //
 //   node examples/js/node/reticle.mjs [output folder]
 //
@@ -11,11 +12,14 @@ import {
     calculateTrajectory,
     calculateZero,
     drawReticleSvg,
+    measurementValue,
     milDotReticle,
     readReticle,
+    turretAdjustment,
+    turretSetting,
     writeReticle,
 } from "@nikolaygekht/ballistic-calculator";
-import { bytes, outputDir, readData, save } from "./common.mjs";
+import { bytes, fixed, outputDir, readData, save } from "./common.mjs";
 
 /** The trajectory the BDC labels and the targets are drawn for: .308 Win 175 gr, zero 100 yd,
  *  a row every 5 yd (use 25 yd or less for the BDC) to 1000 yd. */
@@ -146,3 +150,30 @@ console.log(
 svg = draw(back, back.name, points, []);
 save(out, "sample.svg", svg);
 console.log(`  sample.svg: ${bytes(svg)} bytes, BDC labels (yd): ${labels(svg)}`);
+
+// 4. a custom turret scale (a reticle keeps it as its verticalScale): the turret setting for
+//    the 500 yd come-up, and back from the setting to its adjustment
+const scale = {
+    name: "Range drum",
+    zeroMark: "1", // zeroed (at 100 yd) on "1"
+    marks: [
+        ["1", 0],
+        ["2", 0.8],
+        ["3", 2.2],
+        ["4", 3.9],
+        ["5", 5.9],
+    ].map(([name, angle]) => ({ name, angle: `${angle}mrad` })),
+};
+const clickValue = "0.1mrad";
+// the row at 500 yd (a row every 5 yd from the muzzle); the come-up is the drop adjustment
+// with the sign inverted
+const comeUp = -measurementValue(points[100].dropAdjustment, "mrad");
+const setting = turretSetting({ scale, adjustment: `${comeUp}mrad`, clickValue });
+const clicks = `${setting.clicks >= 0 ? "+" : ""}${setting.clicks}`;
+console.log(
+    `Range drum: 500 yd needs ${fixed(comeUp, 2)} mrad: mark ${setting.mark.name} ${clicks} clicks = ` +
+        `${fixed(measurementValue(setting.adjustment, "mrad"), 2)} mrad, ` +
+        `${fixed(measurementValue(setting.remainder, "mrad"), 3)} mrad off`,
+);
+const { adjustment } = turretAdjustment({ scale, mark: setting.mark.name, clicks: setting.clicks, clickValue });
+console.log(`  mark ${setting.mark.name} ${clicks} clicks: ${fixed(measurementValue(adjustment, "mrad"), 2)} mrad`);

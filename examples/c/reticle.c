@@ -1,7 +1,8 @@
 /*
  * Reticles: draws the Mil-Dot reticle as SVG with the bullet drop compensator labels and a
  * target, reads a .reticle file of the C# application and draws it, builds a reticle of every
- * element kind in code, saves it as .reticle and draws it.
+ * element kind in code, saves it as .reticle and draws it; dials a come-up on a custom turret
+ * scale.
  *
  *   make -C examples/c && examples/c/build/reticle [output folder]
  *
@@ -156,6 +157,17 @@ static cJSON *sample_reticle(void) {
     return reticle;
 }
 
+/* A custom turret scale (a reticle keeps it as its verticalScale), zeroed (at 100 yd) on "1". */
+static cJSON *turret_scale(void) {
+    cJSON *scale = strings("name", "Range drum", "zeroMark", "1", NULL);
+    cJSON *marks = cJSON_AddArrayToObject(scale, "marks");
+    const char *names[] = {"1", "2", "3", "4", "5"};
+    const char *angles[] = {"0mrad", "0.8mrad", "2.2mrad", "3.9mrad", "5.9mrad"};
+    for (int i = 0; i < 5; i++)
+        cJSON_AddItemToArray(marks, strings("name", names[i], "angle", angles[i], NULL));
+    return scale;
+}
+
 static int count(const cJSON *reticle, const char *name) {
     return cJSON_GetArraySize(cJSON_GetObjectItemCaseSensitive(reticle, name));
 }
@@ -205,6 +217,36 @@ int main(int argc, char **argv) {
     save(out, "sample.svg", svg);
     printf("  sample.svg: %zu bytes, BDC labels (yd): ", strlen(svg));
     print_labels(svg);
+
+    /* 4. the turret setting for the 500 yd come-up on a custom turret scale, and back from the
+          setting to its adjustment */
+    cJSON *scale = turret_scale();
+    /* the row at 500 yd (a row every 5 yd from the muzzle); the come-up is the drop adjustment
+       with the sign inverted */
+    double come_up =
+        -value(text_of(cJSON_GetArrayItem(points, 100), "dropAdjustment"), "mrad");
+    char adjustment[64];
+    snprintf(adjustment, sizeof adjustment, "%.17gmrad", come_up);
+    cJSON *input = strings("adjustment", adjustment, "clickValue", "0.1mrad", NULL);
+    cJSON_AddItemReferenceToObject(input, "scale", scale);
+    cJSON *setting = call(bc_turret_setting, input);
+    const char *mark = text_of(cJSON_GetObjectItemCaseSensitive(setting, "mark"), "name");
+    int clicks = (int)number_of(setting, "clicks", 0);
+    printf("Range drum: 500 yd needs %s mrad: mark %s %+d clicks = %s mrad, %s mrad off\n",
+           fixed(come_up, 2), mark, clicks,
+           fixed(value(text_of(setting, "adjustment"), "mrad"), 2),
+           fixed(value(text_of(setting, "remainder"), "mrad"), 3));
+    cJSON *back_input = strings("mark", mark, "clickValue", "0.1mrad", NULL);
+    cJSON_AddNumberToObject(back_input, "clicks", clicks);
+    cJSON_AddItemReferenceToObject(back_input, "scale", scale);
+    cJSON *back_adjustment = call(bc_turret_adjustment, back_input);
+    printf("  mark %s %+d clicks: %s mrad\n", mark, clicks,
+           fixed(value(text_of(back_adjustment, "adjustment"), "mrad"), 2));
+    cJSON_Delete(back_adjustment);
+    cJSON_Delete(back_input);
+    cJSON_Delete(setting);
+    cJSON_Delete(input);
+    cJSON_Delete(scale);
 
     bc_free_string(svg);
     bc_free_string(again);

@@ -101,17 +101,18 @@ fn version_and_status_codes() {
         "CUSTOM_DRAG_TABLE_REQUIRED"
     );
     assert_eq!(code(99), "INTERNAL");
-    assert_eq!(code(17), "UNKNOWN_STATUS");
+    assert_eq!(code(17), "UNKNOWN_TURRET_MARK");
+    assert_eq!(code(19), "UNKNOWN_STATUS");
     assert_eq!(code(-1), "UNKNOWN_STATUS");
     // every number from 0 to 99 is a status with its own code, or unknown
     let mut codes: Vec<&str> = (0..100)
         .map(code)
         .filter(|c| *c != "UNKNOWN_STATUS")
         .collect();
-    assert_eq!(codes.len(), 19);
+    assert_eq!(codes.len(), 21);
     codes.sort_unstable();
     codes.dedup();
-    assert_eq!(codes.len(), 19);
+    assert_eq!(codes.len(), 21);
 }
 
 #[test]
@@ -338,7 +339,15 @@ fn ammunition_files() {
 
 #[test]
 fn reticles() {
-    for name in ["bdc", "chevron", "features", "mildot", "segmented"] {
+    for name in [
+        "bdc",
+        "chevron",
+        "features",
+        "mildot",
+        "segmented",
+        "zeroing",
+        "zeroing-partial",
+    ] {
         let text = data(&format!("csharp-written/reticle/{name}.reticle"));
         let definition = ok(bc_read_reticle, &text);
         assert_eq!(
@@ -385,6 +394,40 @@ fn reticles() {
     let status = unsafe { bc_draw_reticle_svg(reticle_text.as_ptr(), bad.as_ptr(), &mut output) };
     assert_eq!(status, BcStatus::InvalidInput);
     assert!(take(output).unwrap().starts_with("options: "));
+}
+
+#[test]
+fn turrets() {
+    let reticle: serde_json::Value = serde_json::from_str(&ok(
+        bc_read_reticle,
+        &data("csharp-written/reticle/zeroing.reticle"),
+    ))
+    .unwrap();
+    let scale = &reticle["verticalScale"];
+    let input =
+        serde_json::json!({ "scale": scale, "mark": "4", "clicks": 3, "clickValue": "0.1mrad" })
+            .to_string();
+    let adjustment = ok(bc_turret_adjustment, &input);
+    assert_eq!(adjustment, pure(&input, reticle::turret_adjustment_of));
+    let input =
+        serde_json::json!({ "scale": scale, "adjustment": "1.6mrad", "clickValue": "0.1mrad" })
+            .to_string();
+    let setting = ok(bc_turret_setting, &input);
+    assert_eq!(setting, pure(&input, reticle::turret_setting_of));
+    let setting: serde_json::Value = serde_json::from_str(&setting).unwrap();
+    assert_eq!(setting["mark"]["name"], "4");
+    assert_eq!(setting["clicks"], 2);
+
+    let (status, message) = call(
+        bc_turret_adjustment,
+        &serde_json::json!({ "scale": scale, "mark": "x" }).to_string(),
+    );
+    assert_eq!(status, BcStatus::UnknownTurretMark, "{message}");
+    let (status, message) = call(
+        bc_turret_setting,
+        &serde_json::json!({ "scale": { "marks": [] }, "adjustment": "1mrad" }).to_string(),
+    );
+    assert_eq!(status, BcStatus::InvalidTurretScale, "{message}");
 }
 
 #[test]

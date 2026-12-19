@@ -47,6 +47,11 @@ pub enum BcStatus {
     InvalidXml = 15,
     /// A data text (the built-in caliber list) has an invalid line.
     InvalidData = 16,
+    /// A turret scale has no mark with the name asked for.
+    UnknownTurretMark = 17,
+    /// A turret scale cannot answer: it has no marks, or its zero mark is not one of its
+    /// marks.
+    InvalidTurretScale = 18,
     /// Another error (a code of a later version of the engine).
     Error = 98,
     /// A bug in the library: a result could not be produced (a panic is caught and reported
@@ -56,7 +61,7 @@ pub enum BcStatus {
 
 /// Every status, in the order of the numbers (not an associated constant: cbindgen would put it
 /// into the header).
-const ALL: [BcStatus; 19] = [
+const ALL: [BcStatus; 21] = [
     BcStatus::Ok,
     BcStatus::InvalidInput,
     BcStatus::InvalidMeasurement,
@@ -74,6 +79,8 @@ const ALL: [BcStatus; 19] = [
     BcStatus::NoSolution,
     BcStatus::InvalidXml,
     BcStatus::InvalidData,
+    BcStatus::UnknownTurretMark,
+    BcStatus::InvalidTurretScale,
     BcStatus::Error,
     BcStatus::Internal,
 ];
@@ -99,6 +106,8 @@ impl BcStatus {
             BcStatus::NoSolution => c"NO_SOLUTION",
             BcStatus::InvalidXml => c"INVALID_XML",
             BcStatus::InvalidData => c"INVALID_DATA",
+            BcStatus::UnknownTurretMark => c"UNKNOWN_TURRET_MARK",
+            BcStatus::InvalidTurretScale => c"INVALID_TURRET_SCALE",
             BcStatus::Error => c"ERROR",
             BcStatus::Internal => c"INTERNAL",
         }
@@ -139,6 +148,8 @@ mod tests {
             Error::NoSolution("x"),
             Error::InvalidXml("x".into()),
             Error::InvalidData("x".into()),
+            Error::UnknownTurretMark("x".into()),
+            Error::InvalidTurretScale("x".into()),
         ];
         let codes = engine.iter().map(engine_code).chain([
             error::INVALID_INPUT,
@@ -160,7 +171,7 @@ mod tests {
         for status in ALL {
             assert_eq!(BcStatus::from_number(status as i32), Some(status));
         }
-        assert_eq!(BcStatus::from_number(17), None);
+        assert_eq!(BcStatus::from_number(19), None);
         assert_eq!(
             BcStatus::from_code("OK"),
             BcStatus::Error,

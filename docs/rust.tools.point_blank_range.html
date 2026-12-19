@@ -26,12 +26,12 @@
 path stays inside the vital zone, so a fixed hold still hits; it is found at the trajectory's own
 resolution, so calculate the trajectory with the intended zero and a small step. The aim,
 <code class="ctag">PointBlankAim</code>: <code class="ctag">Center</code> (the line of sight through the center of the zone, typical for optics;
-the default) or <code class="ctag">Bottom</code> (resting at the bottom of the zone, typical for iron sights).</p><div id="open23" style="display:none">
-  <p>Point-blank range of a 200 yd zero&nbsp;<a href="javascript: showdiv('close23'); hidediv('open23');" onclick="javascript: showdiv('close23'); hidediv('open23');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+the default) or <code class="ctag">Bottom</code> (resting at the bottom of the zone, typical for iron sights).</p><div id="open24" style="display:none">
+  <p>Point-blank range of a 200 yd zero&nbsp;<a href="javascript: showdiv('close24'); hidediv('open24');" onclick="javascript: showdiv('close24'); hidediv('open24');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
 </div>
-<div id="close23" style="display:inline">
-  <p>Point-blank range of a 200 yd zero&nbsp;<a href="javascript: showdiv('open23'); hidediv('close23');" onclick="javascript: showdiv('open23'); hidediv('close23');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
-  <pre class="example" id="example23"><code class="rust">use ballistic_calculator::tools::point_blank_range::{self, PointBlankAim};
+<div id="close24" style="display:inline">
+  <p>Point-blank range of a 200 yd zero&nbsp;<a href="javascript: showdiv('open24'); hidediv('close24');" onclick="javascript: showdiv('open24'); hidediv('close24');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example24"><code class="rust">use ballistic_calculator::tools::point_blank_range::{self, PointBlankAim};
 let pbr = point_blank_range::analyze(&amp;trajectory, DistanceUnit::Inch.new(8.0), PointBlankAim::Center)?;
 println!(&quot;{:.0} to {:.0} yd&quot;, pbr.minimum_range.value_in(DistanceUnit::Yard),
     pbr.maximum_range.value_in(DistanceUnit::Yard));</code></pre>

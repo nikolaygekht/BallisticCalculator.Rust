@@ -27,12 +27,12 @@ diameter, length, muzzle velocity, the velocity and the temperature and pressure
 the bullet diameter and length are required. A twist is a barrel step (distance per turn): a
 slower twist is a longer step. Without an atmosphere the temperature and pressure correction is 1.
 The default targets: <code class="ctag">DEFAULT_MINIMUM_STABILITY</code> 1.5, <code class="ctag">DEFAULT_OPTIMAL_STABILITY</code> 2.0,
-<code class="ctag">DEFAULT_MAXIMUM_STABILITY</code> 3.0.</p><div id="open21" style="display:none">
-  <p>Stability and twist&nbsp;<a href="javascript: showdiv('close21'); hidediv('open21');" onclick="javascript: showdiv('close21'); hidediv('open21');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+<code class="ctag">DEFAULT_MAXIMUM_STABILITY</code> 3.0.</p><div id="open22" style="display:none">
+  <p>Stability and twist&nbsp;<a href="javascript: showdiv('close22'); hidediv('open22');" onclick="javascript: showdiv('close22'); hidediv('open22');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
 </div>
-<div id="close21" style="display:inline">
-  <p>Stability and twist&nbsp;<a href="javascript: showdiv('open21'); hidediv('close21');" onclick="javascript: showdiv('open21'); hidediv('close21');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
-  <pre class="example" id="example21"><code class="rust">use ballistic_calculator::tools::barrel_twist;
+<div id="close22" style="display:inline">
+  <p>Stability and twist&nbsp;<a href="javascript: showdiv('open22'); hidediv('close22');" onclick="javascript: showdiv('open22'); hidediv('close22');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example22"><code class="rust">use ballistic_calculator::tools::barrel_twist;
 let sg = barrel_twist::stability(&amp;ammunition, DistanceUnit::Inch.new(10.0), None)?;
 let slowest = barrel_twist::recommended_twist(&amp;ammunition, 1.5, None)?;
 let range = barrel_twist::recommend(&amp;ammunition, None)?;</code></pre>

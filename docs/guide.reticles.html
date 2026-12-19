@@ -36,6 +36,19 @@ and a text height: the drawing labels it with the distance the point holds for.<
 <p>The built-in <b>Mil-Dot</b> reticle (<code class="ctag">milDotReticle</code>) is 12 by 12 mrad with dots every mrad and
 eight BDC points, at -1 to -4 and +1 to +4 mrad.</p>
 <p></p>
+<h1>Zeroing data and turret scales</h1>
+<p>A reticle may also keep the data it was zeroed with, every part optional: a description, the
+sight height, the zero distance, a vertical offset, the ammunition, the rifling, the click
+values (an application uses them instead of the sight's), and a vertical and a horizontal
+<b>turret scale</b>. A turret scale is the marked drum of a scope such as the PSO-1: named
+marks, each at an angle from the start of the scale, and the zero mark the rifle was zeroed
+on (the first mark when omitted). <code class="ctag">turretAdjustment</code> (<code class="ctag">bc_turret_adjustment</code>; Rust:
+<a href="rust.TurretScale.html"><code>TurretScale</code></a><code class="ctag">::to_adjustment</code>) gives the adjustment of a
+mark plus a number of clicks; <code class="ctag">turretSetting</code> (<code class="ctag">bc_turret_setting</code>, <code class="ctag">to_setting</code>) the
+reverse: the nearest mark, the clicks from it, and what remains. For example a come-up of
+3.57 mrad on a drum with marks at 0, 0.8, 2.2, 3.9 and 5.9 mrad, clicks of 0.1 mrad, is
+mark &quot;4&quot; less 3 clicks (the reticle sample).</p>
+<p></p>
 <h1>Drawing</h1>
 <p><code class="ctag">drawReticleSvg(reticle, options)</code> (<code class="ctag">bc_draw_reticle_svg</code>; Rust: a
 <a href="rust.ReticleDrawController.html"><code>ReticleDrawController</code></a> on an
@@ -45,13 +58,16 @@ default, <code class="ctag">yToXRatio</code> for a non-square reticle) shown at 
   <li><p><b>BDC labels</b> (<code class="ctag">bdc</code>): each BDC point is labeled with the distance of the first trajectory
 row after the trajectory crosses the point's height. A <b>far</b> BDC (<code class="ctag">near: false</code>) looks at
 the rows from the zero on; a <b>near</b> BDC at the rows before the zero, where the bullet is
-still rising to the line of sight. The trajectory needs a step of 25 yd or less.</p></li>
+still rising to the line of sight. Rows at distance 0 or less are skipped. A point the
+trajectory crosses more than once gets one label with every distance: with a long zero the
+bullet climbs through a dot above the center and comes back down, <code class="ctag">65/163</code>. The trajectory
+needs a step of 25 yd or less.</p></li>
   <li><p><b>Targets</b> (<code class="ctag">targets</code>): a square of the given size, drawn where the trajectory is at the
 given distance (red by default, the outline 1/500 of the reticle wide).</p></li>
 </ul><p>The trajectory is the result of <code class="ctag">calculateTrajectory</code> as it is, in any output units. For
 example the Mil-Dot reticle with a .308 Win 175 gr load zeroed at 100 yd labels the dots below
 the center 250, 360, 455 and 540 yd (the reticle sample).</p>
-<p>Note: in near mode the muzzle row and the next one also cross the points below the center, so
-those points get a label with the first step's distance.</p><p>
+<p>Note: in near mode the points below the center are labeled too, with the short distances
+where the bullet, starting below the line of sight, rises through them.</p><p>
   <center><a href="guide.html">back</a></center>
 </p><script language="javascript" type="text/javascript">syncList();</script></body></html>

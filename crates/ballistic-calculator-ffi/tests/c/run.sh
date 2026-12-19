@@ -22,7 +22,7 @@ if [ -n "$others" ]; then
 fi
 count=$(grep -c '^bc_' <<< "$exports")
 echo "$count bc_* functions, nothing else"
-[ "$count" -eq 25 ] || { echo "expected 25"; exit 1; }
+[ "$count" -eq 27 ] || { echo "expected 27"; exit 1; }
 
 # the system libraries the static library needs, as rustc reports them
 static_libs=$(cargo rustc -p ballistic-calculator-ffi --release --lib --crate-type staticlib -q \

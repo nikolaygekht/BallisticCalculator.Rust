@@ -52,16 +52,16 @@
     ## Installing
 
     The package is released as a `.tgz` file attached to the
-    [eurl=https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/tag/v0.1.0]GitHub release[/eurl]
+    [eurl=https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/tag/v0.1.1]GitHub release[/eurl]
     of the repository (it is not on npmjs.com yet). npm installs it from its address, or from
     the downloaded file:
 
     ```bash
-    npm install https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/download/v0.1.0/nikolaygekht-ballistic-calculator-0.1.0.tgz
-    npm install ./nikolaygekht-ballistic-calculator-0.1.0.tgz
+    npm install https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/download/v0.1.1/nikolaygekht-ballistic-calculator-0.1.1.tgz
+    npm install ./nikolaygekht-ballistic-calculator-0.1.1.tgz
     ```
 
-    The release also has the browser build alone, `ballistic-calculator-web-0.1.0.tar.gz` (the
+    The release also has the browser build alone, `ballistic-calculator-web-0.1.1.tar.gz` (the
     files of `dist/web`), for a site that does not use npm.
 
     To build it from the sources instead: `bash js/build.sh` in the repository (Rust,
@@ -116,7 +116,7 @@
     ```html
     <script type="importmap">
       { "imports": { "@nikolaygekht/ballistic-calculator/web":
-          "https://nikolaygekht.github.io/BallisticCalculator.Rust/web/0.1.0/ballistic_calculator.js" } }
+          "https://nikolaygekht.github.io/BallisticCalculator.Rust/web/0.1.1/ballistic_calculator.js" } }
     </script>
     ```
 
@@ -190,22 +190,24 @@
     |!25%,Measurement type|25%,Unit name type|50%,Some of the units (all: [link=guide.units]Measurements and units[/link])| >
     |`DistanceString`|`DistanceUnitName`|`in` or `"`, `ft`, `yd`, `mi`, `mm`, `cm`, `m`, `km`|
     |`VelocityString`|`VelocityUnitName`|`ft/s` or `fps`, `m/s` or `mps`, `km/h`, `mph`, `kt`|
-    |`AngleString`|`AngleUnitName`|`rad`, `°` or `deg`, `moa`, `mrad`, `mil` (NATO, 6400 per turn), `ths`, `in/100yd`, `cm/100m`|
+    |`AngleString`|`AngleUnitName`|`rad`, `°` or `deg`, `moa` or `arcmin`, `mrad`, `mil` (NATO, 6400 per turn), `ths`, `in/100yd`, `cm/100m`|
     |`WeightString`|`WeightUnitName`|`gr`, `g`, `kg`, `oz`, `lb`|
     |`EnergyString`|`EnergyUnitName`|`ft·lb` or `ft-lb`, `J`, `kJ`|
     |`PressureString`|`PressureUnitName`|`inHg`, `mmHg`, `hPa`, `mbar`, `kPa`, `atm`, `psi`|
     |`TemperatureString`|`TemperatureUnitName`|`°F` or `F`, `°C` or `C`, `°K` or `K`|
-    |`TimeString`|`TimeUnitName`|`ns`, `µs` or `us`, `ms`, `s`, `min`, `h`, `d`|
+    |`TimeString`|`TimeUnitName`|`ns`, `µs` or `us`, `ms`, `s` or `sec`, `min`, `h`, `d`, `wk`|
     |`AccelerationString`|`AccelerationUnitName`|`m/s²` or `m/s2`, `ft/s²` or `ft/s2`, `g0`|
     |`AreaString`|`AreaUnitName`|`mm²`, `cm²`, `m²`, `in²`, `ft²`, `ha`, `ac`|
     |`DensityString`|`DensityUnitName`|`kg/m³`, `g/cm³`, `lb/ft³`, `gr/in³`|
     |`ForceString`|`ForceUnitName`|`N`, `kp`, `lbf`, `dyn`|
     |`GasConsumptionString`|`GasConsumptionUnitName`|`l/100km`, `mpg`, `km/l`|
-    |`PowerString`|`PowerUnitName`|`w`, `kw`, `hp`, `ps`|
+    |`PowerString`|`PowerUnitName`|`w` or `W`, `kw` or `kW`, `hp`, `ps`|
     |`RotationalSpeedString`|`RotationalSpeedUnitName`|`rad/s`, `rpm`, `Hz`|
     |`SolidAngleString`|`SolidAngleUnitName`|`sr`, `deg2`, `moa2`|
     |`TorqueString`|`TorqueUnitName`|`N·m` or `N-m`, `ft·lbf` or `ft-lbf`, `in·lbf`|
     |`VolumeString`|`VolumeUnitName`|`ml`, `l`, `m³`, `in³`, `gal`, `cc`|
+    |`AreaDensityString`|`AreaDensityUnitName`|`kg/m²`, `g/m²` or `gsm`, `lb/in²` (sectional density)|
+    |`MomentumString`|`MomentumUnitName`|`N·s` or `kg·m/s`, `lbf·s`, `lb·ft/s`|
 
     ## Ballistic coefficients and drag tables
 
@@ -219,6 +221,7 @@
     |`TwistDirection`|`"left"`, `"right"`: the direction of the rifling twist.|
     |`Integrator`|`"euler"`, `"midpointRK2"`: the integration scheme of the calculator ([clink=js.CalculatorOptions]CalculatorOptions[/clink]).|
     |`PointBlankAim`|`"center"` (the line of sight goes through the center of the vital zone), `"bottom"` (it rests at the bottom of the zone).|
+    |`HitProbabilityErrorMode`|`"percent"` (the default: a percentage of the estimated value), `"absolute"` (a measurement): how an error of [clink=js.HitProbabilityParameters]HitProbabilityParameters[/clink] is given.|
     |`AmmunitionCaliberType`|`"pistol"`, `"rifle"`, `"shotgun"`, `"cannon"`.|
     |`ReticleLineStyle`|`"solid"`, `"dashed"`, `"dotted"`.|
     |`TextAnchor`|`"left"`, `"right"`, `"center"`: where the position of a reticle text is.|

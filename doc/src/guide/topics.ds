@@ -69,7 +69,7 @@
     |`.drg`|`readDrg`, `bc_read_drg`, `DrgDragTable::parse`|`writeDrg`, `bc_write_drg`, `DrgDragTable::to_drg_text`|A custom drag table with the bullet data; see [link=guide.drag]Drag tables[/link].|
     |`.reticle`|`readReticle`, `bc_read_reticle`, `xml::read_reticle`|`writeReticle`, `bc_write_reticle`, `xml::write_reticle`|A reticle; see [link=guide.reticles]Reticles[/link].|
 
-    Compatibility with the C# library 1.1.13 is checked byte for byte: files the C# library wrote
+    Compatibility with the C# library 1.1.14 is checked byte for byte: files the C# library wrote
     are read and written back identically, and files written here are read by the C# library and
     written again identically. A byte order mark at the start of a file is ignored.
 
@@ -105,6 +105,20 @@
     The built-in **Mil-Dot** reticle (`milDotReticle`) is 12 by 12 mrad with dots every mrad and
     eight BDC points, at -1 to -4 and +1 to +4 mrad.
 
+    # Zeroing data and turret scales
+
+    A reticle may also keep the data it was zeroed with, every part optional: a description, the
+    sight height, the zero distance, a vertical offset, the ammunition, the rifling, the click
+    values (an application uses them instead of the sight's), and a vertical and a horizontal
+    **turret scale**. A turret scale is the marked drum of a scope such as the PSO-1: named
+    marks, each at an angle from the start of the scale, and the zero mark the rifle was zeroed
+    on (the first mark when omitted). `turretAdjustment` (`bc_turret_adjustment`; Rust:
+    [clink=rust.TurretScale]TurretScale[/clink]`::to_adjustment`) gives the adjustment of a
+    mark plus a number of clicks; `turretSetting` (`bc_turret_setting`, `to_setting`) the
+    reverse: the nearest mark, the clicks from it, and what remains. For example a come-up of
+    3.57 mrad on a drum with marks at 0, 0.8, 2.2, 3.9 and 5.9 mrad, clicks of 0.1 mrad, is
+    mark "4" less 3 clicks (the reticle sample).
+
     # Drawing
 
     `drawReticleSvg(reticle, options)` (`bc_draw_reticle_svg`; Rust: a
@@ -116,7 +130,10 @@
     * **BDC labels** (`bdc`): each BDC point is labeled with the distance of the first trajectory
       row after the trajectory crosses the point's height. A **far** BDC (`near: false`) looks at
       the rows from the zero on; a **near** BDC at the rows before the zero, where the bullet is
-      still rising to the line of sight. The trajectory needs a step of 25 yd or less.
+      still rising to the line of sight. Rows at distance 0 or less are skipped. A point the
+      trajectory crosses more than once gets one label with every distance: with a long zero the
+      bullet climbs through a dot above the center and comes back down, `65/163`. The trajectory
+      needs a step of 25 yd or less.
     * **Targets** (`targets`): a square of the given size, drawn where the trajectory is at the
       given distance (red by default, the outline 1/500 of the reticle wide).
 
@@ -124,8 +141,8 @@
     example the Mil-Dot reticle with a .308 Win 175 gr load zeroed at 100 yd labels the dots below
     the center 250, 360, 455 and 540 yd (the reticle sample).
 
-    Note: in near mode the muzzle row and the next one also cross the points below the center, so
-    those points get a label with the first step's distance.
+    Note: in near mode the points below the center are labeled too, with the short distances
+    where the bullet, starting below the line of sight, rises through them.
 @end
 
 @article
@@ -139,7 +156,7 @@
     |Barrel twist|The Miller stability factor of a bullet in a barrel; the twist for a stability; the slowest, optimal and fastest twists (stability 1.5, 2.0, 3.0 by default, Litz/Berger practice).|`barrelTwistStability`, `recommendedTwist`, `recommendTwist`|
     |Moving target lead|The aim-off for a target moving at a speed and direction: the distance it covers during the time of flight, and the matching angle at the range.|`movingTargetLead`|
     |Point-blank range|Where a trajectory stays inside a vital zone: the range from and to, the danger space, the highest point, where it crosses the line of sight.|`pointBlankRange`|
-    |Hit probability|The chance to hit a target at the shot's maximum distance, by Monte Carlo over the shooter's errors: muzzle velocity spread, range and wind estimates, the shooter's group.|`hitProbability`|
+    |Hit probability|The chance to hit a target at the shot's maximum distance, by Monte Carlo over the shooter's errors: muzzle velocity spread, range and wind estimates (each a percentage or an absolute value), the shooter's group.|`hitProbability`|
     |Radar drag table|A custom drag table from velocities measured at several distances.|`radarDragTable`|
 
     The C functions have the same names in snake_case with the `bc_` prefix; the Rust functions are
@@ -189,6 +206,8 @@
     |`NO_SOLUTION`|`BC_STATUS_NO_SOLUTION` (14)|`NoSolution`|Valid input without an answer: the trajectory never enters or leaves the point-blank corridor.|
     |`INVALID_XML`|`BC_STATUS_INVALID_XML` (15)|`InvalidXml`|An ammunition or reticle file that is not well-formed or not of the expected kind.|
     |`INVALID_DATA`|`BC_STATUS_INVALID_DATA` (16)|`InvalidData`|An invalid line of a data list (the built-in dictionaries never fail).|
+    |`UNKNOWN_TURRET_MARK`|`BC_STATUS_UNKNOWN_TURRET_MARK` (17)|`UnknownTurretMark`|The turret scale has no mark of the given name.|
+    |`INVALID_TURRET_SCALE`|`BC_STATUS_INVALID_TURRET_SCALE` (18)|`InvalidTurretScale`|A turret scale without marks, or whose zero mark is not one of its marks.|
     |`INTERNAL`|`BC_STATUS_INTERNAL` (99)|-|A bug: a result could not be produced (C: a caught panic).|
 
     C also has `BC_STATUS_INVALID_FORMAT` (4) and `BC_STATUS_ERROR` (98, a code of a later
@@ -199,16 +218,15 @@
     @key=guide.differences
     @title=Differences from the C# library
     @ingroup=guide
-    @brief=What this port does differently from the C# library 1.1.13, on purpose.
+    @brief=What this port does differently from the C# library 1.1.14, on purpose.
 
     The engine is a literal port: the same formulas in the same order, checked by the C# tests with
     their data and tolerances. The files are byte-compatible. These are the deliberate differences:
 
-    * **Mil-Dot BDC.** The Mil-Dot reticle has BDC points at -1 to -4 **and** +1 to +4 mrad; the
-      C# library has only the lower four, so a near BDC could not label the dots above the center.
-    * **BDC labels.** The C# library labels nothing for a near BDC (and for a far BDC of a
-      trajectory that starts at or past the zero); here the first row starts the first pair,
-      except the muzzle row.
+    * **A reticle without a zero point but with a zero distance.** The C# library writes such a
+      reticle (`zero-distance="..."` and no `zero-x` / `zero-y`) but cannot read it back: it
+      takes any attribute starting with `zero-` for the zero point. Here the zero point is read
+      only when `zero-x` or `zero-y` is there, so the file reads back.
     * **Target outline.** The C# library draws a target with a line one canvas unit wide,
       invisible on a reticle 10000 units wide; here the outline is 1/500 of the reticle wide by
       default (`lineWidth` sets it).

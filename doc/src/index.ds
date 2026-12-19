@@ -15,7 +15,7 @@
     C# application (ammunition, drag tables, reticles) and draws reticles as SVG.
 
     The engine is a Rust port of the C# library
-    [eurl=https://github.com/gehtsoft-usa/BallisticCalculator1]BallisticCalculator[/eurl] 1.1.13,
+    [eurl=https://github.com/gehtsoft-usa/BallisticCalculator1]BallisticCalculator[/eurl] 1.1.14,
     ported literally (the same formulas in the same order). It is checked by the original C# tests
     with their original data and tolerances, which compare it with JBM, Hornady 4DOF and Ballistic
     Explorer; see [link=howwecalculate]How We Calculate[/link].
@@ -40,8 +40,8 @@
 
     # Status
 
-    Version 0.1.0. The first release covers JavaScript and Linux (the Rust crate and the C library
-    for Linux); the Windows C library comes later. The source is at
+    Version 0.1.1, a port of the C# library 1.1.14. The releases cover JavaScript and Linux (the
+    Rust crate and the C library for Linux); the Windows C library comes later. The source is at
     [eurl=https://github.com/nikolaygekht/BallisticCalculator.Rust]github.com/nikolaygekht/BallisticCalculator.Rust[/eurl],
     the units library at
     [eurl=https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust]github.com/nikolaygekht/Gehtsoft.Measurements.Rust[/eurl].

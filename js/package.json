@@ -1,6 +1,6 @@
 {
   "name": "@nikolaygekht/ballistic-calculator",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "3DOF exterior ballistics compiled to WebAssembly; a port of the C# BallisticCalculator library",
   "license": "LGPL-2.1-or-later",
   "repository": "github:nikolaygekht/BallisticCalculator.Rust",

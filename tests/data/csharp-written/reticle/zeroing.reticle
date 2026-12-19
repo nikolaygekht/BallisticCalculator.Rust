@@ -1,0 +1,23 @@
+<reticle name="Zeroed" size-x="10mrad" size-y="10mrad" zero-x="5mrad" zero-y="5mrad" description="PSO-1 style &lt;grid&gt; &amp; &quot;marks&quot;&#xA;second line" sight-height="5.5cm" zero-distance="100m" vertical-offset="-10cm" vertical-click="0.1mrad" horizontal-click="0.05mrad">
+  <ammunition bullet-weight="9.8g" ballistic-coefficient="0.187G7" muzzle-velocity="830m/s" bullet-diameter="7.92mm" bullet-length="35.3mm" custom-table="custom.drg" />
+  <rifling rifling-step="240mm" direction="Right" />
+  <vertical-scale data-type="turret-scale" name="Range drum" zero-mark="3">
+    <marks>
+      <turret-mark name="1" angle="0mrad" />
+      <turret-mark name="2" angle="0.9mrad" />
+      <turret-mark name="3" angle="2mrad" />
+      <turret-mark name="4" angle="3.4mrad" />
+    </marks>
+  </vertical-scale>
+  <horizontal-scale data-type="turret-scale">
+    <marks>
+      <turret-mark name="L1" angle="1mrad" />
+    </marks>
+  </horizontal-scale>
+  <elements>
+    <reticle-line start-x="-5mrad" start-y="0mrad" end-x="5mrad" end-y="0mrad" />
+  </elements>
+  <bdc>
+    <bdc position-x="0mrad" position-y="-1mrad" text-offset="1mrad" text-height="0.3mrad" />
+  </bdc>
+</reticle>

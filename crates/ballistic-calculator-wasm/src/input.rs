@@ -185,7 +185,7 @@ pub enum TwistDirection {
 }
 
 /// The rifling of the barrel (engine `Rifling`).
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[cfg_attr(feature = "js", derive(Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct RiflingInput {
@@ -194,6 +194,30 @@ pub struct RiflingInput {
     pub rifling_step: String,
     /// The twist direction.
     pub direction: TwistDirection,
+}
+
+impl RiflingInput {
+    /// The engine rifling; errors name `path.<property>`.
+    pub fn to_engine(&self, path: &str) -> Result<bc::Rifling, FacadeError> {
+        Ok(bc::Rifling::new(
+            parse(&self.rifling_step, &format!("{path}.riflingStep"))?,
+            match self.direction {
+                TwistDirection::Left => bc::TwistDirection::Left,
+                TwistDirection::Right => bc::TwistDirection::Right,
+            },
+        ))
+    }
+
+    /// The input form of an engine rifling (full-precision measurement strings).
+    pub fn from_engine(rifling: &bc::Rifling) -> Self {
+        RiflingInput {
+            rifling_step: rifling.rifling_step.to_string(),
+            direction: match rifling.direction {
+                bc::TwistDirection::Left => TwistDirection::Left,
+                bc::TwistDirection::Right => TwistDirection::Right,
+            },
+        }
+    }
 }
 
 /// The rifle (engine `Rifle`).
@@ -248,15 +272,7 @@ impl RifleInput {
         let rifling = self
             .rifling
             .as_ref()
-            .map(|r| -> Result<bc::Rifling, FacadeError> {
-                Ok(bc::Rifling::new(
-                    parse(&r.rifling_step, &field("rifling.riflingStep"))?,
-                    match r.direction {
-                        TwistDirection::Left => bc::TwistDirection::Left,
-                        TwistDirection::Right => bc::TwistDirection::Right,
-                    },
-                ))
-            })
+            .map(|r| r.to_engine(&field("rifling")))
             .transpose()?;
         Ok(bc::Rifle {
             sight,

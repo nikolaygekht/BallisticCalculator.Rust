@@ -43,8 +43,8 @@
 
     ```toml
     [dependencies]
-    ballistic-calculator = { git = "https://github.com/nikolaygekht/BallisticCalculator.Rust", tag = "v0.1.0" }
-    gehtsoft-measurements = { git = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust", tag = "v0.1.0" }
+    ballistic-calculator = { git = "https://github.com/nikolaygekht/BallisticCalculator.Rust", tag = "v0.1.1" }
+    gehtsoft-measurements = { git = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust", tag = "v0.1.1" }
     ```
 
     The crates use the Rust 2024 edition and need Rust 1.100 or newer. They contain no `unsafe`

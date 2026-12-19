@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/ballistic-calculator", "crates/ballistic-calculator-wasm", "crates/ballistic-calculator-ffi"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.100"
 license = "LGPL-2.1-or-later"
@@ -14,7 +14,7 @@ publish = false
 [workspace.dependencies]
 # the released units crate (a git tag; not on crates.io). To build against a local checkout of
 # ../measurements instead, see "Developing both repositories together" in ../CLAUDE.md.
-gehtsoft-measurements = { git = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust", tag = "v0.1.0" }
+gehtsoft-measurements = { git = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust", tag = "v0.1.1" }
 wasm-bindgen = "0.2"
 js-sys = "0.3"
 serde = { version = "1", features = ["derive"] }

@@ -5,3 +5,5 @@ BDC Reticle: 140moa x 190moa, 29 elements, 8 BDC points
 Sample duplex: 11 elements, 3 BDC points
   sample.reticle: 1907 bytes, written again: identical
   sample.svg: 1444 bytes, BDC labels (yd): 200, 250, 300
+Range drum: 500 yd needs 3.57 mrad: mark 4 -3 clicks = 3.60 mrad, -0.029 mrad off
+  mark 4 -3 clicks: 3.60 mrad

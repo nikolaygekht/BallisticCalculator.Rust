@@ -22,7 +22,7 @@
 </script><h1><code>struct <b>HitProbabilityParameters</b></code></h1>
 <h2>Brief</h2>
 <p>The error inputs of a hit probability estimate.</p>
-<h2>Details</h2><p><code class="ctag">tools::hit_probability::HitProbabilityParameters</code>. <code class="ctag">Default</code> gives position multipliers 1, 1000 shots, no seed and every other value zero; the target size must be set.</p><p></p>
+<h2>Details</h2><p><code class="ctag">tools::hit_probability::HitProbabilityParameters</code>. <code class="ctag">Default</code> gives position multipliers 1, 1000 shots, no seed, the percent mode for every error and every other value zero; the target size must be set. Each of the three errors (muzzle velocity, distance, wind) is given either in percent or as an absolute value: its <code class="ctag">..._mode</code> selects which, and the value of the other mode is ignored.</p><p></p>
 <table class="tmain" width="100%">
   <tr>
     <td colspan="2" class="thdr"><b>Public Fields</b></td>
@@ -37,10 +37,26 @@
   </tr>
   <tr>
     <td class="tmain">
+      <p><a href="rust.tools.HitProbabilityParameters.muzzle_velocity_deviation_mode.html">muzzle_velocity_deviation_mode</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Which muzzle velocity deviation is used: the percent or the absolute one.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
       <p><a href="rust.tools.HitProbabilityParameters.muzzle_velocity_deviation_percent.html">muzzle_velocity_deviation_percent</a></p>
     </td>
     <td class="tmain" width="69%">
       <p>The muzzle velocity standard deviation, in percent of the muzzle velocity.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.tools.HitProbabilityParameters.muzzle_velocity_deviation.html">muzzle_velocity_deviation</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The muzzle velocity standard deviation as a velocity (the absolute mode).</p>
     </td>
   </tr>
   <tr>
@@ -69,6 +85,14 @@
   </tr>
   <tr>
     <td class="tmain">
+      <p><a href="rust.tools.HitProbabilityParameters.distance_error_mode.html">distance_error_mode</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Which range estimation error is used: the percent or the absolute one.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
       <p><a href="rust.tools.HitProbabilityParameters.distance_error_percent.html">distance_error_percent</a></p>
     </td>
     <td class="tmain" width="69%">
@@ -77,10 +101,34 @@
   </tr>
   <tr>
     <td class="tmain">
+      <p><a href="rust.tools.HitProbabilityParameters.distance_error.html">distance_error</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The range estimation error, one standard deviation as a distance (the absolute mode).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.tools.HitProbabilityParameters.wind_error_mode.html">wind_error_mode</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Which wind estimation error is used: the percent or the absolute one.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
       <p><a href="rust.tools.HitProbabilityParameters.wind_error_percent.html">wind_error_percent</a></p>
     </td>
     <td class="tmain" width="69%">
-      <p>The wind estimation error, one standard deviation in percent of the wind speed.</p>
+      <p>The wind estimation error, one standard deviation in percent of the wind's effect.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.tools.HitProbabilityParameters.wind_error.html">wind_error</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The wind estimation error, one standard deviation as a crosswind speed (the absolute mode).</p>
     </td>
   </tr>
   <tr>

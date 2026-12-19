@@ -19,7 +19,7 @@
 
     * [link=c.build]Building and linking[/link]: the library, the header, gcc.
     * [link=c.convention]The calling convention[/link]: strings, the status, the output, memory, threads.
-    * [clink=c.functions]ballistic_calculator.h[/clink]: the 25 functions.
+    * [clink=c.functions]ballistic_calculator.h[/clink]: the 27 functions.
     * [clink=c.BcStatus]BcStatus[/clink]: the status codes.
     * The samples: `examples/c/` of the repository, see [link=guide.samples]Samples[/link].
 
@@ -35,9 +35,9 @@
 
     # The released library
 
-    The [eurl=https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/tag/v0.1.0]GitHub release[/eurl]
+    The [eurl=https://github.com/nikolaygekht/BallisticCalculator.Rust/releases/tag/v0.1.1]GitHub release[/eurl]
     has the library built for Linux x86-64 (glibc 2.34 or newer):
-    `ballistic-calculator-c-0.1.0-x86_64-linux-gnu.tar.gz` with `include/ballistic_calculator.h`,
+    `ballistic-calculator-c-0.1.1-x86_64-linux-gnu.tar.gz` with `include/ballistic_calculator.h`,
     `lib/libballistic_calculator_ffi.so`, `lib/libballistic_calculator_ffi.a` and a short
     README. Unpacked, link with `-I include -L lib` instead of the paths below.
 
@@ -74,7 +74,7 @@
         target/release/libballistic_calculator_ffi.a -lgcc_s -lutil -lrt -lpthread -lm -ldl -lc
     ```
 
-    The library exports only the 25 `bc_` functions.
+    The library exports only the 27 `bc_` functions.
 
     The C API exchanges JSON text, so a program needs some JSON library to build its inputs and
     read the results. The samples use [eurl=https://github.com/DaveGamble/cJSON]cJSON[/eurl]
@@ -161,7 +161,7 @@
         @visibility=public
         @name=bc_version
         @key=bc_version
-        @brief=The version of the library, for example "0.1.0".
+        @brief=The version of the library, for example "0.1.1".
         @declaration
             @language=cpp
             @return=const char *
@@ -671,6 +671,55 @@
         @type=function
         @scope=class
         @visibility=public
+        @name=bc_turret_adjustment
+        @key=bc_turret_adjustment
+        @brief=The adjustment a setting of a custom turret scale gives: a mark plus clicks.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_turret_adjustment
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.TurretAdjustmentInput]TurretAdjustmentInput[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            A [clink=js.TurretAdjustmentResult]TurretAdjustmentResult[/clink] JSON object:
+            `{ "adjustment": ... }`, from the zero mark.
+        @end
+        JavaScript: [clink=js.functions.turretAdjustment]turretAdjustment[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
+        @name=bc_turret_setting
+        @key=bc_turret_setting
+        @brief=The setting of a custom turret scale for an adjustment: the nearest mark plus clicks.
+        @declaration
+            @language=cpp
+            @return=BcStatus
+            @name=bc_turret_setting
+            @params=const char *input, char **output
+        @end
+        @param
+            @name=input
+            A [clink=js.TurretSettingInput]TurretSettingInput[/clink] JSON object.
+        @end
+        @param
+            @name=output
+            A [clink=js.TurretSetting]TurretSetting[/clink] JSON object.
+        @end
+        JavaScript: [clink=js.functions.turretSetting]turretSetting[/clink].
+    @end
+
+    @member
+        @type=function
+        @scope=class
+        @visibility=public
         @name=bc_draw_reticle_svg
         @key=bc_draw_reticle_svg
         @brief=Draws a reticle as an SVG document, with BDC labels and targets.
@@ -788,6 +837,8 @@
     |`BC_STATUS_NO_SOLUTION`|14|`NO_SOLUTION`|The input is valid but has no answer: the trajectory never enters or never leaves the point-blank corridor.|
     |`BC_STATUS_INVALID_XML`|15|`INVALID_XML`|An ammunition or reticle file that is not well-formed XML or not of the expected kind.|
     |`BC_STATUS_INVALID_DATA`|16|`INVALID_DATA`|An invalid line of a data list (the built-in dictionaries never fail).|
+    |`BC_STATUS_UNKNOWN_TURRET_MARK`|17|`UNKNOWN_TURRET_MARK`|The turret scale has no mark of the given name.|
+    |`BC_STATUS_INVALID_TURRET_SCALE`|18|`INVALID_TURRET_SCALE`|A turret scale without marks, or whose zero mark is not one of its marks.|
     |`BC_STATUS_ERROR`|98|`ERROR`|Another error (a code of a later version of the engine).|
     |`BC_STATUS_INTERNAL`|99|`INTERNAL`|A bug in the library; a caught panic is reported as this code.|
 @end

@@ -1,6 +1,7 @@
 //! Reticles: draws the Mil-Dot reticle as SVG with the bullet drop compensator labels and a
 //! target, reads a `.reticle` file of the C# application and draws it, builds a reticle of
-//! every element kind in code, saves it as `.reticle` and draws it.
+//! every element kind in code, saves it as `.reticle` and draws it; dials a come-up on a custom
+//! turret scale.
 //!
 //! `cargo run -p ballistic-calculator --example reticle [output folder]`
 //!
@@ -19,12 +20,12 @@ use ballistic_calculator::reticle::draw::{
 use ballistic_calculator::reticle::mil_dot_reticle;
 use ballistic_calculator::{
     Ammunition, BallisticCoefficient, DragTableId, Rifle, ShotParameters, Sight,
-    TrajectoryCalculator, TrajectoryPoint, ZeroingParameters, xml,
+    TrajectoryCalculator, TrajectoryPoint, TurretMark, TurretScale, ZeroingParameters, xml,
 };
 use gehtsoft_measurements::{Angle, AngularUnit, DistanceUnit, VelocityUnit, WeightUnit};
 
 mod common;
-use common::{data, output_dir};
+use common::{data, fixed, output_dir};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -256,6 +257,37 @@ fn main() -> Result<()> {
         "  sample.svg: {} bytes, BDC labels (yd): {}",
         svg.len(),
         labels(&svg)
+    );
+
+    // 4. a custom turret scale (a reticle keeps it as its vertical_scale): the turret setting
+    //    for the 500 yd come-up, and back from the setting to its adjustment
+    let scale = TurretScale::new(
+        Some("Range drum".into()),
+        Some("1".into()), // zeroed (at 100 yd) on "1"
+        [("1", 0.0), ("2", 0.8), ("3", 2.2), ("4", 3.9), ("5", 5.9)]
+            .into_iter()
+            .map(|(name, angle)| TurretMark::new(name, AngularUnit::MRad.new(angle)))
+            .collect(),
+    );
+    let click = Some(AngularUnit::MRad.new(0.1));
+    // the row at 500 yd (a row every 5 yd from the muzzle); the come-up is the drop
+    // adjustment with the sign inverted
+    let come_up = -trajectory[100].drop_adjustment.value_in(AngularUnit::MRad);
+    let setting = scale.to_setting(AngularUnit::MRad.new(come_up), click)?;
+    println!(
+        "Range drum: 500 yd needs {} mrad: mark {} {:+} clicks = {} mrad, {} mrad off",
+        fixed(come_up, 2),
+        setting.mark.name,
+        setting.clicks,
+        fixed(setting.adjustment.value_in(AngularUnit::MRad), 2),
+        fixed(setting.remainder.value_in(AngularUnit::MRad), 3)
+    );
+    let back = scale.to_adjustment_by_name(&setting.mark.name, setting.clicks, click)?;
+    println!(
+        "  mark {} {:+} clicks: {} mrad",
+        setting.mark.name,
+        setting.clicks,
+        fixed(back.value_in(AngularUnit::MRad), 2)
     );
     Ok(())
 }

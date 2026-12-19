@@ -69,6 +69,11 @@ enum BcStatus
   BC_STATUS_INVALID_XML = 15,
   // A data text (the built-in caliber list) has an invalid line.
   BC_STATUS_INVALID_DATA = 16,
+  // A turret scale has no mark with the name asked for.
+  BC_STATUS_UNKNOWN_TURRET_MARK = 17,
+  // A turret scale cannot answer: it has no marks, or its zero mark is not one of its
+  // marks.
+  BC_STATUS_INVALID_TURRET_SCALE = 18,
   // Another error (a code of a later version of the engine).
   BC_STATUS_ERROR = 98,
   // A bug in the library: a result could not be produced (a panic is caught and reported
@@ -87,7 +92,7 @@ typedef int32_t BcStatus;
 extern "C" {
 #endif // __cplusplus
 
-// The version of the library, e.g. `"0.1.0"`. A static string: do not free it.
+// The version of the library, e.g. `"0.1.1"`. A static string: do not free it.
 const char *bc_version(void);
 
 // The code of a status as text: `"OK"`, `"INVALID_INPUT"`, … (the `code` of the JS errors);
@@ -307,6 +312,26 @@ BcStatus bc_mil_dot_reticle(char **output);
 // `reticle` and `options` are `NULL` or NUL-terminated strings; `output` as in
 // `bc_calculate_zero`.
 BcStatus bc_draw_reticle_svg(const char *reticle, const char *options, char **output);
+
+// The adjustment of a custom turret setting, a mark plus clicks (JS `turretAdjustment`).
+//
+// `input`: a `TurretAdjustmentInput` JSON object; `*output`: a `TurretAdjustmentResult` JSON
+// object.
+//
+// # Safety
+//
+// As `bc_calculate_zero`.
+BcStatus bc_turret_adjustment(const char *input, char **output);
+
+// The setting of a custom turret for an adjustment: the nearest mark plus whole clicks (JS
+// `turretSetting`).
+//
+// `input`: a `TurretSettingInput` JSON object; `*output`: a `TurretSetting` JSON object.
+//
+// # Safety
+//
+// As `bc_calculate_zero`.
+BcStatus bc_turret_setting(const char *input, char **output);
 
 // Converts a measurement to another unit of its kind (JS `convertMeasurement`): `"100yd"`,
 // `"m"` → `*output` = `"91.44m"`.

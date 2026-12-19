@@ -2,10 +2,10 @@
 //! outputs, and the kind-agnostic helpers `convertMeasurement` / `measurementValue`.
 
 use gehtsoft_measurements::{
-    AccelerationUnit, AngularUnit, AreaUnit, DensityUnit, DistanceUnit, EnergyUnit, ForceUnit,
-    GasConsumptionUnit, Measurement, PowerUnit, PressureUnit, RotationalSpeedUnit,
-    SolidAngularUnit, TemperatureUnit, TimeUnit, TorqueUnit, Unit, VelocityUnit, VolumeUnit,
-    WeightUnit,
+    AccelerationUnit, AngularUnit, AreaDensityUnit, AreaUnit, DensityUnit, DistanceUnit,
+    EnergyUnit, ForceUnit, GasConsumptionUnit, Measurement, MomentumUnit, PowerUnit, PressureUnit,
+    RotationalSpeedUnit, SolidAngularUnit, TemperatureUnit, TimeUnit, TorqueUnit, Unit,
+    VelocityUnit, VolumeUnit, WeightUnit,
 };
 #[cfg(feature = "js")]
 use wasm_bindgen::prelude::*;
@@ -93,6 +93,8 @@ pub fn convert_any(value: &str, unit: &str) -> Result<(String, f64), FacadeError
         try_kind::<SolidAngularUnit>,
         try_kind::<TorqueUnit>,
         try_kind::<VolumeUnit>,
+        try_kind::<AreaDensityUnit>,
+        try_kind::<MomentumUnit>,
     ];
     let mut known_kind = false;
     for attempt in attempts {
@@ -116,7 +118,7 @@ pub fn convert_any(value: &str, unit: &str) -> Result<(String, f64), FacadeError
 }
 
 /// The order in which `convertMeasurement` / `measurementValue` try the unit kinds.
-pub const KIND_ORDER: [&str; 18] = [
+pub const KIND_ORDER: [&str; 20] = [
     "Distance",
     "Velocity",
     "Angle",
@@ -135,6 +137,8 @@ pub const KIND_ORDER: [&str; 18] = [
     "SolidAngle",
     "Torque",
     "Volume",
+    "AreaDensity",
+    "Momentum",
 ];
 
 /// Converts a measurement string to another unit of the same kind:

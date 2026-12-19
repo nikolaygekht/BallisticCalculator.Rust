@@ -52,7 +52,8 @@
 value): <code class="ctag">convertMeasurement(&quot;100yd&quot;, &quot;m&quot;)</code> is <code class="ctag">&quot;91.44m&quot;</code>.</p><h2>Details</h2><p>Works for every kind of measurement. Some unit names belong to several kinds (<code class="ctag">N</code>, ...),
 so the kinds are tried in a fixed order (distance, velocity, angle, weight, energy,
 pressure, temperature, time, density, acceleration, area, force, gas consumption, power,
-rotational speed, solid angle, torque, volume) and the first one that reads the value and
+rotational speed, solid angle, torque, volume, area density, momentum) and the first one
+that reads the value and
 has the unit wins. See <a href="guide.units.html">Measurements and units</a>.</p>
 <p>Throws an <code class="ctag">Error</code> with a <code class="ctag">code</code>: <code class="ctag">INVALID_INPUT</code> (an argument is not a string),
 <code class="ctag">INVALID_MEASUREMENT</code> (the value is not a measurement), <code class="ctag">UNKNOWN_UNIT</code> (the unit is not

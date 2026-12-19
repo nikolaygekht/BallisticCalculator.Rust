@@ -21,7 +21,9 @@
     loadStarted();
 </script><h1><code>interface <b>HitProbabilityParameters</b></code></h1>
 <h2>Brief</h2>
-<p>The shooter's error budget of hitProbability (engine HitProbabilityParameters)</p><p></p>
+<p>The shooter's error budget of hitProbability (engine HitProbabilityParameters)</p>
+<h2>Details</h2><p>Each of the three errors (muzzle velocity, distance, wind) is a percentage or, with its
+<code class="ctag">...Mode</code> set to <code class="ctag">&quot;absolute&quot;</code>, a measurement; the value of the other mode is ignored.</p><p></p>
 <table class="tmain" width="100%">
   <tr>
     <td colspan="2" class="thdr"><b>Public Properties</b></td>
@@ -36,10 +38,26 @@
   </tr>
   <tr>
     <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.muzzleVelocityDeviationMode.html">muzzleVelocityDeviationMode</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Which muzzle velocity deviation is used; default &quot;percent&quot;.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
       <p><a href="js.HitProbabilityParameters.muzzleVelocityDeviationPercent.html">muzzleVelocityDeviationPercent</a></p>
     </td>
     <td class="tmain" width="69%">
       <p>The muzzle velocity standard deviation, in percent of the muzzle velocity; default 0.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.muzzleVelocityDeviation.html">muzzleVelocityDeviation</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The muzzle velocity standard deviation as a velocity, used when muzzleVelocityDeviationMode is &quot;absolute&quot;; default 0.</p>
     </td>
   </tr>
   <tr>
@@ -68,6 +86,14 @@
   </tr>
   <tr>
     <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.distanceErrorMode.html">distanceErrorMode</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Which distance estimation error is used; default &quot;percent&quot;.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
       <p><a href="js.HitProbabilityParameters.distanceErrorPercent.html">distanceErrorPercent</a></p>
     </td>
     <td class="tmain" width="69%">
@@ -76,10 +102,34 @@
   </tr>
   <tr>
     <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.distanceError.html">distanceError</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The distance estimation error, one standard deviation as a distance, used when distanceErrorMode is &quot;absolute&quot;; default 0.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.windErrorMode.html">windErrorMode</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Which wind estimation error is used; default &quot;percent&quot;.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
       <p><a href="js.HitProbabilityParameters.windErrorPercent.html">windErrorPercent</a></p>
     </td>
     <td class="tmain" width="69%">
       <p>The wind estimation error, one standard deviation in percent of the wind speed; default 0.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.HitProbabilityParameters.windError.html">windError</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The wind estimation error, one standard deviation as a crosswind speed, used when windErrorMode is &quot;absolute&quot;; default 0.</p>
     </td>
   </tr>
   <tr>

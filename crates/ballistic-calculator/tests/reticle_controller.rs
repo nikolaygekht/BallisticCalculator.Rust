@@ -1016,15 +1016,40 @@ fn bdc_label_text() {
     assert_eq!(label(250.0, DistanceUnit::Meter), "229"); // 228.6 m
     assert_eq!(label(1e17, DistanceUnit::Inch), "3.6E+18");
 
-    // a negative distance rounding to zero is .NET's "-0"
+    // rows at a distance of 0 or less are skipped (C# 1.1.14), so they never cross a point
     let rows = [
         row(yd(-2.0), Measurement::zero(), Measurement::zero()),
         row(yd(-0.3), AngularUnit::Mil.new(-2.0), Measurement::zero()),
+        row(yd(0.0), Measurement::zero(), Measurement::zero()),
     ];
     let labels =
         bullet_drop_compensator_labels(&reticle, &rows, yd(-1.0), false, DistanceUnit::Yard, "c");
-    assert_eq!(labels.len(), 1);
-    assert_eq!(labels[0].text, "-0");
+    assert!(labels.is_empty(), "{labels:?}");
+}
+
+/// A point crossed more than once gets one label with every distance, in the trajectory order
+/// and without repeats (C# 1.1.14); the labels come in the order of the BDC points.
+#[test]
+fn bdc_label_joins_the_crossings_of_a_point() {
+    let mut reticle = create_reticle(10.0, None);
+    reticle.bullet_drop_compensator.push(bdc_point(1.0, 0.0));
+    reticle.bullet_drop_compensator.push(bdc_point(-1.0, 0.0));
+    let yd = |v: f64| DistanceUnit::Yard.new(v);
+    let mil = |v: f64| AngularUnit::Mil.new(v);
+    let rows = [
+        row(yd(0.0), Measurement::zero(), Measurement::zero()),
+        row(yd(10.0), mil(-2.0), Measurement::zero()),
+        row(yd(20.0), mil(2.0), Measurement::zero()),
+        row(yd(20.4), mil(2.0), Measurement::zero()),
+        row(yd(30.0), mil(0.0), Measurement::zero()),
+        row(yd(40.0), mil(1.0), Measurement::zero()),
+    ];
+    let labels =
+        bullet_drop_compensator_labels(&reticle, &rows, yd(100.0), true, DistanceUnit::Yard, "c");
+    let texts: Vec<&str> = labels.iter().map(|l| l.text.as_str()).collect();
+    // +1: crossed at 20 (up), 30 (down), 40 (touched); −1: at 20 only (the muzzle row is
+    // skipped, so 0 → 10 is not a pair)
+    assert_eq!(texts, ["20/30/40", "20"]);
 }
 
 /// The load of C# `CLAUDE/DEFECTS.md` #1: .308 175 gr at 2600 ft/s, 3 in sight height, 300 yd
@@ -1061,32 +1086,38 @@ fn long_zero_trajectory() -> (Distance, Vec<TrajectoryPoint>) {
     (zero_distance, trajectory)
 }
 
-/// The labels per BDC point (by the point's height in mrad), as numbers of yards.
+/// The labels per BDC point (by the point's height in mrad), as numbers of yards; a point has
+/// one label at most, its distances separated by `/`.
 fn labels_by_point(reticle: &ReticleDefinition, labels: &[ReticleText]) -> Vec<(i32, Vec<f64>)> {
     reticle
         .bullet_drop_compensator
         .iter()
         .map(|point| {
             let y = point.position.y.value_in(AngularUnit::MRad);
-            let texts = labels
+            let texts: Vec<&ReticleText> = labels
                 .iter()
                 .filter(|l| {
                     let label_y = (l.position.y + l.text_height / 2.0).value_in(AngularUnit::MRad);
                     (label_y - y).abs() < 1e-9
                 })
-                .map(|l| l.text.parse::<f64>().unwrap())
                 .collect();
-            (y.round() as i32, texts)
+            assert!(texts.len() <= 1, "{y} mrad: {texts:?}");
+            let distances = texts
+                .iter()
+                .flat_map(|l| l.text.split('/'))
+                .map(|d| d.parse::<f64>().unwrap())
+                .collect();
+            (y.round() as i32, distances)
         })
         .collect()
 }
 
-/// The deliberate fix of C# `CalculateBdc` (near mode labels nothing in C#) together with the
-/// Mil-Dot fix (C# `CLAUDE/DEFECTS.md` #1): a near BDC with a long zero labels the +1 mrad dot
-/// twice, where the bullet climbs through it and where it comes back down.
+/// The near BDC and the Mil-Dot fixes of C# 1.1.14 (`CLAUDE/DEFECTS.md` #1): a near BDC with a
+/// long zero labels the +1 mrad dot with two distances, where the bullet climbs through it and
+/// where it comes back down, in one label.
 ///
-/// The muzzle row (adjustment 0 by convention) does not start a pair, so no point gets a
-/// label from the muzzle → first step segment (about 0 → −80 mrad).
+/// The muzzle row (adjustment 0 by convention) is skipped, so no point gets a label from the
+/// muzzle → first step segment (about 0 → −80 mrad).
 #[test]
 fn near_bdc_labels_the_upper_mil_dot_points_with_a_long_zero() {
     let (zero, trajectory) = long_zero_trajectory();
@@ -1134,6 +1165,7 @@ fn near_bdc_labels_the_upper_mil_dot_points_with_a_long_zero() {
         .unwrap();
     let calls = canvas.calls();
     assert_eq!(calls.len(), labels.len());
+    assert_eq!(labels.len(), 5); // −1…−4 and +1 (with both distances)
     // 12 mrad on 10000 units, the zero at 6 mrad: x = (0 + 1 + 6) · 10000 / 12
     assert!(
         calls.iter().all(
@@ -1177,8 +1209,8 @@ fn far_bdc_is_unchanged_by_the_upper_mil_dot_points() {
     assert!(far_distances[0] > 300.0, "{far_distances:?}");
 }
 
-/// The fix also applies to a far BDC on a trajectory that starts at or past the zero: C# labels
-/// nothing there (the first row is never remembered); now the first row starts the first pair.
+/// A far BDC on a trajectory that starts at or past the zero: the first row starts the first
+/// pair (C# 1.1.13 labelled nothing there; fixed in 1.1.14).
 #[test]
 fn far_bdc_of_a_trajectory_starting_past_the_zero() {
     let (zero, trajectory) = long_zero_trajectory();
@@ -1196,6 +1228,112 @@ fn far_bdc_of_a_trajectory_starting_past_the_zero() {
     );
     assert_eq!(tail.len(), 4);
     assert_eq!(tail, full);
+}
+
+/// The trajectory of the C# `MilDotReticleTest`: .308 175 gr, 0.505 G1, 2600 ft/s, 3 in sight
+/// height, 300 yd zero.
+fn csharp_mil_dot_test_trajectory(
+    dimensions: bool,
+    step: f64,
+    maximum: f64,
+) -> (Distance, Vec<TrajectoryPoint>) {
+    let weight = WeightUnit::Grain.new(175.0);
+    let bc = BallisticCoefficient::new(0.505, DragTableId::G1);
+    let velocity = VelocityUnit::FeetPerSecond.new(2600.0);
+    let ammunition = if dimensions {
+        Ammunition::with_dimensions(
+            weight,
+            bc,
+            velocity,
+            DistanceUnit::Inch.new(0.308),
+            DistanceUnit::Inch.new(1.24),
+        )
+    } else {
+        Ammunition::new(weight, bc, velocity)
+    };
+    let mut sight = Sight::new(DistanceUnit::Inch.new(3.0));
+    sight.vertical_click = Some(AngularUnit::MRad.new(0.1));
+    sight.horizontal_click = Some(AngularUnit::MRad.new(0.1));
+    let rifle = Rifle::new(sight, ZeroingParameters::new(DistanceUnit::Yard.new(300.0)));
+    let atmosphere = Atmosphere::default();
+    let calculator = TrajectoryCalculator::default();
+    let zero = calculator
+        .calculate_zero_parameters(
+            &ammunition,
+            Some(&atmosphere),
+            &rifle,
+            &rifle.zero,
+            None,
+            &[],
+            None,
+            None,
+        )
+        .unwrap();
+    let mut shot = ShotParameters::new(
+        DistanceUnit::Yard.new(step),
+        DistanceUnit::Yard.new(maximum),
+    );
+    shot.apply(&zero);
+    let trajectory = calculator
+        .calculate(&ammunition, &rifle, Some(&atmosphere), &shot, &[], None)
+        .unwrap();
+    (rifle.zero.distance, trajectory)
+}
+
+/// C# `MilDotReticleTest.NearBdc_LongZero_LabelsUpperDot`: the bullet peaks at ~+1.2 mrad around
+/// 100 yd, so the +1 mrad dot is crossed twice before the zero and one label carries both
+/// ranges.
+#[test]
+fn csharp_near_bdc_long_zero_labels_upper_dot() {
+    let (zero, trajectory) = csharp_mil_dot_test_trajectory(true, 1.0, 400.0);
+    let labels = bullet_drop_compensator_labels(
+        &mil_dot_reticle(),
+        &trajectory,
+        zero,
+        true,
+        DistanceUnit::Yard,
+        "black",
+    );
+    // a label of the +1 mrad dot is at y = +1 − 0.3 / 2 = 0.85 mrad
+    let at = |y: f64| {
+        labels
+            .iter()
+            .filter(move |l| (l.position.y.value_in(AngularUnit::MRad) - y).abs() < 1e-3)
+    };
+    let upper: Vec<&ReticleText> = at(0.85).collect();
+    assert_eq!(upper.len(), 1, "{labels:?}");
+    let upper: Vec<f64> = upper[0]
+        .text
+        .split('/')
+        .map(|d| d.parse().unwrap())
+        .collect();
+    assert_eq!(upper.len(), 2, "{upper:?}: climbing and descending");
+    assert!((40.0..=90.0).contains(&upper[0]), "{upper:?}");
+    assert!((140.0..=200.0).contains(&upper[1]), "{upper:?}");
+
+    // the lower dots are still labelled, inside the near zero
+    let lower = labels.iter().filter(|l| l.position.y.value() < 0.0).count();
+    assert_eq!(lower, 4, "{labels:?}");
+}
+
+/// C# `MilDotReticleTest.FarBdc_LongZero_NoUpperLabels`: past the zero the bullet only falls,
+/// so the upper dots never get a far-BDC label.
+#[test]
+fn csharp_far_bdc_long_zero_no_upper_labels() {
+    let (zero, trajectory) = csharp_mil_dot_test_trajectory(false, 5.0, 1000.0);
+    let labels = bullet_drop_compensator_labels(
+        &mil_dot_reticle(),
+        &trajectory,
+        zero,
+        false,
+        DistanceUnit::Yard,
+        "black",
+    );
+    assert_eq!(labels.len(), 4, "{labels:?}");
+    assert!(
+        labels.iter().all(|l| l.position.y.value() < 0.0),
+        "{labels:?}"
+    );
 }
 
 // ------------------------------------------------------------------------------------------
@@ -1253,10 +1391,12 @@ fn mil_dot_svg_with_bdc_and_target_is_well_formed() {
     assert_eq!(count("circle"), 17);
     assert_eq!(count("line"), 6);
     assert_eq!(count("rect"), 1);
-    // far: one label per lower point; near: one per lower point, 2 at +1 mrad
-    assert_eq!(count("text"), 4 + 4 + 2);
+    // far: one label per lower point; near: one per lower point and one (two distances) at
+    // +1 mrad
+    assert_eq!(count("text"), 4 + 4 + 1);
     assert_eq!(svg.matches("fill=\"blue\"").count(), 4);
-    assert_eq!(svg.matches("fill=\"green\"").count(), 6);
+    assert_eq!(svg.matches("fill=\"green\"").count(), 5);
+    assert_eq!(texts.iter().filter(|t| t.contains('/')).count(), 1);
     assert!(svg.contains("stroke=\"red\" stroke-width=\"1\" fill=\"none\""));
     assert!(texts.iter().any(|t| t == "Mil-Dot"));
 }

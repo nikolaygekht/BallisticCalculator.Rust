@@ -1,5 +1,5 @@
 //! 3DOF (point-mass) exterior ballistics: a Rust port of the C# `BallisticCalculator` library
-//! (1.1.13).
+//! (1.1.14).
 //!
 //! ```
 //! use ballistic_calculator::*;
@@ -53,6 +53,7 @@ pub mod reticle;
 mod shot;
 pub mod time;
 pub mod tools;
+mod turret;
 pub mod xml;
 
 pub use atmosphere::{Atmosphere, STANDARD_DENSITY};
@@ -67,3 +68,4 @@ pub use drag::{
 };
 pub use error::Error;
 pub use shot::{ShotParameters, TrajectoryPoint, ZeroCalculatedParameters};
+pub use turret::{TurretMark, TurretScale, TurretSetting};

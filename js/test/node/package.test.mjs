@@ -21,6 +21,8 @@ import {
     readDrg,
     readReticle,
     recommendTwist,
+    turretAdjustment,
+    turretSetting,
     version,
     writeAmmunition,
     writeDrg,
@@ -55,7 +57,7 @@ function thrown(f) {
 }
 
 test("ESM import: version", () => {
-    assert.equal(version(), "0.1.0");
+    assert.equal(version(), "0.1.1");
 });
 
 test("zero + trajectory (the engine's crate example)", () => {
@@ -140,6 +142,17 @@ test("tools", () => {
     assert.equal(unseeded.shots.length, 100);
     assert.notDeepEqual(unseeded, hit(undefined), "without a seed, every run is seeded anew");
     assert.ok(unseeded.hitProbability >= 0 && unseeded.hitProbability <= 1);
+    // the absolute error modes: 5 % of 500 yd is 25 yd (the percent is then ignored)
+    const absolute = hitProbability({
+        ammunition,
+        rifle,
+        shot: { ...zero, step: "100yd", maximumDistance: "500yd" },
+        parameters: {
+            targetSize: "10in", groupSize: "1moa", distanceErrorMode: "absolute", distanceError: "25yd",
+            distanceErrorPercent: 90, shots: 100, seed: 42,
+        },
+    });
+    assert.equal(absolute.hitProbability, hit(42).hitProbability);
 
     const drg = readDrg("BRL, test, 0.01, 0.00782, 0.03\n0.2 0\n0.3 1\n0.25 2\n");
     assert.equal(drg.name, "test");
@@ -308,6 +321,24 @@ test("reticle files: read, write, read back", () => {
         const cs = readFileSync(new URL(`csharp-written/reticle/${name}.reticle`, DATA), "utf8");
         assert.equal(writeReticle(readReticle(cs)), cs, `csharp-written/${name}`);
     }
+    // the zeroing and turret data (C# 1.1.14)
+    for (const name of ["zeroing", "zeroing-partial", "zeroing-handwritten"]) {
+        const cs = readFileSync(new URL(`csharp-written/reticle/${name}.reticle`, DATA), "utf8");
+        assert.equal(writeReticle(readReticle(cs)), cs, `csharp-written/${name}`);
+    }
+    const zeroed = readReticle(readFileSync(new URL("csharp-written/reticle/zeroing.reticle", DATA), "utf8"));
+    assert.equal(zeroed.description, 'PSO-1 style <grid> & "marks"\nsecond line');
+    assert.equal(zeroed.sightHeight, "5.5cm");
+    assert.equal(zeroed.zeroDistance, "100m");
+    assert.equal(zeroed.verticalOffset, "-10cm");
+    assert.deepEqual(zeroed.rifling, { riflingStep: "240mm", direction: "right" });
+    assert.equal(zeroed.ammunition.customTableFileName, "custom.drg");
+    assert.equal(zeroed.verticalClick, "0.1mrad");
+    assert.equal(zeroed.horizontalClick, "0.05mrad");
+    assert.deepEqual(zeroed.verticalScale.marks.map((m) => m.name), ["1", "2", "3", "4"]);
+    assert.equal(zeroed.verticalScale.zeroMark, "3");
+    assert.deepEqual(zeroed.horizontalScale, { marks: [{ name: "L1", angle: "1mrad" }] });
+    assert.equal(milDotReticle().description, undefined, "unset data is left out");
     const chevron = readReticle(readFileSync(new URL("reticle/chevron.reticle", DATA), "utf8"));
     const path = chevron.elements.find((e) => e.type === "path");
     assert.ok(path, "the chevron has a path");
@@ -373,14 +404,14 @@ test("drawReticleSvg: Mil-Dot with near and far BDC and a target", () => {
     const farDistances = farTexts.sort((a, b) => a.y - b.y).map((t) => Number(t.text));
     assert.ok(farDistances[0] > 300 && farDistances.every((d, i) => i === 0 || d > farDistances[i - 1]), String(farDistances));
 
-    // near: the +1 mrad dot (above the center) is labelled twice, where the bullet climbs
-    // through it and where it comes back down
+    // near: the +1 mrad dot (above the center) gets one label with two distances, where the
+    // bullet climbs through it and where it comes back down
     const near = draw(inUnits, true, { targets: undefined, bdc: { trajectory: inUnits, zero: "300yd", near: true, units: "yd", color: "green" } });
     assertWellFormedXml(near);
     const above = svgTexts(near).filter((t) => t.y < 5000);
-    assert.equal(above.length, 2, near);
+    assert.equal(above.length, 1, near);
     assert.ok(above.every((t) => t.fill === "green"));
-    const [climb, fall] = above.map((t) => Number(t.text)).sort((a, b) => a - b);
+    const [climb, fall] = above[0].text.split("/").map(Number);
     assert.ok(climb >= 40 && climb <= 80, String(climb));
     assert.ok(fall >= 150 && fall <= 200, String(fall));
     // below the center: one crossing per point inside the near zero, none from the muzzle row
@@ -397,6 +428,34 @@ test("drawReticleSvg: Mil-Dot with near and far BDC and a target", () => {
     assert.ok(escaped.includes('viewBox="0 0 1200 600"'));
     assert.ok(escaped.includes("<title>&lt;&amp;&gt;</title>"));
     assert.ok(escaped.includes(">a &lt; b &amp; c</text>"));
+});
+
+test("turretAdjustment and turretSetting", () => {
+    const scale = {
+        name: "Range drum",
+        zeroMark: "3",
+        marks: [["1", 0], ["2", 0.9], ["3", 2.0], ["4", 3.4], ["5", 5.1]].map(([name, a]) => ({ name, angle: `${a}mrad` })),
+    };
+    const clickValue = "0.1mrad";
+    const { adjustment } = turretAdjustment({ scale, mark: "4", clicks: 3, clickValue });
+    assert.ok(Math.abs(measurementValue(adjustment, "mrad") - 1.7) < 1e-12, adjustment);
+    assert.equal(turretAdjustment({ scale, mark: "4" }).adjustment, "1.4mrad");
+
+    const setting = turretSetting({ scale, adjustment: "2.8mrad", clickValue });
+    assert.deepEqual([setting.mark, setting.clicks], [{ name: "5", angle: "5.1mrad" }, -3]);
+    const moa = turretSetting({ scale, adjustment: "5.5moa", clickValue });
+    assert.equal(moa.mark.name, "4");
+    assert.ok(moa.adjustment.endsWith("moa") && moa.remainder.endsWith("moa"));
+    assert.equal(turretSetting({ scale, adjustment: "1.6mrad" }).clicks, 0);
+
+    assert.equal(thrown(() => turretAdjustment({ scale, mark: "9" })).code, "UNKNOWN_TURRET_MARK");
+    assert.equal(thrown(() => turretAdjustment({ scale, mark: "4", clicks: 1 })).code, "INVALID_ARGUMENT");
+    assert.equal(thrown(() => turretAdjustment({ scale: { ...scale, zeroMark: "7" }, mark: "4" })).code, "INVALID_TURRET_SCALE");
+    assert.equal(thrown(() => turretSetting({ scale: { marks: [] }, adjustment: "1mrad" })).code, "INVALID_TURRET_SCALE");
+    const bad = thrown(() => turretSetting({ scale, adjustment: "1parsec" }));
+    assert.equal(bad.code, "INVALID_MEASUREMENT");
+    assert.match(bad.message, /^adjustment: /);
+    assert.equal(thrown(() => turretSetting({ adjustment: "1mrad" })).code, "INVALID_INPUT");
 });
 
 test("reticle errors have codes", () => {

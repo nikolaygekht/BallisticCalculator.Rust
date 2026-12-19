@@ -1,37 +1,43 @@
 # BallisticCalculator (Rust)
 
-Rust port of the C# ballistic engine `../../BallisticCalculator.Net` (baseline **1.1.13 @
-`18d59fc`**): a 3DOF (point-mass) trajectory model — midpoint RK2 / semi-implicit Euler,
+Rust port of the C# ballistic engine `../../BallisticCalculator.Net` (baseline **1.1.14 @
+`a7d5764`**): a 3DOF (point-mass) trajectory model — midpoint RK2 / semi-implicit Euler,
 standard G1…RA4 and custom `.drg` drag curves, humid-air atmosphere, multi-zone wind, spin drift,
 Coriolis/Eötvös, aerodynamic jump, zeroing, plus analysis tools. Also compiled to WebAssembly
 and published as one npm package usable from bundlers, plain browsers and Node, with TypeScript
 types.
 
 Units come from the crate `gehtsoft-measurements` (repo `../measurements`), a git dependency on its
-release tag `v0.1.0`; see `../CLAUDE.md` for building against a local checkout.
-License: LGPL-2.1-or-later. Repo is private until the port is done (then public; GitHub Releases
-first, npm name `@nikolaygekht/ballistic-calculator` — `CLAUDE/PLAN0.md` phase 10).
+release tag `v0.1.1`; see `../CLAUDE.md` for building against a local checkout.
+License: LGPL-2.1-or-later. The repo is public; **released 0.1.1** (2026-12-19, tag `v0.1.1`,
+C# 1.1.14; 0.1.0 on 2026-12-14), each a GitHub Release with the npm `.tgz` of
+`@nikolaygekht/ballistic-calculator`, the browser build and the Linux C library; the browser
+builds also on GitHub Pages, `docs/web/<version>/`; the browser sample online at `docs/demo/`
+— `CLAUDE/PLAN0.md` phases 10 and 11.
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **phases 0, 0b, 1, 2, 3, 4, 5, 6, 7, 8 and 9 done** (workspace skeleton, C# probe tool,
+Status: **phases 0, 0b, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 and 11 done** (workspace skeleton, C# probe tool,
 `TimeSpan` tick probe; JS vertical slice: npm package for Node / bundlers / browsers with
 generated TS types; drag tables, ballistic coefficient, atmosphere; the trajectory calculation
 and zeroing; the tools; the full JS/TS facade with the reference tables run through the npm
 package; files: JSON, ammunition XML (legacy + BXml read, BXml write, byte-compatible with C#),
 `.drg` write, the caliber / ammunition type dictionaries; reticles: model, Mil-Dot (with the
-upper BDC points, C# defect #1 fixed), `.reticle` read/write byte-compatible with C#, the draw
+8 BDC points as C# 1.1.14), the zeroing data of a reticle and custom turret scales (C# 1.1.14), `.reticle` read/write byte-compatible with C#, the draw
 controller, the SVG renderer, and their facade; the C API (`ballistic-calculator-ffi`, JSON in /
 out, the JS facade's model and error codes; Linux only for now; Windows deferred until
-after the first release, JS + Linux) — 389 Rust tests (engine 320 + 16 doctests, facade 28, C API 25), 32 Node tests, the C reference test (gcc, shared + static library) pass; the samples: six in Rust, JS and C with identical output and files, a TypeScript sample, a browser page — `examples/`; the docgen site for the three APIs —
+after the first release, JS + Linux) — 428 Rust tests (engine 356 + 17 doctests, facade 29, C API 26), 33 Node tests, the C reference test (gcc, shared + static library) pass; the samples: six in Rust, JS and C with identical output and files, a TypeScript sample, a browser page — `examples/`; the docgen site for the three APIs —
 `doc/`, built into `docs/` for GitHub Pages).
-Deliberate differences from C# are listed under phase 6 of `CLAUDE/PLAN0.md` (one open
-question there: the near-BDC muzzle-row label). Next: phase 10 (publish) — see `CLAUDE/PLAN0.md`.
+Deliberate differences from C# are listed under phase 6 of `CLAUDE/PLAN0.md` (and phase 11:
+a reticle with a zero distance but no zero point reads back here, not in C# 1.1.14). Open: the Windows build of the C library (`.dll` / `.lib`, MSVC, a C# P/Invoke
+check); crates.io / npmjs.com (need measurements on crates.io first); CI. Release procedure:
+`tools/release.sh` and phases 10–11 of `CLAUDE/PLAN0.md`.
 
 ## Layout
 
 - `crates/ballistic-calculator/` — the engine (pure Rust). `src/calculator.rs` (the trajectory
   loop and zeroing — `TrajectoryCalculator.cs`), `src/data.rs` (ammunition, rifle, sight,
   rifling, zeroing, wind), `src/shot.rs` (shot parameters, zero result, output row),
+  `src/turret.rs` (`TurretMark`, `TurretScale`, `TurretSetting`),
   `src/tools/` (the C# `Tools` namespace, one module per class), `src/drag/` (`DragTableId`,
   `DragTable`, generated `standard.rs`, `BallisticCoefficient`, `bc_curve.rs`,
   `drg.rs` — `.drg` read and write), `src/xml.rs` (ammunition files: BXml + legacy read, BXml
@@ -46,7 +52,7 @@ question there: the near-BDC muzzle-row label). Next: phase 10 (publish) — see
   C# test resources); `tests/data/legacy-ammo/` (the 69 legacy `.ammo` files of the C#
   `data/`); `tests/data/csharp-written/` (files the C# library wrote — BXml conversions of the
   legacy files, BXml samples, `.drg` saves, `reticle/` the `.reticle` files, `svg/` SVG
-  documents — compared byte for byte; `.gitattributes` keeps them verbatim with `-text`);
+  documents, `bdc/` trajectories and the BDC labels C# 1.1.14 draws for them — compared byte for byte; `.gitattributes` keeps them verbatim with `-text`);
   `tests/data/reticle/` (the four `.reticle` samples of the C# `data/reticle/`).
 - `crates/ballistic-calculator-wasm/` — the wasm-bindgen facade (API: `js/README.md`).
   `src/input.rs` (input structs → engine types, measurement parsing with the property path in

@@ -133,31 +133,31 @@ pub fn write_ammunition(entry: &AmmunitionLibraryEntry) -> String {
     }
     out.push_str(">\r\n  <");
     out.push_str(AMMUNITION_ELEMENT);
-    let ammo = &entry.ammunition;
-    write_attribute(&mut out, "bullet-weight", &ammo.weight.to_string());
-    write_attribute(
-        &mut out,
-        "ballistic-coefficient",
-        &ammo.ballistic_coefficient.to_string(),
-    );
-    write_attribute(
-        &mut out,
-        "muzzle-velocity",
-        &ammo.muzzle_velocity.to_string(),
-    );
-    if let Some(diameter) = ammo.bullet_diameter {
-        write_attribute(&mut out, "bullet-diameter", &diameter.to_string());
-    }
-    if let Some(length) = ammo.bullet_length {
-        write_attribute(&mut out, "bullet-length", &length.to_string());
-    }
-    if let Some(custom_table) = &ammo.custom_table_file_name {
-        write_attribute(&mut out, "custom-table", custom_table);
-    }
+    write_ammunition_attributes(&mut out, &entry.ammunition);
     out.push_str(" />\r\n</");
     out.push_str(ENTRY_ELEMENT);
     out.push('>');
     out
+}
+
+/// The attributes of the BXml `<ammunition>` element (C# `Ammunition`), in the C# order.
+fn write_ammunition_attributes(out: &mut String, ammo: &Ammunition) {
+    write_attribute(out, "bullet-weight", &ammo.weight.to_string());
+    write_attribute(
+        out,
+        "ballistic-coefficient",
+        &ammo.ballistic_coefficient.to_string(),
+    );
+    write_attribute(out, "muzzle-velocity", &ammo.muzzle_velocity.to_string());
+    if let Some(diameter) = ammo.bullet_diameter {
+        write_attribute(out, "bullet-diameter", &diameter.to_string());
+    }
+    if let Some(length) = ammo.bullet_length {
+        write_attribute(out, "bullet-length", &length.to_string());
+    }
+    if let Some(custom_table) = &ammo.custom_table_file_name {
+        write_attribute(out, "custom-table", custom_table);
+    }
 }
 
 /// ` name="value"` with the value escaped as the .NET `XmlTextWriter` escapes attributes.

@@ -21,7 +21,9 @@
     loadStarted();
 </script><h1><code>interface <b>ReticleDefinition</b></code></h1>
 <h2>Brief</h2>
-<p>A reticle (engine ReticleDefinition): elements in angles relative to the zero point, x to the right, y upwards</p><p></p>
+<p>A reticle (engine ReticleDefinition): elements in angles relative to the zero point, x to the right, y upwards</p>
+<h2>Details</h2><p>The properties from <code class="ctag">description</code> to <code class="ctag">horizontalScale</code> are the data the reticle was zeroed
+with (C# 1.1.14); every one is optional and left out of a result when it is not set.</p><p></p>
 <table class="tmain" width="100%">
   <tr>
     <td colspan="2" class="thdr"><b>Public Properties</b></td>
@@ -48,6 +50,86 @@
     </td>
     <td class="tmain" width="69%">
       <p>The zero point, measured from the top-left corner (x to the right, y downwards); omitted = the center</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ReticleDefinition.description.html">description</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A description of the reticle</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ReticleDefinition.sightHeight.html">sightHeight</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The sight height the reticle was zeroed with</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ReticleDefinition.zeroDistance.html">zeroDistance</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The zero distance</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ReticleDefinition.verticalOffset.html">verticalOffset</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The vertical offset of the point of impact from the point of aim at the zero distance (+ above)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ReticleDefinition.ammunition.html">ammunition</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The ammunition the reticle was zeroed with</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ReticleDefinition.rifling.html">rifling</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The rifling of the barrel the reticle was zeroed with</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ReticleDefinition.verticalClick.html">verticalClick</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The vertical adjustment of one click; an application uses it instead of the sight's</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ReticleDefinition.horizontalClick.html">horizontalClick</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The horizontal adjustment of one click; an application uses it instead of the sight's</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ReticleDefinition.verticalScale.html">verticalScale</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The custom scale of the vertical turret (e.g. the PSO-1 range drum)</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="js.ReticleDefinition.horizontalScale.html">horizontalScale</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The custom scale of the horizontal turret</p>
     </td>
   </tr>
   <tr>

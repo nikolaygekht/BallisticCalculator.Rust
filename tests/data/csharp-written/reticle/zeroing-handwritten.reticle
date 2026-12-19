@@ -1,0 +1,12 @@
+<reticle name="T" size-x="12mrad" size-y="12mrad" zero-x="6mrad" zero-y="6mrad" description="d" sight-height="5.5cm" zero-distance="100m" vertical-offset="-2in" vertical-click="0.1mrad" horizontal-click="0.25moa">
+  <ammunition bullet-weight="9.8g" ballistic-coefficient="0.187G7" muzzle-velocity="830m/s" bullet-diameter="7.92mm" bullet-length="35.3mm" />
+  <rifling rifling-step="240mm" direction="Right" />
+  <vertical-scale data-type="turret-scale" name="PSO" zero-mark="1">
+    <marks>
+      <turret-mark name="1" angle="0mrad" />
+      <turret-mark name="2" angle="1.2mrad" />
+    </marks>
+  </vertical-scale>
+  <elements />
+  <bdc />
+</reticle>

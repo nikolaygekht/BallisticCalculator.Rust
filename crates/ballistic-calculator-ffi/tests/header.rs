@@ -44,7 +44,7 @@ fn header_declares_every_exported_function() {
             &name[..name.find('(').unwrap()]
         })
         .collect();
-    assert_eq!(exported.len(), 25);
+    assert_eq!(exported.len(), 27);
     let header = generate();
     for name in &exported {
         assert!(

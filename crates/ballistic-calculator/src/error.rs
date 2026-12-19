@@ -65,4 +65,14 @@ pub enum Error {
     /// (C# `ArgumentException` from `AmmunitionCaliberFactory.ReadStream`).
     #[error("invalid data: {0}")]
     InvalidData(String),
+
+    /// A turret scale has no mark with the name asked for (C# `ArgumentException` from
+    /// `TurretScale.ToAdjustment`).
+    #[error("the scale has no mark '{0}'")]
+    UnknownTurretMark(String),
+
+    /// A turret scale cannot answer: it has no marks, or its zero mark is not one of its marks
+    /// (C# `InvalidOperationException` from `TurretScale`).
+    #[error("invalid turret scale: {0}")]
+    InvalidTurretScale(String),
 }

@@ -20,7 +20,7 @@
     Mathematical symbols are set as inline math; code identifiers, literal values and units stay in
     `code` style.
 
-    The engine is a literal port of the C# library BallisticCalculator 1.1.13, so these articles
+    The engine is a literal port of the C# library BallisticCalculator 1.1.14, so these articles
     come from its documentation. The names in them are those of the C# library
     (`ShotParameters.Latitude`, `CalculateZeroParameters`); in Rust they are snake_case
     (`ShotParameters::latitude`, `calculate_zero_parameters`), in JavaScript and in the JSON of

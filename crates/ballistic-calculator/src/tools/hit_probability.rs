@@ -8,7 +8,7 @@ use std::collections::hash_map::RandomState;
 use std::f64::consts::PI;
 use std::hash::{BuildHasher, Hasher};
 
-use gehtsoft_measurements::{Angle, AngularUnit, Distance, DistanceUnit, Measurement};
+use gehtsoft_measurements::{Angle, AngularUnit, Distance, DistanceUnit, Measurement, Velocity};
 
 use crate::Error;
 use crate::atmosphere::Atmosphere;
@@ -17,17 +17,41 @@ use crate::data::{Ammunition, Rifle, Wind};
 use crate::drag::DragTable;
 use crate::shot::{ShotParameters, TrajectoryPoint};
 
+/// How an estimation error in [`HitProbabilityParameters`] is given (C#
+/// `HitProbabilityErrorMode`, 1.1.14).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum HitProbabilityErrorMode {
+    /// The error is a one-standard-deviation percent of the estimated value (the default).
+    #[default]
+    Percent,
+    /// The error is a one-standard-deviation absolute value in units of the estimated quantity.
+    Absolute,
+}
+
 /// The error inputs for a hit probability [`estimate`] (C# `HitProbabilityParameters`).
 ///
-/// [`Default`] gives the C# defaults: position multipliers 1, 1000 shots, no seed, every other
-/// value zero (a zero target size must be replaced before estimating).
+/// [`Default`] gives the C# defaults: position multipliers 1, 1000 shots, no seed, the error
+/// modes [`Percent`](HitProbabilityErrorMode::Percent), every other value zero (a zero target
+/// size must be replaced before estimating).
+///
+/// Each of the three estimation errors (muzzle velocity, distance, wind) is given either as a
+/// percent or as an absolute value; its `…_mode` selects which, and the value of the other mode
+/// is ignored, whatever it holds.
 #[derive(Clone, Debug, PartialEq)]
 pub struct HitProbabilityParameters {
     /// The target size (diameter of a circular vital zone); a shot hits when it lands within
     /// half of it from the center.
     pub target_size: Distance,
-    /// The muzzle velocity standard deviation, in percent of the muzzle velocity.
+    /// Selects which muzzle velocity deviation is used:
+    /// [`muzzle_velocity_deviation_percent`](Self::muzzle_velocity_deviation_percent) or
+    /// [`muzzle_velocity_deviation`](Self::muzzle_velocity_deviation).
+    pub muzzle_velocity_deviation_mode: HitProbabilityErrorMode,
+    /// The muzzle velocity standard deviation, in percent of the muzzle velocity (used in the
+    /// [`Percent`](HitProbabilityErrorMode::Percent) mode).
     pub muzzle_velocity_deviation_percent: f64,
+    /// The muzzle velocity standard deviation as an absolute velocity, the SD of a chronograph
+    /// string (used in the [`Absolute`](HitProbabilityErrorMode::Absolute) mode).
+    pub muzzle_velocity_deviation: Velocity,
     /// The shooter's group size (angular), taken directly as the per-axis standard deviation of
     /// the aim.
     ///
@@ -50,10 +74,29 @@ pub struct HitProbabilityParameters {
     /// The default is 1 (fully supported). Rough values relative to supported: prone 2,
     /// kneeling 3, standing 4.
     pub vertical_position_multiplier: f64,
-    /// The distance estimation error, as a one-standard-deviation percent of the range.
+    /// Selects which distance estimation error is used:
+    /// [`distance_error_percent`](Self::distance_error_percent) or
+    /// [`distance_error`](Self::distance_error).
+    pub distance_error_mode: HitProbabilityErrorMode,
+    /// The distance estimation error, as a one-standard-deviation percent of the range (used in
+    /// the [`Percent`](HitProbabilityErrorMode::Percent) mode).
     pub distance_error_percent: f64,
-    /// The wind estimation error, as a one-standard-deviation percent of the wind speed.
+    /// The distance estimation error, as a one-standard-deviation absolute distance (used in the
+    /// [`Absolute`](HitProbabilityErrorMode::Absolute) mode).
+    pub distance_error: Distance,
+    /// Selects which wind estimation error is used:
+    /// [`wind_error_percent`](Self::wind_error_percent) or [`wind_error`](Self::wind_error).
+    pub wind_error_mode: HitProbabilityErrorMode,
+    /// The wind estimation error, as a one-standard-deviation percent of the wind's effect
+    /// (used in the [`Percent`](HitProbabilityErrorMode::Percent) mode). It scales the wind
+    /// drift, so it gives no error at all when there is no wind; use
+    /// [`wind_error`](Self::wind_error) for that case.
     pub wind_error_percent: f64,
+    /// The wind estimation error, as a one-standard-deviation absolute crosswind speed (used in
+    /// the [`Absolute`](HitProbabilityErrorMode::Absolute) mode). The error is applied as a
+    /// full-value crosswind over the whole path whatever the true wind is, so it scatters the
+    /// shots horizontally even with no wind or a pure head or tail wind.
+    pub wind_error: Velocity,
     /// The number of shots to simulate; the default is 1000.
     pub shots: usize,
     /// An optional random seed for reproducible runs (C# `int? Seed`).
@@ -71,12 +114,18 @@ impl Default for HitProbabilityParameters {
     fn default() -> Self {
         HitProbabilityParameters {
             target_size: Measurement::zero(),
+            muzzle_velocity_deviation_mode: HitProbabilityErrorMode::Percent,
             muzzle_velocity_deviation_percent: 0.0,
+            muzzle_velocity_deviation: Measurement::zero(),
             group_size: Measurement::zero(),
             horizontal_position_multiplier: 1.0,
             vertical_position_multiplier: 1.0,
+            distance_error_mode: HitProbabilityErrorMode::Percent,
             distance_error_percent: 0.0,
+            distance_error: Measurement::zero(),
+            wind_error_mode: HitProbabilityErrorMode::Percent,
             wind_error_percent: 0.0,
+            wind_error: Measurement::zero(),
             shots: 1000,
             seed: None,
         }
@@ -169,8 +218,11 @@ const MV_PERTURB: f64 = 0.05; // reference muzzle-velocity perturbation for the 
 /// `atmosphere` `None` is the default (sea-level standard) atmosphere; `wind` is the true wind
 /// (the shooter estimates it with error) and may be empty; `drag_table` is required (only) for a
 /// `GC` ballistic coefficient. Errors: [`Error::InvalidArgument`] for a non-positive target size,
-/// zero shots, a negative error percentage or a non-positive position multiplier; the errors of
-/// [`TrajectoryCalculator::calculate`] propagate.
+/// zero shots, a negative error (of the selected mode only) or a non-positive position
+/// multiplier; the errors of [`TrajectoryCalculator::calculate`] propagate.
+///
+/// An absolute wind error adds one trajectory run: the drift of a one-sigma full-value
+/// crosswind (90°) alone, scaled per shot by the wind estimate's random error.
 #[allow(clippy::too_many_arguments)] // the C# signature
 pub fn estimate(
     calculator: &TrajectoryCalculator,
@@ -191,13 +243,37 @@ pub fn estimate(
             "the number of shots must be at least one",
         ));
     }
-    if parameters.muzzle_velocity_deviation_percent < 0.0
-        || parameters.distance_error_percent < 0.0
-        || parameters.wind_error_percent < 0.0
-    {
-        return Err(Error::InvalidArgument(
-            "error percentages must not be negative",
-        ));
+    let absolute_mv =
+        parameters.muzzle_velocity_deviation_mode == HitProbabilityErrorMode::Absolute;
+    let absolute_distance = parameters.distance_error_mode == HitProbabilityErrorMode::Absolute;
+    let absolute_wind = parameters.wind_error_mode == HitProbabilityErrorMode::Absolute;
+    let distance_error_m = if absolute_distance {
+        parameters.distance_error.value_in(DistanceUnit::Meter)
+    } else {
+        0.0
+    };
+    let wind_error = if absolute_wind {
+        parameters.wind_error.value()
+    } else {
+        0.0
+    };
+    let negative_mv = if absolute_mv {
+        parameters.muzzle_velocity_deviation.value() < 0.0
+    } else {
+        parameters.muzzle_velocity_deviation_percent < 0.0
+    };
+    let negative_distance = if absolute_distance {
+        distance_error_m < 0.0
+    } else {
+        parameters.distance_error_percent < 0.0
+    };
+    let negative_wind = if absolute_wind {
+        wind_error < 0.0
+    } else {
+        parameters.wind_error_percent < 0.0
+    };
+    if negative_mv || negative_distance || negative_wind {
+        return Err(Error::InvalidArgument("errors must not be negative"));
     }
     if parameters.horizontal_position_multiplier <= 0.0
         || parameters.vertical_position_multiplier <= 0.0
@@ -207,11 +283,29 @@ pub fn estimate(
         ));
     }
 
-    let sig_mv = parameters.muzzle_velocity_deviation_percent / 100.0;
-    let sig_range = parameters.distance_error_percent / 100.0;
-    let sig_wind = parameters.wind_error_percent / 100.0;
-
+    // Muzzle velocity SD as a fraction of the muzzle velocity (absolute mode converts the
+    // velocity).
+    let sig_mv = if absolute_mv {
+        parameters
+            .muzzle_velocity_deviation
+            .value_in(ammunition.muzzle_velocity.unit())
+            / ammunition.muzzle_velocity.value()
+    } else {
+        parameters.muzzle_velocity_deviation_percent / 100.0
+    };
     let range = shot.maximum_distance.value_in(DistanceUnit::Meter);
+    // Range estimate SD as a fraction of the range (absolute mode converts the distance).
+    let sig_range = if absolute_distance {
+        distance_error_m / range
+    } else {
+        parameters.distance_error_percent / 100.0
+    };
+    let sig_wind = if absolute_wind {
+        0.0
+    } else {
+        parameters.wind_error_percent / 100.0
+    };
+
     // Curves must extend past the target so an over-estimated range still interpolates.
     let curve_max_yd =
         shot.maximum_distance.value_in(DistanceUnit::Yard) * (1.0 + 5.0 * sig_range) + 1.0;
@@ -248,6 +342,39 @@ pub fn estimate(
     let r_mv = ranges(&mv_shifted);
     let drop_mv = values(&mv_shifted, |p| p.drop);
     let wind_mv = values(&mv_shifted, |p| p.windage);
+
+    // Absolute wind error: the drift of a one-sigma full-value crosswind alone, so the error
+    // does not vanish when the true wind is calm or along the line of fire.
+    let sigma_drift = if absolute_wind && wind_error > 0.0 {
+        let sigma_wind = [Wind::new(
+            parameters.wind_error,
+            Measurement::new(90.0, AngularUnit::Degree),
+        )];
+        let sigma_shifted = calculator.calculate(
+            ammunition,
+            rifle,
+            atmosphere,
+            &curve_shot,
+            &sigma_wind,
+            drag_table,
+        )?;
+        // not in C# (see above)
+        if sigma_shifted.is_empty() {
+            return Err(Error::TrajectoryCannotBeCalculated(
+                "the trajectory has no rows to estimate the hit probability from",
+            ));
+        }
+        let r_sig = ranges(&sigma_shifted);
+        let wind_sig = values(&sigma_shifted, |p| p.windage);
+        let drift_sig: Vec<f64> = r_sig
+            .iter()
+            .zip(&wind_sig)
+            .map(|(r, w)| w - interp(&r_nw, &wind_nw, *r))
+            .collect();
+        Some((r_sig, drift_sig))
+    } else {
+        None
+    };
 
     // Values at the (fixed) target range.
     let drop_at_r = interp(&r_w, &drop_w, range);
@@ -291,7 +418,13 @@ pub fn estimate(
         let wind_actual = wind_at_r + mv_wind * mv_scale;
         let no_wind_est = interp(&r_nw, &wind_nw, r_est);
         let drift_est = interp(&r_w, &wind_w, r_est) - no_wind_est; // wind-induced part at r_est
-        let wind_dial = (no_wind_est + drift_est * (1.0 + sig_wind * e_wind)) * (range / r_est);
+        let wind_dial = match &sigma_drift {
+            Some((r_sig, drift_sig)) => {
+                (no_wind_est + drift_est + interp(r_sig, drift_sig, r_est) * e_wind)
+                    * (range / r_est)
+            }
+            None => (no_wind_est + drift_est * (1.0 + sig_wind * e_wind)) * (range / r_est),
+        };
         let miss_h = wind_actual - wind_dial + group_sd_horizontal * gx;
 
         shots.push(ShotImpact::new(

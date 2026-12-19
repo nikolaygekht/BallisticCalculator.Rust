@@ -1,0 +1,47 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>TurretScale.to_setting</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>public method <b>TurretScale.to_setting</b></code></h1><h2>Brief</h2>
+<p>The setting for an adjustment from the zero mark: the nearest mark plus clicks.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>to_setting</b>(&amp;self, adjustment: Angle, click_value: Option&lt;Angle&gt;) -&gt; Result&lt;<a href="rust.TurretSetting.html"><code>TurretSetting</code></a>, Error&gt;</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p>The adjustment is, for example, a trajectory row's <code class="ctag">drop_adjustment</code> with the sign
+inverted. The nearest mark (the first of equally near marks) plus the clicks, rounded to
+the nearest whole click (half away from zero), that cover the rest; without a click
+value (or with a zero one) only the mark, and the rest goes to <code class="ctag">remainder</code>. The angles
+of the result are in the unit of <code class="ctag">adjustment</code>. <code class="ctag">Error::InvalidTurretScale</code> when the
+scale has no marks or its zero mark is not found.</p><p>Declared in <a href="rust.TurretScale.html">TurretScale</a></p>
+<p>
+  <center><a href="rust.TurretScale.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.TurretScale');</script></body></html>

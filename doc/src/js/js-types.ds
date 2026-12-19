@@ -724,6 +724,9 @@
     @sort=no
     @brief=A reticle (engine ReticleDefinition): elements in angles relative to the zero point, x to the right, y upwards
 
+    The properties from `description` to `horizontalScale` are the data the reticle was zeroed
+    with (C# 1.1.14); every one is optional and left out of a result when it is not set.
+
     @member
         @type=property
         @name=name
@@ -769,6 +772,156 @@
 
     @member
         @type=property
+        @name=description
+        @key=description
+        @scope=instance
+        @visibility=public
+        @brief=A description of the reticle
+        @declaration
+            @language=typescript
+            @name=description
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=sightHeight
+        @key=sightHeight
+        @scope=instance
+        @visibility=public
+        @brief=The sight height the reticle was zeroed with
+        @declaration
+            @language=typescript
+            @name=sightHeight
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=zeroDistance
+        @key=zeroDistance
+        @scope=instance
+        @visibility=public
+        @brief=The zero distance
+        @declaration
+            @language=typescript
+            @name=zeroDistance
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=verticalOffset
+        @key=verticalOffset
+        @scope=instance
+        @visibility=public
+        @brief=The vertical offset of the point of impact from the point of aim at the zero distance (+ above)
+        @declaration
+            @language=typescript
+            @name=verticalOffset
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=ammunition
+        @key=ammunition
+        @scope=instance
+        @visibility=public
+        @brief=The ammunition the reticle was zeroed with
+        @declaration
+            @language=typescript
+            @name=ammunition
+            @name-suffix=?
+            @return=[link=js.AmmunitionInput]AmmunitionInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=rifling
+        @key=rifling
+        @scope=instance
+        @visibility=public
+        @brief=The rifling of the barrel the reticle was zeroed with
+        @declaration
+            @language=typescript
+            @name=rifling
+            @name-suffix=?
+            @return=[link=js.RiflingInput]RiflingInput[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=verticalClick
+        @key=verticalClick
+        @scope=instance
+        @visibility=public
+        @brief=The vertical adjustment of one click; an application uses it instead of the sight's
+        @declaration
+            @language=typescript
+            @name=verticalClick
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=horizontalClick
+        @key=horizontalClick
+        @scope=instance
+        @visibility=public
+        @brief=The horizontal adjustment of one click; an application uses it instead of the sight's
+        @declaration
+            @language=typescript
+            @name=horizontalClick
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=verticalScale
+        @key=verticalScale
+        @scope=instance
+        @visibility=public
+        @brief=The custom scale of the vertical turret (e.g. the PSO-1 range drum)
+        @declaration
+            @language=typescript
+            @name=verticalScale
+            @name-suffix=?
+            @return=[link=js.TurretScale]TurretScale[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=horizontalScale
+        @key=horizontalScale
+        @scope=instance
+        @visibility=public
+        @brief=The custom scale of the horizontal turret
+        @declaration
+            @language=typescript
+            @name=horizontalScale
+            @name-suffix=?
+            @return=[link=js.TurretScale]TurretScale[/link]
+        @end
+    @end
+
+    @member
+        @type=property
         @name=elements
         @key=elements
         @scope=instance
@@ -794,6 +947,310 @@
             @name=bulletDropCompensator
             @name-suffix=?
             @return=[link=js.ReticleBulletDropCompensatorPoint]ReticleBulletDropCompensatorPoint[/link][]
+        @end
+    @end
+@end
+
+@class
+    @name=TurretScale
+    @key=js.TurretScale
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=A custom scale of a scope turret (engine TurretScale): named marks, each at an angle
+
+    The marked drum of a scope such as the PSO-1 range drum. Each mark's angle is measured from
+    the start of the scale; the zero mark (the first mark when `zeroMark` is omitted) is where
+    the rifle was zeroed, so the adjustment of a mark is its angle less the zero mark's. Used by
+    [clink=js.functions.turretAdjustment]turretAdjustment[/clink] and
+    [clink=js.functions.turretSetting]turretSetting[/clink].
+
+    @member
+        @type=property
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The name of the scale
+        @declaration
+            @language=typescript
+            @name=name
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=zeroMark
+        @key=zeroMark
+        @scope=instance
+        @visibility=public
+        @brief=The name of the mark the rifle is zeroed on; omitted: the first mark
+        @declaration
+            @language=typescript
+            @name=zeroMark
+            @name-suffix=?
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=marks
+        @key=marks
+        @scope=instance
+        @visibility=public
+        @brief=The marks (may be omitted in an input; always present in a result)
+        @declaration
+            @language=typescript
+            @name=marks
+            @name-suffix=?
+            @return=[link=js.TurretMark]TurretMark[/link][]
+        @end
+    @end
+@end
+
+@class
+    @name=TurretMark
+    @key=js.TurretMark
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=A named mark of a turret scale
+
+    @member
+        @type=property
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The name, as printed on the turret
+        @declaration
+            @language=typescript
+            @name=name
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=angle
+        @key=angle
+        @scope=instance
+        @visibility=public
+        @brief=The angle from the start of the scale
+        @declaration
+            @language=typescript
+            @name=angle
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=TurretAdjustmentInput
+    @key=js.TurretAdjustmentInput
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=The input of turretAdjustment
+
+    @member
+        @type=property
+        @name=scale
+        @key=scale
+        @scope=instance
+        @visibility=public
+        @brief=The scale, e.g. a reticle's verticalScale
+        @declaration
+            @language=typescript
+            @name=scale
+            @return=[link=js.TurretScale]TurretScale[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=mark
+        @key=mark
+        @scope=instance
+        @visibility=public
+        @brief=The name of the mark the turret is set to
+        @declaration
+            @language=typescript
+            @name=mark
+            @return=string
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=clicks
+        @key=clicks
+        @scope=instance
+        @visibility=public
+        @brief=The clicks added to the mark (negative: taken off); default 0
+        @declaration
+            @language=typescript
+            @name=clicks
+            @name-suffix=?
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=clickValue
+        @key=clickValue
+        @scope=instance
+        @visibility=public
+        @brief=The value of one click (e.g. the reticle's verticalClick, else the sight's); needed when clicks is not 0
+        @declaration
+            @language=typescript
+            @name=clickValue
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=TurretAdjustmentResult
+    @key=js.TurretAdjustmentResult
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=The result of turretAdjustment
+
+    @member
+        @type=property
+        @name=adjustment
+        @key=adjustment
+        @scope=instance
+        @visibility=public
+        @brief=The adjustment from the zeroing setting, in the unit of the mark's angle
+        @declaration
+            @language=typescript
+            @name=adjustment
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=TurretSettingInput
+    @key=js.TurretSettingInput
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=The input of turretSetting
+
+    @member
+        @type=property
+        @name=scale
+        @key=scale
+        @scope=instance
+        @visibility=public
+        @brief=The scale, e.g. a reticle's verticalScale
+        @declaration
+            @language=typescript
+            @name=scale
+            @return=[link=js.TurretScale]TurretScale[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=adjustment
+        @key=adjustment
+        @scope=instance
+        @visibility=public
+        @brief=The adjustment from the zeroing setting, e.g. a trajectory row's dropAdjustment with the sign inverted
+        @declaration
+            @language=typescript
+            @name=adjustment
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=clickValue
+        @key=clickValue
+        @scope=instance
+        @visibility=public
+        @brief=The value of one click; omitted: only the nearest mark is chosen
+        @declaration
+            @language=typescript
+            @name=clickValue
+            @name-suffix=?
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+@end
+
+@class
+    @name=TurretSetting
+    @key=js.TurretSetting
+    @ingroup=js.types.reticles
+    @type=interface
+    @sort=no
+    @brief=A turret setting: a mark plus clicks (engine TurretSetting)
+
+    @member
+        @type=property
+        @name=mark
+        @key=mark
+        @scope=instance
+        @visibility=public
+        @brief=The mark to set the turret to
+        @declaration
+            @language=typescript
+            @name=mark
+            @return=[link=js.TurretMark]TurretMark[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=clicks
+        @key=clicks
+        @scope=instance
+        @visibility=public
+        @brief=The clicks from the mark (negative: back)
+        @declaration
+            @language=typescript
+            @name=clicks
+            @return=number
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=adjustment
+        @key=adjustment
+        @scope=instance
+        @visibility=public
+        @brief=The adjustment this setting gives, in the unit of the requested adjustment
+        @declaration
+            @language=typescript
+            @name=adjustment
+            @return=[link=js.stringtypes]AngleString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=remainder
+        @key=remainder
+        @scope=instance
+        @visibility=public
+        @brief=The requested adjustment less the one this setting gives
+        @declaration
+            @language=typescript
+            @name=remainder
+            @return=[link=js.stringtypes]AngleString[/link]
         @end
     @end
 @end
@@ -3556,6 +4013,9 @@
     @sort=no
     @brief=The shooter's error budget of hitProbability (engine HitProbabilityParameters)
 
+    Each of the three errors (muzzle velocity, distance, wind) is a percentage or, with its
+    `...Mode` set to `"absolute"`, a measurement; the value of the other mode is ignored.
+
     @member
         @type=property
         @name=targetSize
@@ -3567,6 +4027,21 @@
             @language=typescript
             @name=targetSize
             @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=muzzleVelocityDeviationMode
+        @key=muzzleVelocityDeviationMode
+        @scope=instance
+        @visibility=public
+        @brief=Which muzzle velocity deviation is used; default "percent".
+        @declaration
+            @language=typescript
+            @name=muzzleVelocityDeviationMode
+            @name-suffix=?
+            @return=[link=js.stringtypes]HitProbabilityErrorMode[/link]
         @end
     @end
 
@@ -3584,6 +4059,21 @@
             @return=number
         @end
         The muzzle velocity standard deviation, in percent of the muzzle velocity; default 0.
+    @end
+
+    @member
+        @type=property
+        @name=muzzleVelocityDeviation
+        @key=muzzleVelocityDeviation
+        @scope=instance
+        @visibility=public
+        @brief=The muzzle velocity standard deviation as a velocity, used when muzzleVelocityDeviationMode is "absolute"; default 0.
+        @declaration
+            @language=typescript
+            @name=muzzleVelocityDeviation
+            @name-suffix=?
+            @return=[link=js.stringtypes]VelocityString[/link]
+        @end
     @end
 
     @member
@@ -3634,6 +4124,21 @@
 
     @member
         @type=property
+        @name=distanceErrorMode
+        @key=distanceErrorMode
+        @scope=instance
+        @visibility=public
+        @brief=Which distance estimation error is used; default "percent".
+        @declaration
+            @language=typescript
+            @name=distanceErrorMode
+            @name-suffix=?
+            @return=[link=js.stringtypes]HitProbabilityErrorMode[/link]
+        @end
+    @end
+
+    @member
+        @type=property
         @name=distanceErrorPercent
         @key=distanceErrorPercent
         @scope=instance
@@ -3650,6 +4155,36 @@
 
     @member
         @type=property
+        @name=distanceError
+        @key=distanceError
+        @scope=instance
+        @visibility=public
+        @brief=The distance estimation error, one standard deviation as a distance, used when distanceErrorMode is "absolute"; default 0.
+        @declaration
+            @language=typescript
+            @name=distanceError
+            @name-suffix=?
+            @return=[link=js.stringtypes]DistanceString[/link]
+        @end
+    @end
+
+    @member
+        @type=property
+        @name=windErrorMode
+        @key=windErrorMode
+        @scope=instance
+        @visibility=public
+        @brief=Which wind estimation error is used; default "percent".
+        @declaration
+            @language=typescript
+            @name=windErrorMode
+            @name-suffix=?
+            @return=[link=js.stringtypes]HitProbabilityErrorMode[/link]
+        @end
+    @end
+
+    @member
+        @type=property
         @name=windErrorPercent
         @key=windErrorPercent
         @scope=instance
@@ -3662,6 +4197,24 @@
             @return=number
         @end
         The wind estimation error, one standard deviation in percent of the wind speed; default 0.
+    @end
+
+    @member
+        @type=property
+        @name=windError
+        @key=windError
+        @scope=instance
+        @visibility=public
+        @brief=The wind estimation error, one standard deviation as a crosswind speed, used when windErrorMode is "absolute"; default 0.
+        @declaration
+            @language=typescript
+            @name=windError
+            @name-suffix=?
+            @return=[link=js.stringtypes]VelocityString[/link]
+        @end
+        Applied as a full crosswind over the whole path whatever the true wind is, so it scatters
+        the shots even with no wind (the percent error scales the wind's drift and gives nothing
+        without wind).
     @end
 
     @member

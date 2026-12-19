@@ -1,6 +1,7 @@
 # PLAN0 — port BallisticCalculator to Rust + WebAssembly
 
-Written 2026-12-12. Baseline: C# **1.1.13 @ `18d59fc`** (`../../BallisticCalculator.Net`).
+Written 2026-12-12. Baseline: C# **1.1.14 @ `a7d5764`** (`../../BallisticCalculator.Net`; phases
+0–10 ported 1.1.13 @ `18d59fc`, phase 11 the changes up to 1.1.14).
 Depends on `../measurements` (see its `CLAUDE/PLAN0.md`; its phases 1–3 come first).
 The "Decisions" table and the phase order were confirmed by the user; the design sections are
 Claude's proposal, not yet reviewed in detail — raise deviations rather than treat them as settled.
@@ -364,14 +365,13 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
      `"1E+16"`). `SvgCanvas::new` / `with_view_box` / `to_svg` (C# `SvgCanvas` +
      `SvgCanvasFactory`), `SvgPath`.
    - **Deliberate differences from C#** (all documented in the rustdoc and tested):
-     - Mil-Dot: BDC points at −1…−4 **and** +1…+4 mrad (C# only −1…−4; DEFECTS.md #1).
-     - `CalculateBdc`: C# never assigns `previousPoint` while it is `null` (the `continue`
-       skips the only assignment), so a **near BDC labels nothing** in C#, and neither does a
-       far BDC of a trajectory that starts at or past the zero. Fixed (lead's decision): the
-       first considered row is remembered and starts the first pair, **except a row at distance
-       0** (the muzzle row: its `drop_adjustment` is 0 by convention, `CalculateAdjustment` at
-       distance 0, and the next row is ≈ −80 mrad at 1 yd, so a pair starting there would label
-       every point below the center with the first step's distance).
+     - ~~Mil-Dot: BDC points at −1…−4 **and** +1…+4 mrad (C# only −1…−4; DEFECTS.md #1).~~
+       No longer a difference: C# 1.1.14 has the same 8 points (phase 11).
+     - ~~`CalculateBdc`: C# never assigned `previousPoint` while it was `null`, so a near BDC
+       labelled nothing; fixed here, except a pair starting at the muzzle row.~~ No longer a
+       difference: C# 1.1.14 fixed it the same way (rows at distance ≤ 0 skipped) and also
+       joins the crossings of one point into one label (`"65/163"`); ported (phase 11) and
+       checked byte for byte against C# 1.1.14 (`tests/bdc_csharp_compat.rs`).
      - Target outline: C# draws the target with no line width (one canvas unit, invisible in
        an SVG 10000 units wide); the engine adds `draw_target_with_line_width` (`draw_target`
        keeps the C# behaviour) and the facade's `targets[].lineWidth` defaults to 1/500 of the
@@ -511,7 +511,8 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
      and at Mach, twist stability / recommended / range, moving target lead, point-blank range,
      hit probability with a seed), `reticle` (Mil-Dot SVG with the far BDC in blue and a target,
      `bdc.reticle` read and drawn, a reticle of every element kind built in code, written as
-     `.reticle`, read back, drawn). Only the far BDC (the near-BDC muzzle-row question is open).
+     `.reticle`, read back, drawn; since phase 11 also a come-up dialed on a custom turret
+     scale with `turretSetting` / `turretAdjustment`). Only the far BDC is drawn.
      Rust: `crates/ballistic-calculator/examples/*.rs` (+ `common/mod.rs`; `cargo run -p
      ballistic-calculator --example <name> [out]`), the engine's typed API. JS: `examples/js/`
      — a separate npm project depending on `file:../../js` (`node/*.mjs`, `node/typescript.ts`
@@ -584,7 +585,8 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
      `.d.ts`; described in `js.install`); Rust `time` module, `DragTableNode`, `DragTablePoint`,
      `SvgPath`, `STANDARD_DENSITY` only mentioned. The app user-guide articles of Ballistic
      Calculator 2 (dialogs, tabs) are not copied: they describe the GUI.
-10. **Publish** (the last step, user 2026-12-13): both repos become public once the port is
+10. **Publish** — **done 2026-12-14** (measurements 0.1.0 and calculator 0.1.0 released; see
+   below). (The last step, user 2026-12-13): both repos become public once the port is
    done. Proper README for each repo and crate, rustdoc complete, `js/README.md` as the npm
    README; `Cargo.toml` metadata (`description`, `repository`, `readme`, `keywords`,
    `categories`, `rust-version`, `include`/`exclude` so `tests/data` stays out of the crate);
@@ -629,6 +631,62 @@ From phase 1 on, every phase also passes `cargo check --target wasm32-unknown-un
    git dependencies, not for a crates.io package — move or embed the data then); the vendored
    cJSON (`examples/c/third_party/cjson`, MIT) keeps its `LICENSE` and needs a mention in the
    release notes / README of the repository.
+
+11. ✅ (2026-12-19) **C# 1.1.14** (`18d59fc..a7d5764`; Gehtsoft.Measurements 1.1.19, ported
+   into measurements at the same time). **Released 0.1.1** (2026-12-19, both repos, tag
+   `v0.1.1`; a patch number despite the breaking changes, the user's decision). Ported:
+   - **Turret scales** (C# `Data/TurretMark.cs`, `TurretScale.cs`, `TurretSetting.cs`):
+     `src/turret.rs` — `TurretMark`, `TurretScale` (`find`, `mark_adjustment`,
+     `to_adjustment`, `to_adjustment_by_name`, `to_setting`), `TurretSetting`; errors
+     `UnknownTurretMark`, `InvalidTurretScale` (C# `ArgumentException` /
+     `InvalidOperationException`); clicks rounded half away from zero as C#
+     (`MidpointRounding.AwayFromZero`); a click count beyond `i32` saturates (C# casts
+     unchecked). Tests: the C# `TurretScaleTest` + JSON (`tests/turret_scale.rs`).
+   - **Reticle zeroing data** (C# `ReticleDefinition`): `description`, `sight_height`,
+     `zero_distance`, `vertical_offset`, `ammunition`, `rifling`, `vertical_click`,
+     `horizontal_click`, `vertical_scale`, `horizontal_scale`, all `Option`; `.reticle`
+     read/write in the C# property order (the ammunition child reuses the ammunition BXml
+     writer; a scale is `<vertical-scale data-type="turret-scale">` with `<marks>`, written
+     even when empty). The C# `Clone_WithoutSizeAndZero` test is not ported: `size` is not
+     optional here. Tests: the C# `ReticleZeroingDataTest` (`tests/reticle_zeroing.rs`); the
+     C#-written `zeroing.reticle`, `zeroing-partial.reticle`, `zeroing-handwritten.reticle`
+     read and written back byte for byte; the regenerated `mildot*.reticle` (8 BDC points).
+   - **New deliberate difference**: C# reads the zero point when *any* attribute starts with
+     `zero-`, so a reticle with `zero-distance` but no zero point (C# writes it,
+     `zeroing-partial.reticle`) cannot be read back by C# 1.1.14 ("The value of the property
+     ReticlePosition.X is not found", checked with a C# console). Here the zero point is read
+     only when `zero-x` or `zero-y` is present (rustdoc of `read_reticle`, the test).
+   - **BDC labels** (C# `CalculateBdc`): rows at distance ≤ 0 skipped, one label per crossed
+     point with its distances joined by `/` (a repeated rounded distance once), labels in BDC
+     point order. Checked byte for byte: `tests/data/csharp-written/bdc/` (C# 1.1.14 dumps of
+     three trajectories as text and 12 SVGs, near/far × yd/m) → `tests/bdc_csharp_compat.rs`.
+     `SvgCanvas` and the ammunition XML did not change in C#, so their 1.1.13 references stay.
+   - **Mil-Dot**: C# 1.1.14 adds the upper BDC points (the former deliberate difference).
+   - **Hit probability** (C# `HitProbability`): `HitProbabilityErrorMode { Percent, Absolute }`
+     and the absolute errors `muzzle_velocity_deviation` (velocity), `distance_error`
+     (distance), `wind_error` (velocity: an extra trajectory with a full 90° crosswind gives
+     the drift per unit of wind error); validation checks only the active value; the random
+     call order is unchanged. Tests: the six new C# tests.
+   - **Facade / C API**: `turretAdjustment` / `turretSetting` (`bc_turret_adjustment`,
+     `bc_turret_setting`: 27 functions), codes `UNKNOWN_TURRET_MARK` (17),
+     `INVALID_TURRET_SCALE` (18); the reticle and hit probability inputs gained the new
+     properties (`RiflingInput` shared with `RifleInput`); measurement kinds AreaDensity and
+     Momentum (measurements 0.1.1). Samples: the reticle sample dials a come-up on a custom
+     turret scale (same output in Rust, JS, C). Docs: `js/README.md`, `doc/src` (Rust, JS, C,
+     guide), `docs/` rebuilt.
+   - Breaking changes for users of 0.1.0: the measurements 0.1.1 API (`UnitInfo` alternative
+     names, `TimeUnit` rewritten, `Rankin` → `Rankine`); `ReticleDefinition` and
+     `HitProbabilityParameters` have new public fields (struct literals must add them or use
+     `new` / `Default`); the BDC labels of a near BDC and of points crossed twice changed.
+   - Totals: 428 Rust tests (engine 356 + 17 doctests, facade 29, C API 26), Node 33/33, the C
+     reference test, `examples/check.sh` PASS.
+   - **Release 0.1.1** (2026-12-19): measurements committed, tagged `v0.1.1`, pushed, GitHub
+     Release with the `cargo package` `.crate`; the calculator switched to `tag = "v0.1.1"`
+     (`Cargo.lock` pinned to `4a06d5a`; during the work the tag was kept at `v0.1.0`: cargo
+     fetches the git source even under a `[patch]`, so a tag that does not exist yet breaks
+     the build), `.cargo/config.toml` removed, checks run against the published tag,
+     `tools/release.sh` (`docs/web/0.1.1/`, which `examples/js/browser` and `docs/demo` load),
+     `doc/publish.bat`, commit, tag `v0.1.1`, push, GitHub Release with the release files.
 
 ## Decided at the start of phase 5 (user, 2026-12-13)
 

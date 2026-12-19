@@ -1,0 +1,9 @@
+<reticle name="Partial" size-x="10moa" size-y="10moa" zero-distance="300yd" vertical-click="0.25moa">
+  <ammunition bullet-weight="168gr" ballistic-coefficient="0.462G1" muzzle-velocity="2650ft/s" />
+  <rifling rifling-step="10in" direction="Left" />
+  <horizontal-scale data-type="turret-scale" name="empty">
+    <marks />
+  </horizontal-scale>
+  <elements />
+  <bdc />
+</reticle>

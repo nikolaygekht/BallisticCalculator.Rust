@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "ballistic-calculator"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "gehtsoft-measurements",
  "quick-xml",
@@ -15,7 +15,7 @@ dependencies = [
 
 [[package]]
 name = "ballistic-calculator-ffi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ballistic-calculator",
  "ballistic-calculator-wasm",
@@ -26,7 +26,7 @@ dependencies = [
 
 [[package]]
 name = "ballistic-calculator-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ballistic-calculator",
  "gehtsoft-measurements",
@@ -121,8 +121,8 @@ dependencies = [
 
 [[package]]
 name = "gehtsoft-measurements"
-version = "0.1.0"
-source = "git+https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust?tag=v0.1.0#2cb314b747e4373323562dea631261630c7162b5"
+version = "0.1.1"
+source = "git+https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust?tag=v0.1.1#4a06d5a93838349af1186c484efa769dcd0ee8d8"
 dependencies = [
  "serde",
  "thiserror",

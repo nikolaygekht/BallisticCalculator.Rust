@@ -21,14 +21,13 @@
     loadStarted();
 </script><h1>Differences from the C# library</h1>
 <h2>Brief</h2>
-<p>What this port does differently from the C# library 1.1.13, on purpose.</p>
+<p>What this port does differently from the C# library 1.1.14, on purpose.</p>
 <h2>Details</h2><p>The engine is a literal port: the same formulas in the same order, checked by the C# tests with
 their data and tolerances. The files are byte-compatible. These are the deliberate differences:</p><ul class="main">
-  <li><p><b>Mil-Dot BDC.</b> The Mil-Dot reticle has BDC points at -1 to -4 <b>and</b> +1 to +4 mrad; the
-C# library has only the lower four, so a near BDC could not label the dots above the center.</p></li>
-  <li><p><b>BDC labels.</b> The C# library labels nothing for a near BDC (and for a far BDC of a
-trajectory that starts at or past the zero); here the first row starts the first pair,
-except the muzzle row.</p></li>
+  <li><p><b>A reticle without a zero point but with a zero distance.</b> The C# library writes such a
+reticle (<code class="ctag">zero-distance=&quot;...&quot;</code> and no <code class="ctag">zero-x</code> / <code class="ctag">zero-y</code>) but cannot read it back: it
+takes any attribute starting with <code class="ctag">zero-</code> for the zero point. Here the zero point is read
+only when <code class="ctag">zero-x</code> or <code class="ctag">zero-y</code> is there, so the file reads back.</p></li>
   <li><p><b>Target outline.</b> The C# library draws a target with a line one canvas unit wide,
 invisible on a reticle 10000 units wide; here the outline is 1/500 of the reticle wide by
 default (<code class="ctag">lineWidth</code> sets it).</p></li>

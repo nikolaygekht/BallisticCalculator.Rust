@@ -6,7 +6,9 @@
 
 mod common;
 
-use ballistic_calculator::tools::hit_probability::{self, HitProbabilityParameters};
+use ballistic_calculator::tools::hit_probability::{
+    self, HitProbabilityErrorMode, HitProbabilityParameters,
+};
 use ballistic_calculator::*;
 use common::*;
 use gehtsoft_measurements::*;
@@ -25,13 +27,21 @@ impl Setup {
         &self,
         parameters: &HitProbabilityParameters,
     ) -> Result<hit_probability::HitProbabilityResult, ballistic_calculator::Error> {
+        self.estimate_with(&self.wind, parameters)
+    }
+
+    fn estimate_with(
+        &self,
+        wind: &[Wind],
+        parameters: &HitProbabilityParameters,
+    ) -> Result<hit_probability::HitProbabilityResult, ballistic_calculator::Error> {
         hit_probability::estimate(
             &self.cal,
             &self.ammo,
             Some(&self.atmo),
             &self.rifle,
             &self.shot,
-            &self.wind,
+            wind,
             parameters,
             None,
         )
@@ -270,4 +280,211 @@ fn unseeded_run() {
 
     assert_eq!(r.shots.len(), 1000);
     assert!((0.0..=1.0).contains(&r.hit_probability));
+}
+
+// ------------------------------------------------------------------------------------------
+// The absolute error modes (C# 1.1.14)
+
+fn sd(values: impl Iterator<Item = f64>) -> f64 {
+    let a: Vec<f64> = values.collect();
+    let mean = a.iter().sum::<f64>() / a.len() as f64;
+    (a.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>() / (a.len() - 1) as f64).sqrt()
+}
+
+fn absolute_wind(mut p: HitProbabilityParameters, mph: f64) -> HitProbabilityParameters {
+    p.wind_error_mode = HitProbabilityErrorMode::Absolute;
+    p.wind_error = VelocityUnit::MilesPerHour.new(mph);
+    p
+}
+
+fn absolute_distance(mut p: HitProbabilityParameters, yards: f64) -> HitProbabilityParameters {
+    p.distance_error_mode = HitProbabilityErrorMode::Absolute;
+    p.distance_error = DistanceUnit::Yard.new(yards);
+    p
+}
+
+fn absolute_mv(mut p: HitProbabilityParameters, fps: f64) -> HitProbabilityParameters {
+    p.muzzle_velocity_deviation_mode = HitProbabilityErrorMode::Absolute;
+    p.muzzle_velocity_deviation = VelocityUnit::FeetPerSecond.new(fps);
+    p
+}
+
+fn horizontal(r: &hit_probability::HitProbabilityResult) -> impl Iterator<Item = f64> + '_ {
+    r.shots
+        .iter()
+        .map(|s| s.horizontal.value_in(DistanceUnit::Inch))
+}
+
+fn vertical(r: &hit_probability::HitProbabilityResult) -> impl Iterator<Item = f64> + '_ {
+    r.shots
+        .iter()
+        .map(|s| s.vertical.value_in(DistanceUnit::Inch))
+}
+
+#[test]
+fn absolute_wind_error_scatters_with_no_wind() {
+    let s = setup(500.0);
+
+    // Percent of a calm wind is nothing: no horizontal scatter at all.
+    let pct = s
+        .estimate_with(&[], &params(10.0, 0.0, 0.0, 0.0, 20.0))
+        .unwrap();
+    assert!(horizontal(&pct).all(|h| h.abs() < 1e-6));
+
+    // A 2 mph absolute error scatters as a 2 mph crosswind drifts at the target.
+    let abs = s
+        .estimate_with(&[], &absolute_wind(params(10.0, 0.0, 0.0, 0.0, 0.0), 2.0))
+        .unwrap();
+    let calm = s
+        .cal
+        .calculate(&s.ammo, &s.rifle, Some(&s.atmo), &s.shot, &[], None)
+        .unwrap();
+    let cross = s
+        .cal
+        .calculate(
+            &s.ammo,
+            &s.rifle,
+            Some(&s.atmo),
+            &s.shot,
+            &[Wind::new(
+                VelocityUnit::MilesPerHour.new(2.0),
+                AngularUnit::Degree.new(90.0),
+            )],
+            None,
+        )
+        .unwrap();
+    let expected = (cross.last().unwrap().windage.value_in(DistanceUnit::Inch)
+        - calm.last().unwrap().windage.value_in(DistanceUnit::Inch))
+    .abs();
+
+    assert!(expected > 1.0, "{expected}");
+    let actual = sd(horizontal(&abs));
+    assert!(
+        (actual - expected).abs() <= expected * 0.07,
+        "{actual} vs {expected}"
+    );
+    assert!(vertical(&abs).all(|v| v.abs() < 1e-6));
+}
+
+#[test]
+fn absolute_wind_error_matches_equivalent_percent() {
+    let s = setup(500.0); // 10 mph full crosswind: 2 mph is 20%
+    let pct = s.estimate(&params(10.0, 0.0, 0.0, 0.0, 20.0)).unwrap();
+    let abs = s
+        .estimate(&absolute_wind(params(10.0, 0.0, 0.0, 0.0, 0.0), 2.0))
+        .unwrap();
+    let (sd_pct, sd_abs) = (sd(horizontal(&pct)), sd(horizontal(&abs)));
+    assert!(
+        (sd_abs - sd_pct).abs() <= sd_pct * 0.03,
+        "{sd_abs} vs {sd_pct}"
+    );
+}
+
+#[test]
+fn absolute_distance_error_matches_equivalent_percent() {
+    let s = setup(500.0); // 500 yd: 25 yd is 5%
+    let pct = s.estimate(&params(10.0, 0.0, 0.0, 5.0, 0.0)).unwrap();
+    let abs = s
+        .estimate(&absolute_distance(params(10.0, 0.0, 0.0, 0.0, 0.0), 25.0))
+        .unwrap();
+    assert!((abs.hit_probability - pct.hit_probability).abs() <= 1e-9);
+    for (a, p) in vertical(&abs).zip(vertical(&pct)) {
+        assert!((a - p).abs() <= 1e-6, "{a} vs {p}");
+    }
+}
+
+#[test]
+fn absolute_muzzle_velocity_deviation_matches_equivalent_percent() {
+    let s = setup(500.0); // 2700 ft/s: 27 ft/s is 1%
+    let pct = s.estimate(&params(10.0, 1.0, 0.0, 0.0, 0.0)).unwrap();
+    let abs = s
+        .estimate(&absolute_mv(params(10.0, 0.0, 0.0, 0.0, 0.0), 27.0))
+        .unwrap();
+
+    assert!(sd(vertical(&pct)) > 0.5);
+    for (a, p) in abs.shots.iter().zip(&pct.shots) {
+        let (av, pv) = (
+            a.vertical.value_in(DistanceUnit::Inch),
+            p.vertical.value_in(DistanceUnit::Inch),
+        );
+        let (ah, ph) = (
+            a.horizontal.value_in(DistanceUnit::Inch),
+            p.horizontal.value_in(DistanceUnit::Inch),
+        );
+        assert!((av - pv).abs() <= 1e-6, "{av} vs {pv}");
+        assert!((ah - ph).abs() <= 1e-6, "{ah} vs {ph}");
+    }
+
+    // The unit of the deviation does not have to match the muzzle velocity's.
+    let mut metric = params(10.0, 0.0, 0.0, 0.0, 0.0);
+    metric.muzzle_velocity_deviation_mode = HitProbabilityErrorMode::Absolute;
+    metric.muzzle_velocity_deviation = VelocityUnit::MetersPerSecond.new(27.0 * 0.3048);
+    let m = s.estimate(&metric).unwrap();
+    assert!((m.hit_probability - abs.hit_probability).abs() <= 1e-9);
+}
+
+#[test]
+fn error_mode_switch_selects_the_value_not_what_is_filled() {
+    let s = setup(500.0);
+    let baseline = s.estimate(&params(10.0, 1.0, 1.0, 5.0, 20.0)).unwrap();
+
+    // Percent mode with absolute values filled in: they are ignored.
+    let mut pct_filled = params(10.0, 1.0, 1.0, 5.0, 20.0);
+    pct_filled.distance_error = DistanceUnit::Yard.new(100.0);
+    pct_filled.wind_error = VelocityUnit::MilesPerHour.new(8.0);
+    pct_filled.muzzle_velocity_deviation = VelocityUnit::FeetPerSecond.new(100.0);
+    let a = s.estimate(&pct_filled).unwrap();
+    assert_eq!(a.shots, baseline.shots);
+
+    // Absolute mode with percentages filled in: they are ignored.
+    let abs_clean = absolute_mv(
+        absolute_distance(absolute_wind(params(10.0, 0.0, 1.0, 0.0, 0.0), 2.0), 25.0),
+        20.0,
+    );
+    let abs_filled = absolute_mv(
+        absolute_distance(absolute_wind(params(10.0, 7.0, 1.0, 50.0, 90.0), 2.0), 25.0),
+        20.0,
+    );
+    let b = s.estimate(&abs_clean).unwrap();
+    let c = s.estimate(&abs_filled).unwrap();
+    assert_eq!(c.shots, b.shots);
+}
+
+#[test]
+fn error_mode_validates_only_the_active_value() {
+    let s = setup(500.0);
+    let invalid = |p: &HitProbabilityParameters| {
+        matches!(
+            s.estimate(p),
+            Err(ballistic_calculator::Error::InvalidArgument(_))
+        )
+    };
+
+    assert!(invalid(&absolute_wind(
+        params(10.0, 1.0, 1.0, 5.0, 0.0),
+        -1.0
+    )));
+    assert!(invalid(&absolute_distance(
+        params(10.0, 1.0, 1.0, 0.0, 20.0),
+        -10.0
+    )));
+    assert!(invalid(&absolute_mv(
+        params(10.0, 0.0, 1.0, 5.0, 20.0),
+        -5.0
+    )));
+
+    // A negative value in the inactive mode is not looked at.
+    assert!(
+        s.estimate(&absolute_wind(params(10.0, 1.0, 1.0, 5.0, -20.0), 2.0))
+            .is_ok()
+    );
+    assert!(
+        s.estimate(&absolute_mv(params(10.0, -1.0, 1.0, 5.0, 20.0), 20.0))
+            .is_ok()
+    );
+    let mut pct_with_bad_absolute = params(10.0, 1.0, 1.0, 5.0, 20.0);
+    pct_with_bad_absolute.distance_error = DistanceUnit::Yard.new(-10.0);
+    pct_with_bad_absolute.wind_error = VelocityUnit::MilesPerHour.new(-2.0);
+    pct_with_bad_absolute.muzzle_velocity_deviation = VelocityUnit::FeetPerSecond.new(-20.0);
+    assert!(s.estimate(&pct_with_bad_absolute).is_ok());
 }

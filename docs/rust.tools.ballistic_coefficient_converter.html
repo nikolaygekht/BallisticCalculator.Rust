@@ -26,12 +26,12 @@
 <code class="ctag">BC_target = BC_source · Cd_target(M) / Cd_source(M)</code>. Because the drag curves have different
 shapes, a converted number is exact only at the reference velocity it was computed for: pass the
 velocity (or Mach) of the intended range band. Against published G1/G7 pairs it is within about
-1 % at Mach 1.8 to 2.5 and about 9 % low near Mach 1.3.</p><div id="open20" style="display:none">
-  <p>G7 to G1&nbsp;<a href="javascript: showdiv('close20'); hidediv('open20');" onclick="javascript: showdiv('close20'); hidediv('open20');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+1 % at Mach 1.8 to 2.5 and about 9 % low near Mach 1.3.</p><div id="open21" style="display:none">
+  <p>G7 to G1&nbsp;<a href="javascript: showdiv('close21'); hidediv('open21');" onclick="javascript: showdiv('close21'); hidediv('open21');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
 </div>
-<div id="close20" style="display:inline">
-  <p>G7 to G1&nbsp;<a href="javascript: showdiv('open20'); hidediv('close20');" onclick="javascript: showdiv('open20'); hidediv('close20');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
-  <pre class="example" id="example20"><code class="rust">use ballistic_calculator::tools::ballistic_coefficient_converter;
+<div id="close21" style="display:inline">
+  <p>G7 to G1&nbsp;<a href="javascript: showdiv('open21'); hidediv('close21');" onclick="javascript: showdiv('open21'); hidediv('close21');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example21"><code class="rust">use ballistic_calculator::tools::ballistic_coefficient_converter;
 let g7 = BallisticCoefficient::new(0.243, DragTableId::G7);
 let g1 = ballistic_coefficient_converter::convert_at_velocity(
     g7, DragTableId::G1, VelocityUnit::FeetPerSecond.new(2600.0), None)?;

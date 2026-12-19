@@ -1022,7 +1022,7 @@ fn bdc_crossings(
 
 /// The case of C# `CLAUDE/DEFECTS.md` #1: a .308 175 gr at 2600 ft/s, 3 in sight height, 300 yd
 /// zero rises above +1 mrad between the near and the far zero, so a near BDC labels the +1 mrad
-/// dot twice; the C# Mil-Dot (points below the center only) labels nothing above the
+/// dot twice; the C# 1.1.13 Mil-Dot (points below the center only) labelled nothing above the
 /// crosshair. A far BDC is the same with and without the upper points.
 #[test]
 fn mil_dot_near_bdc_labels_the_upper_dots_with_a_long_zero() {

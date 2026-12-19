@@ -102,6 +102,8 @@ pub fn engine_code(error: &ballistic_calculator::Error) -> &'static str {
         Error::NoSolution(_) => "NO_SOLUTION",
         Error::InvalidXml(_) => "INVALID_XML",
         Error::InvalidData(_) => "INVALID_DATA",
+        Error::UnknownTurretMark(_) => "UNKNOWN_TURRET_MARK",
+        Error::InvalidTurretScale(_) => "INVALID_TURRET_SCALE",
         // the enum is non-exhaustive: a variant added later gets a code here
         _ => "ERROR",
     }
@@ -138,6 +140,8 @@ mod tests {
             Error::NoSolution("x"),
             Error::InvalidXml("x".into()),
             Error::InvalidData("x".into()),
+            Error::UnknownTurretMark("x".into()),
+            Error::InvalidTurretScale("x".into()),
         ];
         let mut codes: Vec<&str> = errors.iter().map(engine_code).collect();
         assert!(codes.iter().all(|c| *c != "ERROR"));
